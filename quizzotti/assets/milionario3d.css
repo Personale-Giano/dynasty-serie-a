@@ -1,0 +1,147 @@
+/* ==========================================================================
+   QUIZZOTTI — Lo studio del Milionario (Calcio e normale)
+   Durante la partita lo stadio lascia il posto a uno studio TV: pavimento a
+   cerchi luminosi in prospettiva, fari che si muovono, risposte come pannelli
+   che si girano, montepremi a torre. Lo studio cambia con il momento
+   (assets/games/cvem.js, studio()): suspense quando confermi, verde o rosso
+   alla risposta, festa alle soglie. Solo CSS: leggero anche sulle TV.
+   ========================================================================== */
+
+/* ---------- Lo studio, dietro a tutto ---------- */
+.cv-studio {
+  position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; opacity: 0; visibility: hidden;
+  background:
+    radial-gradient(900px 480px at 50% 108%, rgba(64, 92, 230, .38), transparent 70%),
+    radial-gradient(1100px 560px at 50% -12%, rgba(120, 82, 220, .2), transparent 72%),
+    #04050c;
+  transition: opacity .8s ease, visibility 0s linear .8s;
+}
+body.cv-on-air .cv-studio { opacity: 1; visibility: visible; transition: opacity .8s ease, visibility 0s; }
+/* lo stadio del sito resta sotto, spento */
+body.cv-on-air .qz-bg { opacity: 0; transition: opacity .8s ease; }
+
+/* il pavimento: cerchi concentrici che si allontanano in prospettiva */
+.cv-studio__floor {
+  position: absolute; left: -60%; right: -60%; bottom: -6%; height: 66%;
+  transform-origin: 50% 100%; transform: perspective(520px) rotateX(70deg);
+  background:
+    repeating-radial-gradient(circle at 50% 100%, transparent 0 44px, rgba(130, 160, 255, .5) 45px 48px, transparent 49px 90px),
+    radial-gradient(closest-side at 50% 100%, rgba(90, 120, 255, .55), rgba(90, 120, 255, .12) 70%, transparent);
+  -webkit-mask-image: linear-gradient(to top, #000 35%, transparent 96%); mask-image: linear-gradient(to top, #000 35%, transparent 96%);
+  animation: cv3-floor 4s ease-in-out infinite alternate;
+}
+@keyframes cv3-floor { from { opacity: .75; } to { opacity: 1; } }
+
+/* i fari: coni di luce che oscillano piano */
+.cv-studio__beam {
+  position: absolute; top: -8%; width: 360px; height: 128%; transform-origin: 50% 0;
+  background: linear-gradient(180deg, rgba(180, 196, 255, .34), rgba(180, 196, 255, 0) 80%);
+  clip-path: polygon(46% 0, 54% 0, 100% 100%, 0 100%);
+  animation: cv3-sway 8s ease-in-out infinite alternate;
+  transition: filter .5s ease, opacity .5s ease;
+}
+.cv-studio__beam--l { left: 4%; --a: -26deg; --b: -8deg; }
+.cv-studio__beam--r { right: 4%; --a: 26deg; --b: 8deg; animation-delay: -4s; }
+.cv-studio__beam--c { left: calc(50% - 180px); --a: -9deg; --b: 9deg; opacity: .55; animation-duration: 11s; }
+@keyframes cv3-sway { from { transform: rotate(var(--a)); } to { transform: rotate(var(--b)); } }
+
+/* la vignetta che si chiude nei momenti di tensione */
+.cv-studio::after {
+  content: ""; position: absolute; inset: 0; opacity: 0; transition: opacity .7s ease;
+  background: radial-gradient(ellipse at 50% 58%, transparent 30%, rgba(0, 0, 0, .78) 85%);
+}
+
+/* suspense: luci basse e ambra, i fari si stringono */
+.cv-studio.is-tense::after { opacity: 1; }
+.cv-studio.is-tense .cv-studio__beam { filter: sepia(1) saturate(3.2) hue-rotate(-12deg) brightness(1.1); animation-duration: 2.6s; }
+.cv-studio.is-tense .cv-studio__floor { animation: cv3-heart 1.1s ease-in-out infinite; }
+@keyframes cv3-heart { 0%, 100% { opacity: .55; } 12% { opacity: 1; } 24% { opacity: .65; } 36% { opacity: .95; } }
+/* giusta: tutto verde e il pavimento si accende */
+.cv-studio.is-win .cv-studio__beam { filter: hue-rotate(-110deg) saturate(2.4) brightness(1.35); }
+.cv-studio.is-win .cv-studio__floor { animation: cv3-flash .9s ease-out both; filter: hue-rotate(-100deg) saturate(1.8); }
+/* sbagliata: rosso e luci che calano */
+.cv-studio.is-lose::after { opacity: 1; }
+.cv-studio.is-lose .cv-studio__beam { filter: hue-rotate(125deg) saturate(3) brightness(.9); animation-play-state: paused; }
+.cv-studio.is-lose .cv-studio__floor { filter: hue-rotate(125deg) saturate(2); opacity: .5; animation: none; }
+/* soglia sicura e milione: festa */
+.cv-studio.is-big .cv-studio__beam { animation-duration: 1.6s; filter: saturate(1.6) brightness(1.4); }
+@keyframes cv3-flash { 0% { opacity: 1; filter: hue-rotate(-100deg) saturate(1.8) brightness(2.2); } 100% { opacity: 1; } }
+
+/* ---------- La domanda: un pannello di vetro che entra di taglio ---------- */
+#s-game .cv-layout > .stack { perspective: 1100px; }
+#s-game .cv-question {
+  background: linear-gradient(180deg, rgba(22, 28, 58, .92) 0%, rgba(8, 10, 24, .94) 100%);
+  border: 1px solid rgba(130, 156, 255, .35);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .6), 0 0 34px rgba(80, 110, 255, .22), inset 0 1px 0 rgba(255, 255, 255, .08), 0 24px 50px -18px rgba(0, 0, 0, .85);
+}
+#s-game .cv-question .question.is-in { animation: cv3-swing .55s var(--ease-out) both; transform-origin: 50% 0; }
+@keyframes cv3-swing { from { opacity: 0; transform: rotateX(-70deg); } }
+
+/* ---------- Le risposte: pannelli in rilievo che si girano ---------- */
+#answers { perspective: 900px; }
+#answers .answer {
+  transform-style: preserve-3d; transform: translateZ(0);
+  background: linear-gradient(180deg, rgba(26, 32, 66, .95) 0%, rgba(9, 11, 26, .96) 100%);
+  border-color: rgba(130, 156, 255, .3);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 4px 0 #070a1c, 0 10px 18px rgba(0, 0, 0, .55);
+  transition: transform .25s var(--ease-out), box-shadow .25s var(--ease-out), background .2s, border-color .2s, opacity .3s;
+}
+#answers .answer:hover:not(:disabled) {
+  transform: translateY(-3px) translateZ(18px);
+  background: linear-gradient(180deg, rgba(36, 46, 96, .96) 0%, rgba(12, 15, 36, .97) 100%);
+  border-color: rgba(150, 175, 255, .6);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), 0 7px 0 #0a0e26, 0 18px 26px rgba(0, 0, 0, .6), 0 0 22px rgba(90, 120, 255, .3);
+}
+#answers .answer.is-in { animation: cv3-panel .55s var(--ease-out) both; animation-delay: calc(var(--i, 0) * 90ms + 120ms); transform-origin: 50% 0; }
+@keyframes cv3-panel { from { opacity: 0; transform: rotateX(-88deg); } }
+/* scelta, in attesa: il pannello pulsa d'ambra */
+#answers .answer.is-picked {
+  background: linear-gradient(180deg, #3a2a07 0%, #1a1204 100%); border-color: var(--led);
+  animation: cv3-pulse 1s ease-in-out infinite;
+}
+@keyframes cv3-pulse {
+  0%, 100% { box-shadow: inset 0 1px 0 rgba(255, 230, 160, .2), 0 4px 0 #2a1d04, 0 0 14px rgba(255, 182, 39, .3); }
+  50% { box-shadow: inset 0 1px 0 rgba(255, 230, 160, .3), 0 4px 0 #2a1d04, 0 0 34px rgba(255, 182, 39, .65); }
+}
+#answers .answer.is-correct {
+  background: linear-gradient(180deg, #0f4a2a 0%, #062114 100%); border-color: var(--led-green);
+  animation: cv3-right .7s var(--ease-out) both;
+  box-shadow: inset 0 1px 0 rgba(180, 255, 210, .25), 0 4px 0 #04190d, 0 0 40px rgba(61, 220, 132, .55);
+}
+@keyframes cv3-right { 0% { transform: translateZ(0) rotateX(0); } 40% { transform: translateZ(40px) rotateX(-12deg); } 100% { transform: translateZ(14px) rotateX(0); } }
+#answers .answer.is-wrong {
+  background: linear-gradient(180deg, #4d120d 0%, #220806 100%); border-color: var(--led-red);
+  box-shadow: inset 0 1px 0 rgba(255, 180, 170, .2), 0 4px 0 #1c0503, 0 0 30px rgba(255, 75, 58, .45);
+}
+/* 50:50: le due risposte sbagliate cadono all'indietro */
+#answers .answer.is-out { opacity: .12; animation: cv3-drop .7s cubic-bezier(.5, 0, .75, 0) both; transform-origin: 50% 100%; }
+@keyframes cv3-drop { 0% { opacity: 1; transform: rotateX(0); } 100% { opacity: .12; transform: rotateX(78deg) translateZ(-20px); } }
+
+/* ---------- Gli aiuti: gettoni in rilievo ---------- */
+#s-game .cv-life {
+  background: linear-gradient(180deg, rgba(24, 30, 62, .95), rgba(8, 10, 24, .95)); border-color: rgba(130, 156, 255, .28);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 3px 0 #070a1c, 0 8px 14px rgba(0, 0, 0, .5);
+  transition: transform .2s var(--ease-out), box-shadow .2s, background .15s, border-color .15s, color .15s;
+}
+#s-game .cv-life:hover:not(:disabled) { transform: translateY(-3px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), 0 6px 0 #0a0e26, 0 14px 20px rgba(0, 0, 0, .55), 0 0 18px rgba(90, 120, 255, .28); }
+#s-game .cv-life:disabled { transform: translateY(2px); box-shadow: inset 0 2px 6px rgba(0, 0, 0, .7); }
+
+/* ---------- Il montepremi: una torre che si sale ---------- */
+#s-game .cv-side { background: rgba(3, 4, 10, .88); border-color: rgba(130, 156, 255, .25); box-shadow: 0 0 30px rgba(80, 110, 255, .12); }
+.cv-ladder li { transition: transform .45s var(--ease-out), background .3s, color .3s, box-shadow .3s; }
+.cv-ladder li.is-now { animation: cv3-climb .6s var(--ease-out) both; }
+@keyframes cv3-climb { 0% { transform: translateY(14px) scale(.96); opacity: .4; } 100% { transform: none; opacity: 1; } }
+@media (min-width: 980px) {
+  #s-game .cv-side { perspective: 700px; }
+  .cv-ladder { transform: rotateY(-14deg); transform-origin: 0 50%; transform-style: preserve-3d; }
+  .cv-ladder li.is-now { transform: translateZ(26px) scale(1.04); animation-name: cv3-climb-3d; }
+  @keyframes cv3-climb-3d { 0% { transform: translateZ(0) translateY(26px); opacity: .4; } 100% { transform: translateZ(26px) scale(1.04); opacity: 1; } }
+  .cv-ladder li.is-done { transform: translateZ(-4px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cv-studio__floor, .cv-studio__beam { animation: none !important; }
+  #answers .answer, #answers .answer.is-in, #answers .answer.is-picked, #answers .answer.is-correct, #answers .answer.is-out,
+  #s-game .cv-question .question.is-in, .cv-ladder li.is-now { animation: none; transition: none; }
+  .cv-ladder { transform: none; }
+}

@@ -102,6 +102,23 @@
         el.addEventListener('click', function () { pick(Number(el.dataset.i)); });
     });
 
+    /* ---------- Lo studio TV dietro la partita (assets/milionario3d.css) ---------- */
+    var studioEl = null;
+    if (document.createElement && document.body && document.body.appendChild) {
+        studioEl = document.createElement('div');
+        studioEl.className = 'cv-studio';
+        studioEl.setAttribute('aria-hidden', 'true');
+        studioEl.innerHTML = '<div class="cv-studio__floor"></div><i class="cv-studio__beam cv-studio__beam--l"></i><i class="cv-studio__beam cv-studio__beam--c"></i><i class="cv-studio__beam cv-studio__beam--r"></i>';
+        document.body.appendChild(studioEl);
+    }
+    /** In onda (studio acceso) o no. */
+    function onAir(on) { if (studioEl) document.body.classList.toggle('cv-on-air', on); }
+    /** Il momento dello studio: '' calmo, 'is-tense', 'is-win', 'is-lose', 'is-big'. */
+    function studio(mood) {
+        if (!studioEl) return;
+        studioEl.className = 'cv-studio' + (mood ? ' ' + mood : '');
+    }
+
     $('#start-btn').addEventListener('click', start);
 
     document.addEventListener('keydown', function (e) {
@@ -169,6 +186,8 @@
         QZ.$$('.cv-life').forEach(function (b) { b.disabled = false; });
         QZ.$$('.cv-life .qz-mark').forEach(function (m) { m.remove(); });
         paintStreak();
+        studio('');
+        onAir(true);
         QZ.show('s-game');
         QZ.sound.start();
         QZ.sound.startMusic();
@@ -199,6 +218,8 @@
         S.q = { text: q.text, cat: q.cat, options: order.map(function (i) { return q.options[i]; }), correct: order.indexOf(q.correct) };
         S.out = [];
         S.picked = null;
+        // le domande delle soglie e il milione: lo studio fa festa
+        studio(SAFE.indexOf(lv) >= 0 || lv === 15 ? 'is-big' : '');
 
         $('#q-label').textContent = String(lv).padStart(2, '0') + '/15';
         $('#q-label').setAttribute('aria-label', 'Domanda ' + lv + ' di 15');
@@ -260,6 +281,7 @@
         S.times.push((performance.now() - S.t0) / 1000);
         answerEls.forEach(function (el) { el.disabled = true; });
         answerEls[i].classList.add('is-picked');
+        studio('is-tense');
         QZ.sound.pop();
         // suspense: piu' alta la posta, piu' lunga l'attesa
         var wait = S.level <= 5 ? 700 : S.level <= 10 ? 1300 : 2000;
@@ -271,6 +293,7 @@
         var correctEl = answerEls[S.q.correct];
         answerEls.forEach(function (el) { el.disabled = true; el.classList.remove('is-picked', 'is-asking'); el.removeAttribute('aria-pressed'); });
         correctEl.classList.add('is-correct');
+        studio(ok ? 'is-win' : 'is-lose');
         var rightTxt = LETTERS[S.q.correct] + ', ' + S.q.options[S.q.correct];
         S.log.push({ lv: S.level, text: S.q.text, right: S.q.options[S.q.correct], picked: i >= 0 ? S.q.options[i] : null, ok: ok });
         QZ.fx.stamp(correctEl, ok ? QZ.pick(NORMAL ? ['Esatto!', 'Giusta!', 'Bingo!'] : ['Esatto!', 'Gol!', 'Che giocata']) : 'Era questa', ok ? 'ok' : 'ink', {
@@ -474,6 +497,7 @@
         S.active = false;
         if (timer) timer.pause();
         QZ.sound.stopMusic();
+        onAir(false);
         var reached = type === 'win' ? 15 : S.level - 1;           // ultimo livello superato
         var prizeLevel = type === 'lose' ? safePrize(S.level) : reached;
         var prize = PRIZES[prizeLevel];

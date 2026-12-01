@@ -442,19 +442,26 @@
         return pretty(cell.cat) + ', ' + QZ.fmt(pts) + ' punti' + (cell.used ? (by ? ', presa da ' + by.name : ', nessuno l\'ha presa') : '');
     }
 
+    var dealTimer = 0;
     function renderBoard() {
         var board = $('#board');
         board.style.setProperty('--cols', S.cats.length);
         board.innerHTML = S.cats.map(function (c, ci) {
             return '<div class="jp-col" style="--i:' + ci + '"><div class="jp-col__head">' + QZ.esc(pretty(c)) + '</div>' +
-                TIERS.map(function (t) {
+                TIERS.map(function (t, ti) {
                     var k = ci + '-' + t, cell = S.cells[k], pts = t * mult();
-                    return '<button type="button" class="jp-cell" data-k="' + k + '"' + (cell.used ? ' disabled' : '') +
+                    return '<button type="button" class="jp-cell" data-k="' + k + '" style="--c:' + ci + ';--r:' + ti + '"' + (cell.used ? ' disabled' : '') +
                         ' aria-label="' + QZ.esc(cellLabel(cell, pts)) + '">' + QZ.fmt(pts) + '</button>';
                 }).join('') + '</div>';
         }).join('');
         // caselle gia' giocate (ritorno dopo un cambio di schermata): spente subito, senza sfarfallio
         Object.keys(S.cells).forEach(function (k) { if (S.cells[k].used) darkCell(k, false); });
+        // il tabellone si accende: le caselle si girano una dopo l'altra (assets/jeopardy3d.css)
+        board.classList.remove('is-dealing');
+        void board.offsetWidth;
+        board.classList.add('is-dealing');
+        clearTimeout(dealTimer);
+        dealTimer = setTimeout(function () { board.classList.remove('is-dealing'); }, 120 + (S.cats.length + TIERS.length) * 90 + 700);
         paintRound();
         paintActive();
         preloadPhotos(S.cats);
@@ -584,12 +591,65 @@
         $('#q-timer').hidden = true;
         timer.reset(S.o.time || 30);
 
-        if (isDouble) { showWager(); return; }
-        paintValue();
-        showQuestion();
-        QZ.show('s-q');
-        QZ.sound.whoosh();
-        startTimer(500);
+        // la casella vola al centro girandosi, poi si apre il maxischermo
+        S.phase = 'opening';
+        var q = S.q;
+        if (!isDouble) QZ.sound.whoosh();
+        flyCell(k, function () {
+            if (S.phase !== 'opening' || S.q !== q) return;
+            if (isDouble) { showWager(); return; }
+            paintValue();
+            showQuestion();
+            QZ.show('s-q');
+            startTimer(500);
+        });
+    }
+
+    /**
+     * La casella si stacca dal tabellone e vola al centro dello schermo girandosi:
+     * davanti il valore, dietro categoria e posta. La doppia posta prima trema.
+     * Senza animazioni (riduci movimento, browser vecchi) si va dritti alla domanda.
+     */
+    function flyCell(k, next) {
+        var b = $('#board [data-k="' + k + '"]');
+        if (!b || QZ.reducedMotion() || !b.animate || !b.getBoundingClientRect) { next(); return; }
+        var dbl = S.q.double;
+        var go = function () {
+            var r = b.getBoundingClientRect();
+            var vw = window.innerWidth, vh = window.innerHeight;
+            var W = Math.min(vw * 0.86, 720), H = Math.min(vh * 0.46, W * 0.56);
+            var L = (vw - W) / 2, T = Math.max(16, (vh - H) / 2.4);
+            var fly = document.createElement('div');
+            fly.className = 'jp-fly' + (dbl ? ' is-double' : '');
+            fly.setAttribute('aria-hidden', 'true');
+            fly.style.cssText = 'left:' + L + 'px;top:' + T + 'px;width:' + W + 'px;height:' + H + 'px';
+            fly.innerHTML = '<div class="jp-fly__in"><div class="jp-fly__face jp-fly__front">' + QZ.esc(b.textContent) + '</div>' +
+                '<div class="jp-fly__face jp-fly__back"><span class="jp-fly__cat">' + QZ.esc(pretty(S.q.cell.cat)) + '</span>' +
+                '<span class="jp-fly__val">' + (dbl ? 'Doppia posta' : QZ.esc(QZ.fmt(S.q.points))) + '</span></div></div>';
+            document.body.appendChild(fly);
+            b.classList.remove('is-trembling');
+            b.classList.add('is-flying');
+            var from = 'translate(' + (r.left - L) + 'px,' + (r.top - T) + 'px) scale(' + (r.width / W) + ',' + (r.height / H) + ')';
+            var ms = 760;
+            fly.animate([{ transform: from }, { transform: 'translate(0,0) scale(1)' }], { duration: ms, easing: 'cubic-bezier(.2,.75,.2,1)', fill: 'both' });
+            fly.firstChild.animate([
+                { transform: 'translateZ(0) rotateY(0)' },
+                { transform: 'translateZ(160px) rotateY(100deg)', offset: 0.55 },
+                { transform: 'translateZ(0) rotateY(180deg)' }
+            ], { duration: ms, easing: 'ease-in-out', fill: 'both' });
+            setTimeout(function () {
+                next();
+                // il cartello resta un attimo sopra il maxischermo che arriva, poi svanisce
+                var out = fly.animate([{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(1.06)' }], { duration: 380, delay: 260, easing: 'ease-out', fill: 'both' });
+                out.onfinish = function () { fly.remove(); b.classList.remove('is-flying'); };
+            }, ms + 120);
+        };
+        if (dbl) {
+            // la doppia posta trema sul tabellone prima di partire
+            b.classList.add('is-trembling');
+            QZ.sound.tock();
+            setTimeout(go, 430);
+        } else go();
     }
 
     function paintValue() {

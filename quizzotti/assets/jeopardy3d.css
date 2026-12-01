@@ -1,0 +1,136 @@
+/* ==========================================================================
+   QUIZZOTTI — Jeopardy in 3D (Jeopardy Calcio e Jeopardy normale)
+   Il tabellone è un muro dello studio: caselle in rilievo che si alzano al
+   passaggio, si girano quando escono e affondano quando sono giocate.
+   La casella scelta vola al centro girandosi (assets/games/jeopardy.js,
+   flyCell). Solo CSS 3D: leggero anche sulle TV e sui telefoni vecchi.
+   Con "riduci movimento" restano il rilievo e le ombre, senza animazioni.
+   ========================================================================== */
+
+#s-board { perspective: 1800px; perspective-origin: 50% 0%; }
+
+/* ---------- Il muro: cornice scura, caselle staccate ---------- */
+.jp-board {
+  position: relative; gap: 10px; padding: 10px; overflow: visible; transform-style: preserve-3d;
+  background: radial-gradient(120% 90% at 50% 0%, #15120b 0%, #07090b 55%, #040506 100%);
+  border: 1px solid var(--line-2);
+  box-shadow: 0 34px 60px -24px rgba(0, 0, 0, .85), inset 0 1px 0 rgba(255, 255, 255, .05);
+}
+/* il riflesso che attraversa il tabellone ogni tanto */
+.jp-board::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 2;
+  background: linear-gradient(100deg, transparent 42%, rgba(255, 214, 140, .07) 50%, transparent 58%) no-repeat;
+  background-size: 260% 100%; background-position: 160% 0;
+  animation: jp3-sweep 9s linear 1.5s infinite;
+}
+@keyframes jp3-sweep { 0% { background-position: 160% 0; } 35%, 100% { background-position: -60% 0; } }
+
+.jp-col { gap: 6px; transform-style: preserve-3d; animation: none; }
+.jp-col__head {
+  border-radius: 8px; border-left-color: var(--accent);
+  background: linear-gradient(180deg, #1b2026 0%, #11151a 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07), 0 3px 0 #05070a, 0 6px 10px rgba(0, 0, 0, .45);
+  text-shadow: 0 1px 0 #000;
+}
+
+/* ---------- La casella: un blocchetto con lo spessore sotto ---------- */
+.jp-cell {
+  border-radius: 8px; transform: translateZ(12px); will-change: transform;
+  background: linear-gradient(180deg, #19130a 0%, #070604 58%, #000 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 214, 140, .14),
+    inset 0 -3px 6px rgba(0, 0, 0, .7),
+    0 4px 0 #2c210c,
+    0 9px 14px rgba(0, 0, 0, .6);
+  transition: transform .26s var(--ease-out), box-shadow .26s var(--ease-out), background .15s, color .15s;
+}
+.jp-cell:hover:not(:disabled), .jp-cell:focus-visible:not(:disabled) {
+  z-index: 4; background: linear-gradient(180deg, #2a1f0b 0%, #0d0a05 60%, #000 100%);
+  transform: translateY(-7px) translateZ(46px) scale(1.05);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 214, 140, .3),
+    inset 0 -3px 6px rgba(0, 0, 0, .6),
+    0 10px 0 #3d2d0e,
+    0 24px 30px rgba(0, 0, 0, .7),
+    0 0 26px rgba(255, 182, 39, .28);
+}
+.jp-cell:active:not(:disabled) { transform: translateY(-2px) translateZ(24px) scale(1.02); background: var(--led); color: #000; }
+/* giocata: affonda nel muro, restano le iniziali di chi l'ha presa */
+.jp-cell:disabled {
+  background: #030405; transform: translateZ(2px);
+  box-shadow: inset 0 3px 9px rgba(0, 0, 0, .95), inset 0 0 0 1px rgba(255, 255, 255, .03);
+}
+/* la casella appena giocata si ribalta e affonda */
+.jp-cell.is-switch { animation: jp3-flip .6s var(--ease-out) both; }
+@keyframes jp3-flip {
+  0% { transform: translateZ(12px) rotateX(0); }
+  45% { transform: translateZ(20px) rotateX(-90deg); }
+  46% { transform: translateZ(20px) rotateX(90deg); }
+  100% { transform: translateZ(2px) rotateX(0); }
+}
+/* la casella che sta volando al centro lascia il buco */
+.jp-cell.is-flying { visibility: hidden; }
+
+/* ---------- Il tabellone si accende: le caselle si girano una dopo l'altra ---------- */
+.jp-board.is-dealing .jp-cell { animation: jp3-deal .62s var(--ease-out) both; animation-delay: calc(var(--c, 0) * 70ms + var(--r, 0) * 85ms + 120ms); }
+.jp-board.is-dealing .jp-col__head { animation: qz-rise .4s var(--ease-out) both; animation-delay: calc(var(--i, 0) * 70ms); }
+@keyframes jp3-deal {
+  0% { opacity: 0; transform: translateZ(-40px) rotateX(-100deg); }
+  60% { opacity: 1; }
+  100% { opacity: 1; transform: translateZ(12px) rotateX(0); }
+}
+.jp-board.is-dealing .jp-cell:disabled { animation-name: jp3-deal-sunk; }
+@keyframes jp3-deal-sunk { 0% { opacity: 0; transform: translateZ(-40px) rotateX(-100deg); } 100% { opacity: 1; transform: translateZ(2px); } }
+
+/* sulla TV e sul computer il muro è un po' inclinato, come in studio */
+@media (min-width: 760px) {
+  .jp-board { gap: 12px; padding: 14px; transform: rotateX(9deg); transform-origin: 50% 100%; margin-top: 6px; }
+  .jp-col { gap: 10px; }
+  .jp-cell { box-shadow: inset 0 1px 0 rgba(255, 214, 140, .14), inset 0 -3px 6px rgba(0, 0, 0, .7), 0 6px 0 #2c210c, 0 12px 18px rgba(0, 0, 0, .6); }
+}
+
+/* ---------- La casella che vola al centro e si gira ---------- */
+.jp-fly { position: fixed; z-index: 90; pointer-events: none; perspective: 1400px; transform-origin: 0 0; }
+.jp-fly__in { position: absolute; inset: 0; transform-style: preserve-3d; }
+.jp-fly__face {
+  position: absolute; inset: 0; display: grid; place-content: center; gap: 10px; text-align: center; border-radius: 14px;
+  backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden;
+}
+.jp-fly__front {
+  font-family: var(--font-led); font-size: clamp(60px, 14vw, 150px); line-height: 1; color: var(--led); text-shadow: 0 0 22px rgba(255, 182, 39, .55);
+  background: linear-gradient(180deg, #2a1f0b 0%, #0d0a05 60%, #000 100%);
+  box-shadow: inset 0 2px 0 rgba(255, 214, 140, .3), 0 0 0 1px #3d2d0e, 0 30px 60px rgba(0, 0, 0, .7);
+}
+.jp-fly__back {
+  transform: rotateY(180deg); padding: 20px;
+  background: radial-gradient(120% 100% at 50% 0%, #1a1e24 0%, #000 70%);
+  border: 1px solid var(--line-2); border-left: 4px solid var(--accent);
+  box-shadow: 0 30px 70px rgba(0, 0, 0, .75), 0 0 50px rgba(var(--accent-rgb), .18);
+}
+.jp-fly__cat { font-family: var(--font-display); font-weight: 800; font-size: clamp(16px, 3.2vw, 26px); letter-spacing: .14em; text-transform: uppercase; color: var(--accent-ink); }
+.jp-fly__val { font-family: var(--font-led); font-size: clamp(54px, 12vw, 120px); line-height: 1; color: var(--led); text-shadow: 0 0 22px rgba(255, 182, 39, .55); }
+.jp-fly.is-double .jp-fly__back { border-left-color: var(--led-red); box-shadow: 0 30px 70px rgba(0, 0, 0, .75), 0 0 60px rgba(255, 75, 58, .35); }
+.jp-fly.is-double .jp-fly__val { color: var(--led-red); text-shadow: 0 0 22px rgba(255, 75, 58, .6); font-size: clamp(40px, 9vw, 92px); }
+/* la doppia posta trema prima di partire */
+.jp-cell.is-trembling { animation: jp3-tremble .42s linear both; z-index: 5; }
+@keyframes jp3-tremble {
+  0%, 100% { transform: translateZ(30px) rotate(0); }
+  20% { transform: translateZ(30px) rotate(-3deg); }
+  40% { transform: translateZ(30px) rotate(3deg); }
+  60% { transform: translateZ(30px) rotate(-2deg); }
+  80% { transform: translateZ(30px) rotate(2deg); }
+}
+
+/* ---------- Il maxischermo della domanda: arriva in profondità ---------- */
+#s-q { perspective: 1400px; }
+#s-q.is-active .jp-screen, #s-final.is-active .jp-screen { animation: jp3-screen .5s var(--ease-out) both; }
+@keyframes jp3-screen { from { opacity: 0; transform: translateZ(-120px) rotateX(8deg); } }
+.jp-screen { box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .8), 0 0 0 1px rgba(255, 255, 255, .02), 0 0 46px rgba(var(--accent-rgb), .08); }
+
+@media (prefers-reduced-motion: reduce) {
+  .jp-board { transform: none; }
+  .jp-board::after { animation: none; display: none; }
+  .jp-cell, .jp-board.is-dealing .jp-cell, .jp-cell.is-switch, .jp-cell.is-trembling { animation: none; transition: none; }
+  .jp-cell:hover:not(:disabled), .jp-cell:focus-visible:not(:disabled) { transform: translateZ(12px); }
+  #s-q.is-active .jp-screen, #s-final.is-active .jp-screen { animation: none; }
+}
