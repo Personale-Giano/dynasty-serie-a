@@ -374,24 +374,60 @@
         }
     }
 
+    /* ---------- Il cubo della lettera (assets/tv3d.css) ---------- */
+    var FACES = ['f', 'b', 't', 'd', 'l', 'r'];
+    /** Le sei facce del cubo dentro #t-letter-big; null se la pagina non lo permette. */
+    function letterCube(big) {
+        if (!big || !big.querySelector) return null;
+        var cube = big.querySelector('.tv3-cube');
+        if (!cube) {
+            big.innerHTML = '<span class="tv3-cube-wrap" aria-hidden="true"><span class="tv3-cube">' + FACES.map(function (f) {
+                return '<span class="tv3-cube__face tv3-cube__face--' + f + '"></span>';
+            }).join('') + '</span></span><span class="sr-only"></span>';
+            cube = big.querySelector('.tv3-cube');
+        }
+        return cube ? { faces: QZ.$$('.tv3-cube__face', cube), say: big.querySelector('.sr-only') } : null;
+    }
+
     function spinLetter() {
         clearInterval(letterAnim);
         var big = $('#t-letter-big');
         var pool = D.letters.concat(S.opts.foreign ? D.foreign : []);
         var until = S.startAt - 1.4;
+        var cube = letterCube(big);
+        if (cube) {
+            cube.faces.forEach(function (f) { f.textContent = QZ.pick(pool); });
+            cube.say.textContent = '';
+        }
+        big.classList.remove('is-land');
         big.classList.add('is-spin');
+        var tick = 0;
         letterAnim = setInterval(function () {
             if (now() >= until) {
                 clearInterval(letterAnim);
                 big.classList.remove('is-spin');
-                big.textContent = S.letter;
+                if (cube) {
+                    // il cubo atterra sulla faccia davanti, con la lettera del round
+                    var others = pool.filter(function (l) { return l !== S.letter; });
+                    cube.faces.forEach(function (f, i) { f.textContent = i ? QZ.pick(others) : S.letter; });
+                    cube.say.textContent = 'Lettera ' + S.letter;
+                    big.getBoundingClientRect();
+                    big.classList.add('is-land');
+                } else {
+                    big.textContent = S.letter;
+                    QZ.fx.pop(big);
+                }
                 QZ.sound.reveal();
-                QZ.fx.pop(big);
                 QZ.say('Lettera ' + S.letter);
                 return;
             }
-            big.textContent = QZ.pick(pool);
-            QZ.sound.tick();
+            // mentre rotola cambiano due facce alla volta
+            if (cube) {
+                cube.faces[tick % 6].textContent = QZ.pick(pool);
+                cube.faces[(tick + 3) % 6].textContent = QZ.pick(pool);
+            } else big.textContent = QZ.pick(pool);
+            if (tick % 2 === 0) QZ.sound.tick();
+            tick++;
         }, 90);
     }
 
@@ -492,6 +528,44 @@
         return S.players.slice().sort(function (a, b) { return b.score - a.score; });
     }
 
+    /* ---------- Podio e classifica in 3D (assets/tv3d.css) ---------- */
+    /**
+     * Il podio con tre gradini veri: a sinistra il secondo, al centro il primo,
+     * a destra il terzo; dal quarto in giu' righe sotto il palco. L'ordine per
+     * chi legge con lo screen reader e' in una lista nascosta.
+     */
+    function podium3dHTML(rows, fmt) {
+        var steps = [1, 0, 2].filter(function (i) { return rows[i]; }).map(function (i) {
+            var r = rows[i];
+            return '<div class="tv3-step tv3-step--' + (i + 1) + '" style="--c:' + r.color + '"><div class="tv3-block">' +
+                '<div class="tv3-who">' + (i === 0 ? QZ.icon('trophy') : '') + '<b>' + QZ.esc(r.name) + '</b><span>' + QZ.esc(fmt(r.score)) + '</span></div>' +
+                '<span class="tv3-face tv3-face--top"></span><span class="tv3-face tv3-face--l"></span><span class="tv3-face tv3-face--r"></span>' +
+                '<span class="tv3-face tv3-face--front">' + (i + 1) + '</span></div></div>';
+        }).join('');
+        var rest = rows.slice(3).map(function (r, k) {
+            return '<div class="tv3-rest__row" style="--c:' + r.color + ';--i:' + k + '"><span class="tv3-rest__pos">' + (k + 4) + '</span><span class="team__dot" aria-hidden="true"></span>' +
+                '<span class="tv3-rest__name">' + QZ.esc(r.name) + '</span><span class="tv3-rest__pts">' + QZ.esc(fmt(r.score)) + '</span></div>';
+        }).join('');
+        return '<ol class="sr-only">' + rows.slice(0, 3).map(function (r) { return '<li>' + QZ.esc(r.name) + ', ' + QZ.esc(fmt(r.score)) + '</li>'; }).join('') + '</ol>' +
+            '<div class="tv3-stage" aria-hidden="true"><span class="tv3-beam tv3-beam--l"></span><span class="tv3-beam tv3-beam--r"></span>' +
+            '<div class="tv3-podium">' + steps + '</div><span class="tv3-floor"></span></div>' +
+            (rest ? '<div class="tv3-rest">' + rest + '</div>' : '');
+    }
+
+    /** La classifica a colonne in rilievo che crescono (barre sui telefoni stretti). */
+    function bars3dHTML(rows, fmt) {
+        if (!rows.length) return '<span class="nc-empty">Nessun giocatore</span>';
+        var max = Math.max(1, rows.reduce(function (m, r) { return Math.max(m, r.score); }, 0));
+        return '<div class="tv3-bars" role="list">' + rows.map(function (r, i) {
+            var h = Math.max(0.03, Math.max(0, r.score) / max);
+            return '<div class="tv3-bar" role="listitem" style="--c:' + r.color + ';--h:' + h.toFixed(3) + ';--i:' + i + '">' +
+                '<span class="tv3-bar__name"><b>' + (i + 1) + '</b>' + QZ.esc(r.name) + '</span>' +
+                '<span class="tv3-bar__track" aria-hidden="true"><span class="tv3-bar__col"><span class="tv3-face tv3-face--top"></span><span class="tv3-face tv3-face--r"></span><span class="tv3-face tv3-face--front"></span></span></span>' +
+                '<span class="tv3-bar__val">' + QZ.esc(fmt(r.score)) + '</span></div>';
+        }).join('') + '</div>';
+    }
+
+    var rankKey = '';
     function renderResults() {
         var h = lastHistory();
         if (!h) return;
@@ -500,8 +574,13 @@
         $('#t-results-table').innerHTML = headHTML() + '<tbody>' + h.cats.map(function (c) {
             return '<tr><th scope="row">' + QZ.esc(c.name) + '</th>' + saved.players.map(function (p) { return '<td>' + cellHTML(h.eval, p.id, c.id, false) + '</td>'; }).join('') + '</tr>';
         }).join('') + '<tr class="nc-total"><th scope="row">Punti del round</th>' + S.players.map(function (p) { return '<td>+' + (h.points[p.id] || 0) + '</td>'; }).join('') + '</tr></tbody>';
+        // le colonne crescono una volta sola per round, non a ogni categoria aggiunta
+        var r = ranked();
+        var k = S.round + '|' + r.map(function (p) { return p.id + ':' + p.score + ':' + p.name; }).join(',');
+        if (k === rankKey) return;
+        rankKey = k;
         $('#t-rank').innerHTML = '<div class="section-head"><h2>Classifica dopo ' + plural(S.round, 'round', 'round') + (S.opts.rounds ? ' su ' + S.opts.rounds : '') + '</h2></div>' +
-            QZ.podiumHTML(ranked().map(function (p) { return { name: p.name, score: p.score, color: p.color }; }), function (s) { return s + ' pt'; });
+            bars3dHTML(r, function (s) { return s + ' pt'; });
     }
 
     /* ---------- Resoconto finale ---------- */
@@ -541,7 +620,7 @@
         $('#f-badge').innerHTML = QZ.icon('trophy');
         $('#f-title').textContent = !top ? 'Partita finita' : tie ? 'Pareggio in vetta!' : 'Vince ' + top.name + '!';
         $('#f-sub').textContent = plural((S.history || []).length, 'round giocato', 'round giocati') + ' · lettere ' + (S.history || []).map(function (h) { return h.letter; }).join(' ');
-        $('#f-podium').innerHTML = QZ.podiumHTML(r.map(function (p) { return { name: p.name, score: p.score, color: p.color }; }), function (s) { return s + ' pt'; });
+        $('#f-podium').innerHTML = podium3dHTML(r, function (s) { return s + ' pt'; });
         var x = stats();
         var list = function (k) { return S.players.map(function (p) { return { p: p, v: x.st[p.id][k], s: x.st[p.id] }; }); };
         $('#f-awards').innerHTML =
@@ -558,9 +637,17 @@
             r.map(function (p) {
                 return '<tr><th scope="row" style="color:' + p.color + '">' + QZ.esc(p.name) + '</th>' + hs.map(function (h) { return '<td>' + (h.points[p.id] || 0) + '</td>'; }).join('') + '<td><b>' + p.score + '</b></td></tr>';
             }).join('') + '</tbody>';
-        QZ.sound.win();
-        setTimeout(function () { QZ.fx.confetti(); }, 300);
+        // i nomi salgono sul podio dal terzo al primo (tempi uguali a .tv3-who in tv3d.css)
+        finalT.forEach(clearTimeout);
+        finalT = [];
+        var still = QZ.reducedMotion && QZ.reducedMotion();
+        var at = function (ms, fn) { finalT.push(setTimeout(fn, still ? 0 : ms)); };
+        if (r[2]) at(1250, function () { QZ.sound.coin(); });
+        if (r[1]) at(2150, function () { QZ.sound.coin(); });
+        at(3150, function () { QZ.sound.win(); QZ.fx.confetti(); });
+        at(4400, function () { QZ.fx.confetti({ origin: { x: 0.5, y: 0.2 } }); });
     }
+    var finalT = [];
 
     /* ==================================================================
        TELEFONO

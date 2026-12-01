@@ -182,17 +182,24 @@
   .gd-row__name { font-family: var(--font-display); font-weight: 800; font-size: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .gd-tiles { display: grid; gap: 5px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
   @media (min-width: 640px) { .gd-tiles { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
-  .gd-tile {
+  /* la casella e' una tessera: davanti coperta (solo il nome del dato), dietro il colore
+     e il dato (in 3D si gira: assets/giocatoredelgiorno3d.css) */
+  .gd-tile { position: relative; min-width: 0; }
+  .gd-tile__face {
     display: grid; align-content: center; justify-items: center; gap: 3px; min-height: 60px; padding: 6px 4px;
     border-radius: var(--r-sm); background: #11161a; border: 1px solid var(--line); text-align: center; color: var(--text-2);
   }
+  .gd-tile__front { display: none; }
   .gd-tile__k { font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; opacity: .75; }
   .gd-tile__v { font-weight: 800; font-size: clamp(12px, 3.4vw, 14px); line-height: 1.12; overflow-wrap: break-word; max-width: 100%; }
   .gd-tile__a { font-family: var(--font-led); font-size: 15px; line-height: 1; }
-  .gd-tile.is-hit { background: var(--led-green); border-color: var(--led-green); color: #04170c; }
-  .gd-tile.is-near { background: var(--led); border-color: var(--led); color: #1a1100; }
-  .gd-tile.is-in { animation: qz-led-on .5s steps(6, jump-end) both; animation-delay: calc(var(--i, 0) * 110ms); }
-  @media (prefers-reduced-motion: reduce) { .gd-tile.is-in { animation: none; } }
+  .gd-tile.is-hit .gd-tile__back { background: var(--led-green); border-color: var(--led-green); color: #04170c; }
+  .gd-tile.is-near .gd-tile__back { background: var(--led); border-color: var(--led); color: #1a1100; }
+
+  /* la ricerca: "Chi è?" e accanto la figurina coperta del calciatore segreto */
+  .gd-search__top { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 12px; }
+  .gd-search__top .label { margin: 0; }
+  .gd-ask { display: block; font-family: var(--font-display); font-weight: 900; font-size: clamp(24px, 6vw, 30px); line-height: 1; letter-spacing: 0; text-transform: none; color: var(--text); margin-bottom: 6px; }
 
   .gd-left { font-size: 14px; color: var(--muted); }
   .gd-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
@@ -240,6 +247,7 @@
   .gd-avg { font-family: var(--font-led); font-size: 17px; color: var(--text); }
   .gd-end-extra .gd-mini { justify-content: center; }
 </style>
+<link rel="stylesheet" href="assets/giocatoredelgiorno3d.css?v=16545dec">
 </head>
 <body data-game="giocatoredelgiorno">
 <main id="app" class="qz-main gd" tabindex="-1">
@@ -281,7 +289,16 @@
       </div>
 
       <div class="card card--glow gd-search">
-        <label class="label" for="g-input" id="g-label">Chi è? Scrivi un nome o un cognome</label>
+        <div class="gd-search__top">
+          <label class="label" for="g-input" id="g-label"><span class="gd-ask">Chi è?</span> Scrivi un nome o un cognome</label>
+          <!-- la figurina del calciatore segreto: coperta, si gira alla fine (il fronte si riempie solo allora) -->
+          <div class="gd-fig" id="g-fig" aria-hidden="true">
+            <div class="gd-fig__in">
+              <div class="gd-fig__face gd-fig__back"><span class="gd-fig__q">?</span><span class="gd-fig__brand">Quizzotti</span></div>
+              <div class="gd-fig__face gd-fig__front"></div>
+            </div>
+          </div>
+        </div>
         <div class="gd-combo">
           <input class="input" id="g-input" type="text" autocomplete="off" autocapitalize="words" spellcheck="false"
                  role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="g-list" aria-describedby="g-left"
@@ -346,6 +363,6 @@
 <script src="assets/qz.js?v=c72a6c27" defer></script>
 <script src="assets/db-giocatoributget.js?v=a7bd9d2e" defer></script>
 <script src="assets/db-giocatoredelgiorno.js?v=92792233" defer></script>
-<script src="assets/games/giocatoredelgiorno.js?v=792435df" defer></script>
+<script src="assets/games/giocatoredelgiorno.js?v=8c02d9f6" defer></script>
 </body>
 </html>

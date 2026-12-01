@@ -1,0 +1,159 @@
+/* ==========================================================================
+   QUIZZOTTI — Sopra o Sotto in 3D
+   Le due carte sono figurine lucide vere: spessore, ombra sul tavolo, un
+   riflesso che segue il mouse, il dito o l'inclinazione del telefono, e una
+   leggera inclinazione sotto il dito (assets/games/sopraosotto.js, vars
+   --rx --ry --gx --gy). Al momento di svelare il valore la figurina si gira
+   (il valore e' sul retro). Giusta: la carta girata scivola in profondita'
+   al posto della vecchia. Sbagliata: cade all'indietro sul tavolo.
+   Con una serie lunga il bordo diventa olografico (is-holo, is-holo2).
+   Solo CSS 3D: leggero sulle TV e sui telefoni vecchi. Con "riduci
+   movimento" restano rilievo e ombre, senza animazioni.
+   ========================================================================== */
+
+@property --sos-holo { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+
+/* sopra al tablet: la domanda e i pulsanti stanno sotto la carta coperta */
+.sos-ask { display: grid; gap: 0; }
+@media (min-width: 720px) { .sos-ask { grid-column: 3; } }
+@media (max-height: 500px) and (orientation: landscape) { .sos-ask { grid-column: 3; } }
+
+/* ---------- La figurina: tre livelli (posto sul tavolo, inclinazione, giro) ---------- */
+.sos-card { display: grid; perspective: 1000px; z-index: 0; -webkit-tap-highlight-color: transparent; }
+/* l'ombra sul tavolo: resta piatta mentre la carta si inclina */
+.sos-card::before {
+  content: ""; position: absolute; left: 7%; right: 7%; bottom: -10px; height: 26px; z-index: -1; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, .75), rgba(0, 0, 0, 0));
+  transition: transform .25s var(--ease-out), opacity .25s;
+  pointer-events: none;
+}
+.sos-card.is-touch::before { transform: translateY(6px) scale(1.06, 1.25); opacity: .8; }
+
+.sos-fig {
+  position: relative; display: grid; transform-style: preserve-3d; will-change: transform;
+  transform: rotateX(calc(var(--rx, 0deg) + var(--orx, 0deg))) rotateY(calc(var(--ry, 0deg) + var(--ory, 0deg))) translateZ(var(--lift, 0px));
+  transition: transform .16s ease-out;
+}
+.sos-card.is-touch .sos-fig { --lift: 14px; transition-duration: .08s; }
+
+.sos-fig__in {
+  display: grid; transform-style: preserve-3d;
+  transition: transform .5s cubic-bezier(.3, .7, .25, 1);
+}
+.sos-card.is-flipped .sos-fig__in { transform: rotateY(180deg); }
+
+/* le due facce, una sopra l'altra nella stessa cella: stessa altezza */
+.sos-face {
+  grid-area: 1 / 1; min-width: 0; overflow: hidden;
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  border-radius: var(--r-lg);
+  /* lo spessore del cartoncino e l'ombra corta */
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .09),
+    inset 0 0 0 5px rgba(255, 255, 255, .025),
+    0 1px 0 #2b343b, 0 2px 0 #20272d, 0 3px 0 #171c21, 0 4px 0 #0f1316,
+    0 14px 22px -10px rgba(0, 0, 0, .8);
+}
+.sos-face--front {
+  background:
+    radial-gradient(130% 80% at 0% 0%, rgba(var(--accent-rgb), .13), transparent 55%),
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, .018) 0 2px, transparent 2px 9px),
+    linear-gradient(180deg, #151c21 0%, #0c1013 100%);
+}
+.sos-face--back {
+  transform: rotateY(180deg);
+  display: grid; align-content: center; justify-items: center; gap: 4px; padding: 14px 16px; text-align: center;
+  border: 1px solid var(--line-2);
+  background:
+    radial-gradient(90% 70% at 50% 45%, rgba(var(--accent-rgb), .12), transparent 70%),
+    repeating-linear-gradient(45deg, rgba(var(--accent-rgb), .05) 0 1px, transparent 1px 12px),
+    repeating-linear-gradient(-45deg, rgba(var(--accent-rgb), .05) 0 1px, transparent 1px 12px),
+    #05080a;
+}
+.sos-card.is-ok .sos-face--back { background-color: #031208; }
+.sos-card.is-bad .sos-face--back { background-color: #150403; }
+
+/* il riflesso lucido: si sposta con la luce (--gx, --gy in percentuale) */
+.sos-face::after {
+  content: ""; position: absolute; inset: 0; z-index: 3; border-radius: inherit; pointer-events: none;
+  background:
+    radial-gradient(90% 70% at var(--gx, 28%) var(--gy, 0%), rgba(255, 255, 255, .17), rgba(255, 255, 255, .04) 40%, transparent 65%),
+    linear-gradient(115deg, transparent calc(var(--gx, 28%) - 22%), rgba(255, 255, 255, .07) var(--gx, 28%), transparent calc(var(--gx, 28%) + 22%));
+}
+
+/* l'iniziale grande dietro al nome, come la foto sbiadita della figurina */
+.sos-face__mono {
+  position: absolute; right: 10px; top: -6px; z-index: 0; pointer-events: none;
+  font-family: var(--font-display, inherit); font-size: 118px; font-weight: 900; line-height: 1; letter-spacing: -.06em;
+  color: rgba(var(--accent-rgb), .07);
+}
+.sos-face--front > :not(.sos-face__mono) { position: relative; z-index: 1; }
+
+/* ---------- Il retro: il numero grande ---------- */
+.sos-back__label { font-size: 12px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: #8a949b; }
+.sos-back__num {
+  font-family: var(--font-led); font-size: clamp(44px, 12vw, 64px); line-height: 1; color: var(--led); text-shadow: var(--led-glow);
+  font-variant-numeric: tabular-nums; white-space: nowrap; min-height: 1em;
+}
+.sos-back__name { font-size: 15px; font-weight: 800; color: var(--text); overflow-wrap: anywhere; }
+.sos-face--back .sos-card__diff { margin: 0; }
+.sos-card.is-ok .sos-back__num { color: var(--led-green); text-shadow: 0 0 10px rgba(61, 220, 132, .6); }
+.sos-card.is-bad .sos-back__num { color: var(--led-red); text-shadow: 0 0 10px rgba(255, 75, 58, .65); }
+
+/* il timbro va nell'angolo, non sopra al numero */
+.sos-card .qz-stamp { z-index: 6; }
+
+/* ---------- Sbagliata: la carta cade all'indietro sul tavolo ---------- */
+.sos-card.is-fall .sos-fig { transform-origin: 50% 100%; animation: sos3-fall .9s cubic-bezier(.5, 0, .75, .4) .15s both; }
+.sos-card.is-fall::before { animation: sos3-fall-shadow .9s ease-in .15s both; }
+@keyframes sos3-fall {
+  0% { transform: rotateX(0) rotateZ(0); }
+  22% { transform: translateY(-4px) rotateX(-6deg) rotateZ(-3deg); }
+  100% { transform: translateY(8px) rotateX(56deg) rotateZ(4deg); opacity: .8; }
+}
+@keyframes sos3-fall-shadow { to { transform: scale(1.1, 2.6) translateY(-8px); opacity: .9; } }
+
+/* ---------- La serie lunga: bordo olografico ---------- */
+.sos-card.is-holo .sos-face::before {
+  content: ""; position: absolute; inset: 0; z-index: 4; border-radius: inherit; pointer-events: none; padding: 2px;
+  background: conic-gradient(from var(--sos-holo), #ff5f9e, #ffd36e, #5ee0a0, #4fc3ff, #b48cff, #ff5f9e);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation: sos3-holo 5s linear infinite;
+}
+.sos-card.is-holo .sos-face::after {
+  background:
+    radial-gradient(90% 70% at var(--gx, 28%) var(--gy, 0%), rgba(255, 255, 255, .17), rgba(255, 255, 255, .04) 40%, transparent 65%),
+    linear-gradient(115deg, transparent calc(var(--gx, 28%) - 26%), rgba(255, 95, 158, .1) calc(var(--gx, 28%) - 12%),
+      rgba(94, 224, 160, .12) var(--gx, 28%), rgba(79, 195, 255, .1) calc(var(--gx, 28%) + 12%), transparent calc(var(--gx, 28%) + 26%));
+}
+.sos-card.is-holo .sos-face { box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .09),
+    0 1px 0 #2b343b, 0 2px 0 #20272d, 0 3px 0 #171c21, 0 4px 0 #0f1316,
+    0 14px 22px -10px rgba(0, 0, 0, .8), 0 0 18px rgba(180, 140, 255, .22); }
+.sos-card.is-holo2 .sos-face::before { padding: 3px; animation-duration: 2.4s; }
+.sos-card.is-holo2 .sos-face { box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .09),
+    0 1px 0 #2b343b, 0 2px 0 #20272d, 0 3px 0 #171c21, 0 4px 0 #0f1316,
+    0 14px 22px -10px rgba(0, 0, 0, .8), 0 0 26px rgba(94, 224, 160, .3), 0 0 46px rgba(255, 95, 158, .16); }
+@keyframes sos3-holo { to { --sos-holo: 360deg; } }
+
+/* ---------- Telefono ---------- */
+@media (max-width: 719px) {
+  .sos-face__mono { font-size: 96px; }
+  .sos-vs { margin: -4px 0; font-size: 17px; }
+  .sos-back__num { font-size: clamp(42px, 13vw, 56px); }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .sos-face__mono { font-size: 80px; }
+  .sos-back__num { font-size: 36px; }
+  .sos-back__label { font-size: 11px; }
+  .sos-face--back { padding: 8px 10px; gap: 2px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sos-fig, .sos-fig__in, .sos-card::before { transition: none; }
+  .sos-fig { transform: none; }
+  .sos-card.is-fall .sos-fig, .sos-card.is-fall::before, .sos-card.is-holo .sos-face::before { animation: none; }
+}

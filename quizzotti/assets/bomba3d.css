@@ -1,0 +1,211 @@
+/* ==========================================================================
+   QUIZZOTTI — La bomba in 3D
+   Una bomba da cartone animato fatta in CSS: sfera lucida con riflessi e
+   filo di luce, tappo a cilindro, miccia (SVG, la accorcia bomba.js) con la
+   scintilla che corre. Dondola piano su se stessa e trema sempre di piu' con
+   la tensione (--heat, la stessa del battito: mezza miccia disegnata e mezza
+   vera, quindi non dice quando scoppia). Il tema sta su un cartello in
+   prospettiva che si ribalta in piedi a ogni tema nuovo. Allo scoppio
+   (bomba.js, blast()): la bomba si gonfia e sparisce, onde d'urto sul
+   pavimento, nuvolette e pezzi che volano in 3D, il tabellone che trema.
+   Solo transform e opacity: leggero sulle TV. Con il movimento ridotto
+   restano rilievo e ombre, senza animazioni.
+   ========================================================================== */
+
+/* ---------- Il cartello del tema ---------- */
+.bb3-sign { perspective: 760px; perspective-origin: 50% 120%; }
+.bb3-sign .bb-topic {
+  transform-origin: 50% 100%;
+  transform: rotateX(13deg);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .06), rgba(255, 255, 255, 0) 46%),
+    var(--panel);
+  /* lo spessore del cartello: il bordo di sotto si vede perche' e' inclinato */
+  box-shadow: 0 5px 0 #15191e, 0 7px 0 #050607, 0 26px 30px -14px rgba(0, 0, 0, .85);
+}
+/* le due viti del cartello, da cartone animato */
+.bb3-sign .bb-topic::after {
+  content: ""; position: absolute; top: 9px; left: 12px; right: 12px; height: 7px; pointer-events: none;
+  background:
+    radial-gradient(circle at 3.5px 3.5px, #8d98a3 0 2px, #2b3238 2.5px 3.5px, transparent 4px) left / 7px 7px no-repeat,
+    radial-gradient(circle at 3.5px 3.5px, #8d98a3 0 2px, #2b3238 2.5px 3.5px, transparent 4px) right / 7px 7px no-repeat;
+}
+.bb3-sign.is-swing .bb-topic { animation: bb3-swing .8s cubic-bezier(.25, 1.5, .5, 1) both; }
+@keyframes bb3-swing {
+  0% { transform: rotateX(-78deg); opacity: .2; }
+  45% { opacity: 1; }
+  100% { transform: rotateX(13deg); }
+}
+
+/* ---------- Il palco della bomba ---------- */
+.bb-bomb {
+  position: relative; height: clamp(150px, 22vh, 260px); width: auto; aspect-ratio: 236 / 262; max-width: 72vw;
+  perspective: 620px; perspective-origin: 50% 30%;
+}
+/* l'ombra sul prato e la pozza di luce del faro */
+.bb3-floor {
+  position: absolute; left: -6%; right: -6%; top: 82%; height: 14%; border-radius: 50%;
+  background:
+    radial-gradient(closest-side, rgba(0, 0, 0, .85) 0 42%, rgba(0, 0, 0, 0) 64%),
+    radial-gradient(closest-side, rgba(255, 250, 225, .16), rgba(255, 250, 225, 0));
+  transform: scaleX(calc(1 - var(--heat, 0) * .08));
+}
+/* dondola: perno sotto la sfera, come un giocattolo che oscilla sul pavimento */
+.bb3-sway {
+  position: absolute; inset: 0; transform-style: preserve-3d; transform-origin: 42% 90%;
+  animation: bb3-sway 3.4s ease-in-out infinite;
+}
+@keyframes bb3-sway {
+  0%, 100% { transform: rotateY(-10deg) rotateZ(-2.5deg); }
+  50% { transform: rotateY(10deg) rotateZ(2.5deg); }
+}
+/* il tremito: ampiezza al quadrato della tensione, quasi fermo all'inizio */
+.bb3-shake {
+  --amp: calc(var(--heat, 0) * var(--heat, 0) * 4.5px);
+  position: absolute; inset: 0; transform-style: preserve-3d;
+  animation: bb3-shake .12s linear infinite;
+}
+.bb-stage.is-hot .bb3-shake { animation-duration: .075s; }
+@keyframes bb3-shake {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  25% { transform: translate3d(calc(var(--amp) * -1), calc(var(--amp) * .5), 0) rotate(calc(var(--heat, 0) * -1.8deg)); }
+  50% { transform: translate3d(calc(var(--amp) * .6), calc(var(--amp) * -.4), 0); }
+  75% { transform: translate3d(var(--amp), calc(var(--amp) * .3), 0) rotate(calc(var(--heat, 0) * 1.8deg)); }
+}
+
+/* la sfera: tutta in gradienti, contorno scuro da cartone */
+.bb3-ball {
+  position: absolute; left: 14.4%; top: 35.1%; width: 61%; height: 55%; border-radius: 50%;
+  transform: translateZ(6px);
+  background:
+    radial-gradient(circle at 70% 82%, rgba(120, 150, 190, .28), rgba(120, 150, 190, 0) 34%),
+    radial-gradient(circle at 36% 30%, #5f6b77 0%, #2a323a 34%, #10151a 66%, #030405 100%);
+  box-shadow:
+    0 0 0 3px #000,
+    inset -12px -16px 26px rgba(0, 0, 0, .65),
+    inset 5px 7px 12px rgba(255, 255, 255, .07);
+}
+.bb3-ball i { position: absolute; border-radius: 50%; pointer-events: none; }
+/* il rosso dell'allarme che sale da dentro */
+.bb3-ball__heat {
+  inset: 0;
+  background: radial-gradient(circle at 50% 72%, rgba(255, 75, 58, .75), rgba(255, 75, 58, 0) 62%);
+  opacity: calc(var(--heat, 0) * .8);
+}
+/* il riflesso del faro: macchia grande e puntino, come nei fumetti */
+.bb3-ball__shine {
+  left: 17%; top: 13%; width: 30%; height: 17%;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, .85), rgba(255, 255, 255, .25) 60%, rgba(255, 255, 255, 0));
+  transform: rotate(-36deg);
+}
+.bb3-ball__shine::after {
+  content: ""; position: absolute; left: -22%; top: 105%; width: 18%; height: 34%; border-radius: 50%;
+  background: rgba(255, 255, 255, .7);
+}
+.bb-stage.is-tick .bb3-ball { animation: bb3-tick .18s ease-out; }
+@keyframes bb3-tick { 40% { transform: translateZ(6px) scale(1.045); } }
+
+/* il tappo: un cilindro inclinato con la faccia di sopra ellittica */
+.bb3-cap {
+  position: absolute; left: 55.1%; top: 31.3%; width: 17.8%; height: 12.2%; border-radius: 3px 3px 6px 6px;
+  transform: translateZ(2px) rotate(42deg);
+  background: linear-gradient(90deg, #0d1115, #56626d 34%, #262e35 66%, #090b0e);
+  box-shadow: 0 0 0 2.5px #000;
+}
+.bb3-cap::before {
+  content: ""; position: absolute; left: 0; right: 0; top: -22%; height: 44%; border-radius: 50%;
+  background: radial-gradient(ellipse at 40% 40%, #7a8691, #333c44 70%);
+  box-shadow: 0 0 0 2.5px #000, inset 0 -3px 0 rgba(0, 0, 0, .5);
+}
+/* la miccia sta sopra il tappo e sotto la sfera */
+.bb3-fuse { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; transform: translateZ(3px); }
+.bb3-glow { transform-box: fill-box; transform-origin: center; animation: bb3-glow .16s ease-in-out infinite alternate; }
+@keyframes bb3-glow { to { transform: scale(1.25); opacity: .75; } }
+.bb-paused .bb3-sway, .bb-paused .bb3-shake, .bb-paused .bb3-glow { animation-play-state: paused; }
+
+/* ---------- Lo scoppio sul palco ---------- */
+/* la bomba si gonfia e sparisce: al suo posto onde, nuvolette e pezzi */
+.bb-stage.is-boom .bb3-sway { animation: bb3-pop .26s ease-in forwards; }
+.bb-stage.is-boom .bb3-floor { opacity: 0; transition: opacity .3s; }
+.bb-stage.is-boom .bb-ledboom { animation-delay: .25s; }
+@keyframes bb3-pop {
+  0% { transform: scale(1); opacity: 1; }
+  60% { transform: scale(1.3, 1.18); opacity: 1; }
+  100% { transform: scale(1.5); opacity: 0; }
+}
+/* il tabellone che trema in 3D */
+#game.bb3-quake { animation: bb3-quake .62s cubic-bezier(.36, .07, .19, .97) both; }
+@keyframes bb3-quake {
+  0%, 100% { transform: none; }
+  12% { transform: perspective(900px) translate3d(-9px, 4px, 0) rotateX(4deg) rotateZ(-1.2deg); }
+  26% { transform: perspective(900px) translate3d(8px, -5px, 0) rotateX(-3deg) rotateZ(1deg); }
+  42% { transform: perspective(900px) translate3d(-6px, 3px, 0) rotateY(2deg); }
+  58% { transform: perspective(900px) translate3d(4px, -2px, 0) rotateY(-1.5deg); }
+  76% { transform: perspective(900px) translate3d(-2px, 1px, 0); }
+}
+
+/* ---------- L'esplosione a tutto schermo (sopra il lampo) ---------- */
+.bb3-blast {
+  position: fixed; inset: 0; z-index: 945; overflow: hidden; pointer-events: none;
+  perspective: 700px; perspective-origin: var(--cx, 50%) var(--cy, 50%);
+}
+.bb3-blast__core { position: absolute; left: var(--cx, 50%); top: var(--cy, 50%); width: 0; height: 0; transform-style: preserve-3d; }
+.bb3-blast i { position: absolute; display: block; }
+/* onde d'urto: una sul pavimento, due verso chi guarda */
+.bb3-ring {
+  left: -70px; top: -70px; width: 140px; height: 140px; border-radius: 50%;
+  border: 7px solid #ffd36e; box-shadow: 0 0 18px rgba(255, 211, 110, .55), inset 0 0 14px rgba(255, 138, 47, .5);
+  animation: bb3-ring .7s cubic-bezier(.15, .7, .3, 1) forwards;
+}
+.bb3-ring--late { border-color: #fff6d0; animation-delay: .12s; animation-duration: .8s; opacity: 0; }
+.bb3-ring--floor { border-color: #ff8a2f; animation-name: bb3-ring-floor; animation-duration: .9s; }
+@keyframes bb3-ring {
+  0% { transform: scale(.15); opacity: 1; }
+  100% { transform: scale(5.5); opacity: 0; border-width: 1px; }
+}
+@keyframes bb3-ring-floor {
+  0% { transform: translate3d(0, 40px, 0) rotateX(76deg) scale(.2); opacity: 1; }
+  100% { transform: translate3d(0, 40px, 0) rotateX(76deg) scale(8); opacity: 0; border-width: 1px; }
+}
+/* nuvolette di fumo da fumetto */
+.bb3-puff {
+  left: -40px; top: -40px; width: 80px; height: 80px; border-radius: 50%;
+  background: radial-gradient(circle at 38% 32%, rgba(255, 250, 240, .95), rgba(205, 196, 180, .85) 48%, rgba(120, 112, 100, 0) 72%);
+  animation: bb3-puff 1.1s ease-out forwards;
+}
+@keyframes bb3-puff {
+  0% { transform: rotate(var(--a)) translateX(0) rotate(calc(var(--a) * -1)) scale(.2); opacity: 1; }
+  60% { opacity: 1; }
+  100% { transform: rotate(var(--a)) translateX(var(--d)) rotate(calc(var(--a) * -1)) scale(var(--s)); opacity: 0; }
+}
+/* i pezzi: schegge del guscio e stelline, che volano verso chi guarda e ricadono */
+.bb3-bit {
+  left: -18px; top: -14px; width: 36px; height: 28px;
+  background: radial-gradient(circle at 30% 25%, #6a7682, #1b2127 60%, #050607);
+  clip-path: polygon(0 30%, 40% 0, 100% 18%, 86% 100%, 22% 84%);
+  animation: bb3-fly 1.25s cubic-bezier(.2, .6, .4, 1) forwards;
+}
+.bb3-bit--star {
+  left: -16px; top: -16px; width: 32px; height: 32px;
+  background: radial-gradient(circle at 40% 35%, #fff6d0, #ffd36e 45%, #ff8a2f);
+  clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+}
+@keyframes bb3-fly {
+  0% { transform: translate3d(0, 0, 0) rotateX(0) rotateY(0) scale(.3); opacity: 1; }
+  55% { transform: translate3d(var(--tx), var(--ty), var(--tz)) rotateX(var(--rx)) rotateY(var(--ry)) scale(var(--sc, 1)); opacity: 1; }
+  100% { transform: translate3d(calc(var(--tx) * 1.3), calc(var(--ty) + 45vh), var(--tz)) rotateX(calc(var(--rx) * 2)) rotateY(calc(var(--ry) * 2)) scale(var(--sc, 1)); opacity: 0; }
+}
+
+/* ---------- Telefoni piccoli ---------- */
+@media (max-width: 380px) {
+  .bb3-sign .bb-topic { transform: rotateX(10deg); }
+}
+
+/* ---------- Movimento ridotto: resta il rilievo, niente animazioni ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .bb3-sway, .bb3-shake, .bb3-glow, .bb-stage.is-tick .bb3-ball, .bb3-sign.is-swing .bb-topic, #game.bb3-quake { animation: none; }
+  .bb3-sway { transform: rotateY(-8deg); }
+  .bb-stage.is-boom .bb3-sway { animation: none; opacity: 0; }
+  .bb-stage.is-boom .bb3-floor { transition: none; }
+  .bb3-blast { display: none; }
+}

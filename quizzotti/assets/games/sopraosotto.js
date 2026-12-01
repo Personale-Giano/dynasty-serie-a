@@ -309,7 +309,38 @@
         return g + (missed ? '🟥' : '');
     }
 
+    /* ---------- Le figurine in 3D (assets/sopraosotto3d.css) ---------- */
+
+    function clamp1(x) { return x < -1 ? -1 : x > 1 ? 1 : x; }
+    function round2(x) { return Math.round(x * 100) / 100 || 0; }   // niente -0
+
+    /**
+     * Inclinazione sotto il dito o il mouse: px, py = posizione nella carta (0..1).
+     * La carta si abbassa dalla parte del dito (al massimo 7 gradi per lato) e
+     * la luce si sposta li': gx, gy in percentuale.
+     */
+    var TILT_X = 6, TILT_Y = 7;
+    function tiltFrom(px, py) {
+        var x = clamp1((px - 0.5) * 2), y = clamp1((py - 0.5) * 2);
+        return { rx: round2(-y * TILT_X), ry: round2(x * TILT_Y), gx: Math.round(50 + x * 50), gy: Math.round(50 + y * 50) };
+    }
+
+    /**
+     * Il telefono inclinato: dx, dy = gradi rispetto a come lo si tiene di solito
+     * (destra/sinistra e avanti/indietro). Oltre 25 gradi non cambia piu' niente.
+     * Le carte si inclinano appena (4-5 gradi), la luce scorre da un bordo all'altro.
+     */
+    var ORIENT_RANGE = 25;
+    function lightFromTilt(dx, dy) {
+        var x = clamp1((+dx || 0) / ORIENT_RANGE), y = clamp1((+dy || 0) / ORIENT_RANGE);
+        return { rx: round2(-y * 4), ry: round2(x * 5), gx: Math.round(50 + x * 45), gy: Math.round(35 + y * 45) };
+    }
+
+    /** Il bordo olografico: niente fino a 4 di fila, acceso da 5, piu' forte da 10. */
+    function holoLevel(streak) { return streak >= 10 ? 2 : streak >= 5 ? 1 : 0; }
+
     var core = {
+        tiltFrom: tiltFrom, lightFromTilt: lightFromTilt, holoLevel: holoLevel,
         optOf: optOf, parseOpt: parseOpt, dailyGrid: dailyGrid,
         LEAGUES: LEAGUES, LEAGUE_NAMES: LEAGUE_NAMES, DECKS: DECKS, leagueOf: leagueOf, leagueOfPlayer: leagueOfPlayer, buildPool: buildPool, playable: playable,
         playableRoles: playableRoles, level: level, nextPlayer: nextPlayer, firstPlayer: firstPlayer, answer: answer,
@@ -538,7 +569,7 @@
         $('#g-who-label').textContent = M.turns ? 'In campo' : 'Si gioca';
         $('#g-filter').textContent = M.turns ? (role ? LEAGUE_NAMES[M.league] + ', solo ' + ROLE_PLURAL[role] : filterLabel(M)) : role ? 'Solo ' + ROLE_PLURAL[role] : '';
         $('#g-filter').hidden = !$('#g-filter').textContent;
-        QZ.$$('.sos-value__label').forEach(function (x) { x.textContent = dk.valueLabel; });
+        QZ.$$('.sos-value__label, .sos-back__label').forEach(function (x) { x.textContent = dk.valueLabel; });
         $('#g-question').textContent = dk.question;
         $('#g-up').setAttribute('aria-label', dk.up);
         $('#g-down').setAttribute('aria-label', dk.down);
@@ -570,6 +601,7 @@
         var el = $('#g-streak');
         el.textContent = two(S.streak);
         if (bump) QZ.fx.pop(el);
+        paintHolo();
     }
 
     function paintCard(card, p, open) {
@@ -581,9 +613,168 @@
         v.classList.toggle('is-hidden', !open);
         var d = card.querySelector('[data-diff]');
         if (d) { d.textContent = ''; d.hidden = true; }
-        card.classList.remove('is-ok', 'is-bad');
+        // il retro della figurina: il numero c'e' solo se e' gia' scoperto (niente sbirciate nel codice)
+        var mono = card.querySelector('[data-mono]');
+        if (mono) mono.textContent = (deck().clubs ? p.name : surname(p.name)).charAt(0).toUpperCase();
+        var bn = card.querySelector('[data-back-name]');
+        if (bn) bn.textContent = p.name;
+        var bv = card.querySelector('[data-back-value]');
+        if (bv) bv.textContent = open ? fmt(p.value) : '';
+        unflip(card);
+        card.classList.remove('is-ok', 'is-bad', 'is-fall');
         QZ.$$('.qz-stamp', card).forEach(function (x) { x.remove(); });
     }
+
+    /* ---------- Le figurine in 3D: giro, scivolata, caduta, riflesso ---------- */
+    function anim3d() { return !QZ.reducedMotion() && !!document.body && typeof document.body.animate === 'function'; }
+
+    /** La figurina torna di faccia senza girarsi (serve quando cambia giocatore). */
+    function unflip(card) {
+        if (!card.classList.contains('is-flipped')) return;
+        var inner = card.querySelector('.sos-fig__in');
+        if (inner && inner.style) inner.style.transition = 'none';
+        card.classList.remove('is-flipped');
+        if (inner && inner.getBoundingClientRect) inner.getBoundingClientRect();
+        if (inner && inner.style) inner.style.transition = '';
+    }
+
+    function paintHolo() {
+        var lv = holoLevel(S.streak || 0);
+        [$('#c-left'), $('#c-right')].forEach(function (c) {
+            if (!c) return;
+            c.classList.toggle('is-holo', lv >= 1);
+            c.classList.toggle('is-holo2', lv >= 2);
+        });
+    }
+
+    /**
+     * Risposta giusta: la vecchia carta di sinistra affonda e sparisce, quella
+     * appena girata scivola al suo posto passando in alto (verso chi guarda)
+     * e si rigira di faccia; la nuova arriva da sopra, come appena distribuita.
+     * Senza animazioni (riduci movimento, browser vecchi) restano le classi di prima.
+     */
+    function dealNext() {
+        var L = $('#c-left'), R = $('#c-right');
+        var go = anim3d() && !!L.getBoundingClientRect;
+        var a = go ? L.getBoundingClientRect() : null, b = go ? R.getBoundingClientRect() : null;
+        if (go && a.width) {
+            // la vecchia figurina: una copia che affonda dove stava
+            var ghost = L.cloneNode(true);
+            ghost.removeAttribute('id');
+            QZ.$$('[id]', ghost).forEach(function (x) { x.removeAttribute('id'); });
+            ghost.setAttribute('aria-hidden', 'true');
+            ghost.style.cssText = 'position:fixed;margin:0;pointer-events:none;z-index:1;left:' + a.left + 'px;top:' + a.top + 'px;width:' + a.width + 'px;height:' + a.height + 'px';
+            document.body.appendChild(ghost);
+            var out = ghost.animate([
+                { transform: 'perspective(900px) translateY(0) rotateX(0) scale(1)', opacity: 1 },
+                { transform: 'perspective(900px) translateY(18px) rotateX(28deg) scale(.86)', opacity: 0 }
+            ], { duration: 380, easing: 'ease-in', fill: 'both' });
+            out.onfinish = function () { ghost.remove(); };
+            setTimeout(function () { if (ghost.parentNode) ghost.remove(); }, 900);
+        }
+        advance(S);
+        paintCard(L, S.left, true);
+        paintCard(R, S.right, false);
+        if (!go) {
+            QZ.fx.replay(L, 'is-slide');
+            QZ.fx.replay(R, 'is-in');
+            return;
+        }
+        var dx = b.left - a.left, dy = b.top - a.top;
+        L.animate([
+            { transform: 'perspective(1000px) translate3d(' + dx + 'px,' + dy + 'px,0)', zIndex: 2 },
+            { transform: 'perspective(1000px) translate3d(' + dx * 0.45 + 'px,' + dy * 0.45 + 'px,90px)', zIndex: 2, offset: 0.45 },
+            { transform: 'perspective(1000px) translate3d(0,0,0)', zIndex: 2 }
+        ], { duration: 560, easing: 'cubic-bezier(.3,.7,.25,1)' });
+        var inner = L.querySelector('.sos-fig__in');
+        if (inner && inner.animate) {
+            inner.animate([{ transform: 'rotateY(180deg)' }, { transform: 'rotateY(0deg)' }], { duration: 560, easing: 'cubic-bezier(.45,0,.25,1)' });
+        }
+        R.animate([
+            { transform: 'perspective(900px) translate3d(0,-28px,150px) rotateX(22deg)', opacity: 0 },
+            { transform: 'perspective(900px) translate3d(0,0,0) rotateX(0)', opacity: 1 }
+        ], { duration: 460, delay: 200, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'backwards' });
+    }
+
+    /* Inclinazione sotto il dito e riflesso che segue il mouse */
+    var tiltQ = null;
+    function tiltPaint() {
+        var q = tiltQ;
+        tiltQ = null;
+        if (!q || !q.card.style) return;
+        var st = q.card.style;
+        if (!q.on) {
+            q.card.classList.remove('is-touch');
+            ['--rx', '--ry', '--gx', '--gy'].forEach(function (k) { st.removeProperty(k); });
+            return;
+        }
+        var t = tiltFrom(q.px, q.py);
+        q.card.classList.add('is-touch');
+        st.setProperty('--rx', t.rx + 'deg');
+        st.setProperty('--ry', t.ry + 'deg');
+        st.setProperty('--gx', t.gx + '%');
+        st.setProperty('--gy', t.gy + '%');
+    }
+    function tiltQueue(q) {
+        if (!q.card) return;
+        // un'altra carta in coda: quella si rimette dritta subito
+        if (tiltQ && tiltQ.card !== q.card) { var prev = tiltQ; tiltQ = { card: prev.card, on: false }; tiltPaint(); }
+        var first = !tiltQ;
+        tiltQ = q;
+        if (first) (window.requestAnimationFrame || setTimeout)(tiltPaint);
+    }
+    function bindTilt(card) {
+        if (!card || !card.addEventListener || !card.getBoundingClientRect) return;
+        var move = function (e) {
+            if (QZ.reducedMotion() || card.classList.contains('is-fall')) return;
+            var r = card.getBoundingClientRect();
+            if (!r.width || !r.height) return;
+            tiltQueue({ card: card, on: true, px: (e.clientX - r.left) / r.width, py: (e.clientY - r.top) / r.height });
+        };
+        var leave = function () { tiltQueue({ card: card, on: false }); };
+        card.addEventListener('pointermove', move);
+        card.addEventListener('pointerdown', move);
+        card.addEventListener('pointerleave', leave);
+        card.addEventListener('pointercancel', leave);
+        card.addEventListener('pointerup', function (e) { if (e.pointerType !== 'mouse') leave(); });
+    }
+    bindTilt($('#c-left'));
+    bindTilt($('#c-right'));
+
+    /*
+     * Il telefono inclinato muove la luce su tutte e due le carte.
+     * Solo dove l'evento arriva da solo: su iOS servirebbe chiedere il
+     * permesso (DeviceOrientationEvent.requestPermission) e li' si lascia stare.
+     * Il "dritto" si adatta piano a come si tiene il telefono.
+     */
+    (function () {
+        var DOE = window.DeviceOrientationEvent;
+        if (!DOE || typeof DOE.requestPermission === 'function' || !window.addEventListener || !window.requestAnimationFrame || QZ.reducedMotion()) return;
+        var base = null, pending = null, arena = $('#g-arena'), game = $('#s-game');
+        if (!arena || !arena.style || !game) return;
+        function paint() {
+            var l = pending;
+            pending = null;
+            if (!l) return;
+            arena.style.setProperty('--orx', l.rx + 'deg');
+            arena.style.setProperty('--ory', l.ry + 'deg');
+            arena.style.setProperty('--gx', l.gx + '%');
+            arena.style.setProperty('--gy', l.gy + '%');
+        }
+        window.addEventListener('deviceorientation', function (e) {
+            if (e.beta == null || e.gamma == null || !game.classList.contains('is-active')) return;
+            var so = window.screen && window.screen.orientation;
+            var ang = (so && so.angle) || window.orientation || 0;
+            var x = e.gamma, y = e.beta;
+            if (ang === 90) { x = e.beta; y = -e.gamma; } else if (ang === -90 || ang === 270) { x = -e.beta; y = e.gamma; }
+            if (!base) base = { x: x, y: y };
+            base.x += (x - base.x) * 0.02;
+            base.y += (y - base.y) * 0.02;
+            var first = !pending;
+            pending = lightFromTilt(x - base.x, y - base.y);
+            if (first) window.requestAnimationFrame(paint);
+        });
+    })();
 
     function setButtons(on) {
         $('#g-up').disabled = !on;
@@ -628,17 +819,26 @@
         S.lastBtn = btn;
         btn.classList.add('is-picked');
         var ms = QZ.reducedMotion() ? 0 : 750;
-        countValue(right.querySelector('[data-value]'), S.right.value, ms);
-        QZ.sound.tick();
+        // la figurina si gira: il numero scorre sul retro mentre arriva di faccia
+        var flip = QZ.reducedMotion() ? 0 : 220;
+        tiltQueue({ card: right, on: false });
+        right.classList.add('is-flipped');
+        var back = right.querySelector('[data-back-value]');
+        back.textContent = '';
         var run = S;   // i timer guardano solo la serie che li ha lanciati (a turni ne parte subito un'altra)
+        setTimeout(function () { if (S === run) countValue(back, run.right.value, ms); }, flip);
+        QZ.sound.tick();
         setTimeout(function () {
             btn.classList.remove('is-picked');
             if (S !== run || S.done) return;
+            var fv = right.querySelector('[data-value]');
+            fv.textContent = fmt(S.right.value);
+            fv.classList.remove('is-hidden');
             var d = right.querySelector('[data-diff]');
             d.textContent = diffText(S.left, S.right, deck().fmt) + ' di ' + S.left.name;
             d.hidden = false;
             if (ok) win(right); else lose(right, dir);
-        }, ms + 60);
+        }, ms + flip + 60);
     }
 
     function win(card) {
@@ -651,7 +851,7 @@
         QZ.sound.correct();
         QZ.vibrate(25);
         QZ.fx.stamp(card, 'Esatto', 'ok', {
-            size: 34, rot: -8, quiet: true,
+            size: 26, rot: -8, quiet: true, x: 80, y: 2,
             say: 'Esatto: ' + S.right.name + ' ' + deck().verb + ' ' + fmt(S.right.value) + '. Serie di ' + S.streak + '.'
         });
         paintStreak(true);
@@ -665,11 +865,7 @@
         setTimeout(function () {
             if (S !== run || S.done) return;
             // il secondo passa a sinistra, ne arriva uno nuovo (pescato col seme della partita)
-            advance(S);
-            paintCard($('#c-left'), S.left, true);
-            paintCard($('#c-right'), S.right, false);
-            QZ.fx.replay($('#c-left'), 'is-slide');
-            QZ.fx.replay($('#c-right'), 'is-in');
+            dealNext();
             ready();
         }, QZ.reducedMotion() ? 700 : 1150);
     }
@@ -680,7 +876,8 @@
         $('#g-arena').classList.add('is-bad');
         QZ.sound.buzzer();
         QZ.vibrate([80, 40, 80]);
-        QZ.fx.shake(card);
+        // la figurina cade all'indietro sul tavolo (senza animazioni: trema e basta)
+        if (anim3d()) { tiltQueue({ card: card, on: false }); card.classList.add('is-fall'); } else QZ.fx.shake(card);
         S.miss = { left: S.left, right: S.right, dir: dir };
         QZ.fx.stamp(card, 'Fuori', 'bad', { size: 38, rot: -8, quiet: true, say: 'Fuori. ' + missText(S.miss) + ' Serie di ' + S.streak + '.' });
         var run = S;

@@ -172,3 +172,36 @@ test('Contestata: la bomba torna a chi l\'ha passata per ultimo', () => {
     assert.match(html, /id="g-contest"/);
     assert.match(html, /id="opt-level"/);
 });
+
+/* ---------- Dicembre 2026: la bomba in 3D ---------- */
+test('3D: pagina con la bomba in CSS, la miccia SVG che bomba.js accorcia e il cartello del tema', () => {
+    const fs = require('node:fs');
+    const html = fs.readFileSync(path.join(__dirname, '..', 'Bomba.html'), 'utf8');
+    assert.match(html, /<\/style>\s*<link rel="stylesheet" href="assets\/bomba3d\.css(\?v=[a-f0-9]+)?">\s*<\/head>/, 'bomba3d.css subito dopo lo </style> della head');
+    for (const id of ['bomb', 'fuse', 'fuse-ink', 'spark', 'stage', 'sign']) assert.match(html, new RegExp(`id="${id}"`), `manca #${id}`);
+    assert.match(html, /class="bb3-ball"/);
+    assert.doesNotMatch(html, /<svg class="bb-bomb"/, 'la sfera non è più un SVG');
+    const css = fs.readFileSync(path.join(__dirname, '..', 'assets', 'bomba3d.css'), 'utf8');
+    assert.match(css, /preserve-3d/);
+    assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
+    assert.doesNotMatch(css, /translateZ\(\s*-/, 'mai translateZ negativo');
+    assert.doesNotMatch(css, /translate3d\([^)]*,[^,)]*,\s*-/, 'mai z negativo in translate3d');
+});
+
+test('3D: i pezzi dello scoppio volano verso chi guarda, in tutte le direzioni', () => {
+    let seed = 7;
+    const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+    const bits = B.blastBits(14, rnd);
+    assert.equal(bits.length, 14);
+    for (const b of bits) {
+        assert.ok(b.tz > 0, 'z positivo: mai dietro lo sfondo');
+        assert.ok(b.ty < 0, 'prima salgono, poi ricadono');
+        assert.ok(Math.abs(b.tx) <= 260 && Math.abs(b.ry) <= 720 && b.sc > 0);
+    }
+    assert.ok(bits.some((b) => b.tx < 0) && bits.some((b) => b.tx > 0), 'a destra e a sinistra');
+    assert.ok(bits.some((b) => b.star) && bits.some((b) => !b.star), 'schegge e stelline');
+    assert.equal(B.blastBits(0).length, 0);
+    const js = require('node:fs').readFileSync(path.join(__dirname, '..', 'assets', 'games', 'bomba.js'), 'utf8');
+    assert.match(js, /function blast\(\)/);
+    assert.match(js, /QZ\.reducedMotion\(\)/);
+});

@@ -184,7 +184,7 @@
         if (!q || q.mode === 'normale') return themeName(q && q.tema);
         return TWISTS[q.mode] ? TWISTS[q.mode].name + ': ' + TWISTS[q.mode].short : '';
     }
-    function optStyle(i) { return '--o:var(--o' + LETTERS[i] + ');--o-on:var(--o' + LETTERS[i] + '-on);--i:' + i; }
+    function optStyle(i) { return '--o:var(--o' + LETTERS[i] + ');--o-on:var(--o' + LETTERS[i] + '-on);--o-edge:var(--o' + LETTERS[i] + '-edge);--i:' + i; }
 
     /** Cosa e' successo di speciale nell'ultima domanda (furto, penalita'). */
     function newsText(h, pid) {
@@ -221,6 +221,43 @@
                 '<span class="tt-row__pts' + (d < 0 ? ' is-neg' : d === 0 ? ' is-zero' : '') + '">' + (x ? signed(d) : '') + '</span>' +
                 '<span class="tt-row__tot">' + pts(p.score) + '</span></div>';
         }).join('') || '<span class="tt-empty">Nessun giocatore</span>';
+    }
+
+    /* ---------- Podio e classifica in 3D (assets/tv3d.css) ---------- */
+    /**
+     * Il podio con tre gradini veri: a sinistra il secondo, al centro il primo,
+     * a destra il terzo; dal quarto in giu' righe sotto il palco. L'ordine per
+     * chi legge con lo screen reader e' in una lista nascosta.
+     */
+    function podium3dHTML(rows, fmt) {
+        var steps = [1, 0, 2].filter(function (i) { return rows[i]; }).map(function (i) {
+            var r = rows[i];
+            return '<div class="tv3-step tv3-step--' + (i + 1) + '" style="--c:' + r.color + '"><div class="tv3-block">' +
+                '<div class="tv3-who">' + (i === 0 ? QZ.icon('trophy') : '') + '<b>' + QZ.esc(r.name) + '</b><span>' + QZ.esc(fmt(r.score)) + '</span></div>' +
+                '<span class="tv3-face tv3-face--top"></span><span class="tv3-face tv3-face--l"></span><span class="tv3-face tv3-face--r"></span>' +
+                '<span class="tv3-face tv3-face--front">' + (i + 1) + '</span></div></div>';
+        }).join('');
+        var rest = rows.slice(3).map(function (r, k) {
+            return '<div class="tv3-rest__row" style="--c:' + r.color + ';--i:' + k + '"><span class="tv3-rest__pos">' + (k + 4) + '</span><span class="team__dot" aria-hidden="true"></span>' +
+                '<span class="tv3-rest__name">' + QZ.esc(r.name) + '</span><span class="tv3-rest__pts">' + QZ.esc(fmt(r.score)) + '</span></div>';
+        }).join('');
+        return '<ol class="sr-only">' + rows.slice(0, 3).map(function (r) { return '<li>' + QZ.esc(r.name) + ', ' + QZ.esc(fmt(r.score)) + '</li>'; }).join('') + '</ol>' +
+            '<div class="tv3-stage" aria-hidden="true"><span class="tv3-beam tv3-beam--l"></span><span class="tv3-beam tv3-beam--r"></span>' +
+            '<div class="tv3-podium">' + steps + '</div><span class="tv3-floor"></span></div>' +
+            (rest ? '<div class="tv3-rest">' + rest + '</div>' : '');
+    }
+
+    /** La classifica a colonne in rilievo che crescono (barre sui telefoni stretti). */
+    function bars3dHTML(rows, fmt) {
+        if (!rows.length) return '<span class="tt-empty">Nessun giocatore</span>';
+        var max = Math.max(1, rows.reduce(function (m, r) { return Math.max(m, r.score); }, 0));
+        return '<div class="tv3-bars" role="list">' + rows.map(function (r, i) {
+            var h = Math.max(0.03, Math.max(0, r.score) / max);
+            return '<div class="tv3-bar" role="listitem" style="--c:' + r.color + ';--h:' + h.toFixed(3) + ';--i:' + i + '">' +
+                '<span class="tv3-bar__name"><b>' + (i + 1) + '</b>' + QZ.esc(r.name) + '</span>' +
+                '<span class="tv3-bar__track" aria-hidden="true"><span class="tv3-bar__col"><span class="tv3-face tv3-face--top"></span><span class="tv3-face tv3-face--r"></span><span class="tv3-face tv3-face--front"></span></span></span>' +
+                '<span class="tv3-bar__val">' + QZ.esc(fmt(r.score)) + '</span></div>';
+        }).join('') + '</div>';
     }
 
     function autoBar(sel, txtSel) {
@@ -413,7 +450,7 @@
         $('#t-tw-name').textContent = t.name;
         $('#t-tw-text').textContent = t.text;
         $('#t-tw-sub').textContent = 'Finito il round ' + S.twistRound + ' di ' + S.rounds + ': ecco la classifica';
-        $('#t-tw-board').innerHTML = boardHTML(false);
+        $('#t-tw-board').innerHTML = bars3dHTML(ranked(), pts);
         QZ.sound.whistle();
         QZ.fx.flash('rgba(var(--accent-rgb), .4)');
         QZ.say('Imprevisto: ' + t.name + '. ' + t.text);
@@ -487,7 +524,10 @@
         return '<div class="tt-award"><span>' + title + '</span><b>' + QZ.esc(name) + '</b><small>' + QZ.esc(sub) + '</small></div>';
     }
 
+    var finalT = [];
     function renderFinal() {
+        finalT.forEach(clearTimeout);
+        finalT = [];
         var r = ranked();
         var top = r[0];
         var tie = r[1] && top && r[1].score === top.score;
@@ -495,7 +535,7 @@
         $('#f-badge').innerHTML = QZ.icon('trophy');
         $('#f-title').textContent = !top ? 'Partita finita' : tie ? 'Pareggio in vetta!' : 'Vince ' + top.name + '!';
         $('#f-sub').textContent = plural(hs.length, 'domanda giocata', 'domande giocate') + (top ? ' · ' + pts(top.score) + ' punti in testa' : '');
-        $('#f-podium').innerHTML = QZ.podiumHTML(r.map(function (p) { return { name: p.name, score: p.score, color: p.color }; }), function (s) { return pts(s) + ' pt'; });
+        $('#f-podium').innerHTML = podium3dHTML(r, function (s) { return pts(s) + ' pt'; });
         var x = stats();
         var list = S.players.map(function (p) { return { p: p, s: x.st[p.id] }; });
         var html = '';
@@ -518,9 +558,13 @@
                 var ok = Object.keys(h.res).filter(function (k) { return h.res[k].ok; }).length;
                 return '<tr><td class="num">' + h.n + '</td><td>' + QZ.esc(h.testo) + (h.mode !== 'normale' && TWISTS[h.mode] ? ' <span class="chip">' + QZ.esc(TWISTS[h.mode].name) + '</span>' : '') + '</td><td>' + QZ.esc(h.opzioni[h.giusta]) + '</td><td class="num">' + ok + '/' + Object.keys(h.res).length + '</td></tr>';
             }).join('') + '</tbody>';
-        QZ.sound.win();
-        setTimeout(function () { QZ.fx.confetti(); }, 300);
-        setTimeout(function () { QZ.fx.confetti(); }, 1600);
+        // i nomi salgono sul podio dal terzo al primo (tempi uguali a .tv3-who in tv3d.css)
+        var still = QZ.reducedMotion && QZ.reducedMotion();
+        var at = function (ms, fn) { finalT.push(setTimeout(fn, still ? 0 : ms)); };
+        if (r[2]) at(1250, function () { QZ.sound.coin(); });
+        if (r[1]) at(2150, function () { QZ.sound.coin(); });
+        at(3150, function () { QZ.sound.win(); QZ.fx.confetti(); });
+        at(4400, function () { QZ.fx.confetti({ origin: { x: 0.5, y: 0.2 } }); });
         if (top) QZ.say(tie ? 'Pareggio in vetta' : 'Vince ' + top.name + ' con ' + top.score + ' punti');
     }
 

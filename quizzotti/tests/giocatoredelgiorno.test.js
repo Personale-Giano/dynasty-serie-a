@@ -266,3 +266,41 @@ test('conto alla rovescia: giorni da 23 e 25 ore', () => {
     assert.equal(Core.msToNext(new Date('2027-10-30T22:00:00Z')), 25 * 3600000);
     assert.equal(Core.msToNext(new Date('2026-11-16T22:59:59Z')), 1000);
 });
+
+/* ---------- il 3D (assets/giocatoredelgiorno3d.css) ---------- */
+const fs = require('node:fs');
+const readRoot = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+test('3D: il CSS e\' collegato subito dopo lo stile della pagina, con "riduci movimento" e senza translateZ negativi', () => {
+    const html = readRoot('GiocatoreDelGiorno.html');
+    assert.match(html, /<\/style>\r?\n<link rel="stylesheet" href="assets\/giocatoredelgiorno3d\.css(\?v=[a-f0-9]+)?">/);
+    const css = readRoot('assets/giocatoredelgiorno3d.css');
+    assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
+    assert.doesNotMatch(css, /translateZ\(-/, 'un translateZ negativo finisce dietro lo sfondo');
+    assert.match(css, /backface-visibility: hidden/);
+});
+
+test('3D: la figurina in pagina e\' coperta e vuota (niente spoiler nel sorgente)', () => {
+    const html = readRoot('GiocatoreDelGiorno.html');
+    assert.match(html, /<div class="gd-fig" id="g-fig" aria-hidden="true">/);
+    assert.match(html, /<div class="gd-fig__face gd-fig__front"><\/div>/);
+    // l'etichetta del campo dice sempre la stessa frase al lettore di schermo
+    assert.match(html, /<label class="label" for="g-input" id="g-label"><span class="gd-ask">Chi è\?<\/span> Scrivi un nome o un cognome<\/label>/);
+});
+
+test('3D: i tempi delle tessere nel JS sono quelli del CSS (il timbro arriva a tessere girate)', () => {
+    const js = readRoot('assets/games/giocatoredelgiorno.js');
+    const css = readRoot('assets/giocatoredelgiorno3d.css');
+    const step = Number(js.match(/TILE_STEP = (\d+)/)[1]);
+    const flip = Number(js.match(/TILE_FLIP = (\d+)/)[1]);
+    assert.ok(css.includes('animation: gd3-flip .' + flip / 10 + 's'), 'durata del giro');
+    assert.ok(css.includes('calc(var(--i, 0) * ' + step + 'ms)'), 'passo tra una tessera e l\'altra');
+    // la ola della riga giusta parte quando l'ultima tessera (la sesta) ha finito di girare
+    assert.match(css, new RegExp(esc('calc(' + (5 * step + flip) + 'ms + var(--i, 0) * 80ms)')));
+    // ogni tessera ha le due facce: davanti coperta, dietro il dato
+    assert.match(js, /gd-tile__face gd-tile__front/);
+    assert.match(js, /gd-tile__face gd-tile__back/);
+    // la figurina si riempie solo nella funzione che la gira
+    assert.equal([...js.matchAll(/gd-fig__name/g)].length, 1);
+});

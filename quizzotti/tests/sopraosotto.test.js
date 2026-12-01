@@ -423,3 +423,51 @@ test('quadratini della serie del giorno', () => {
     assert.equal(G.dailyGrid(2, false), '🟩🟩', 'uscito da solo: niente rosso');
     assert.equal(G.dailyGrid(25, true), '🟩'.repeat(20) + ' +5🟥');
 });
+
+/* ---------- Le figurine in 3D (assets/sopraosotto3d.css) ---------- */
+const read = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+
+test('3D: inclinazione sotto il dito, piatta al centro e mai oltre 7 gradi', () => {
+    assert.deepEqual(G.tiltFrom(0.5, 0.5), { rx: 0, ry: 0, gx: 50, gy: 50 });
+    const tl = G.tiltFrom(0, 0), br = G.tiltFrom(1, 1);
+    assert.ok(tl.rx > 0 && tl.ry < 0, 'in alto a sinistra la carta si abbassa li\'');
+    assert.ok(br.rx < 0 && br.ry > 0);
+    assert.deepEqual([tl.gx, tl.gy, br.gx, br.gy], [0, 0, 100, 100], 'la luce va dove sta il dito');
+    const far = G.tiltFrom(-3, 9);
+    assert.deepEqual(far, G.tiltFrom(0, 1), 'fuori dalla carta: come sul bordo');
+    for (const t of [tl, br, far]) assert.ok(Math.abs(t.rx) <= 7 && Math.abs(t.ry) <= 7);
+});
+
+test('3D: il telefono inclinato muove la luce, senza esagerare', () => {
+    assert.deepEqual(G.lightFromTilt(0, 0), { rx: 0, ry: 0, gx: 50, gy: 35 });
+    assert.deepEqual(G.lightFromTilt(90, -90), G.lightFromTilt(25, -25), 'oltre 25 gradi non cambia piu\' niente');
+    const l = G.lightFromTilt(25, 25);
+    assert.ok(l.gx > 90 && l.gy === 80 && Math.abs(l.rx) <= 5 && Math.abs(l.ry) <= 5);
+    assert.deepEqual(G.lightFromTilt(NaN, undefined), G.lightFromTilt(0, 0), 'letture strane: carta dritta');
+});
+
+test('3D: il bordo olografico si accende con la serie lunga', () => {
+    assert.deepEqual([0, 4, 5, 9, 10, 40].map(G.holoLevel), [0, 0, 1, 1, 2, 2]);
+});
+
+test('3D: la pagina carica sopraosotto3d.css subito dopo lo <style> e le carte hanno fronte e retro', () => {
+    const html = read('SopraOSotto.html');
+    assert.match(html, /<\/style>\s*<link rel="stylesheet" href="assets\/sopraosotto3d\.css(\?v=[a-f0-9]+)?">\s*<\/head>/);
+    for (const id of ['c-left', 'c-right']) {
+        const card = html.slice(html.indexOf(`id="${id}"`)).split('<span class="sos-vs"')[0].split('<div class="sos-ask">')[0];
+        assert.match(card, /sos-face--front/, id + ': manca il fronte');
+        assert.match(card, /class="sos-face sos-face--back" aria-hidden="true"/, id + ': manca il retro (nascosto ai lettori di schermo)');
+        assert.match(card, /data-back-value/);
+    }
+    assert.match(html, /<div class="sos-ask">[\s\S]*id="g-up"[\s\S]*id="g-down"/, 'i pulsanti stanno fuori dalla carta che si gira');
+});
+
+test('3D: niente translateZ negativi, riduci movimento rispettato, niente richieste di permesso', () => {
+    const css = read('assets/sopraosotto3d.css');
+    assert.doesNotMatch(css, /translateZ\(\s*-/, 'translateZ negativo: finisce dietro lo sfondo');
+    assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
+    assert.match(css, /backface-visibility: hidden/);
+    const js = read('assets/games/sopraosotto.js');
+    assert.doesNotMatch(js, /requestPermission\(/, 'su iOS non si chiede il permesso per l\'inclinazione');
+    assert.match(js, /typeof DOE\.requestPermission === 'function'/);
+});

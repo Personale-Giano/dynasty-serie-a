@@ -67,6 +67,21 @@ test('nomicose: ultime lettere salvate alla chiusura, letture senza lock esclusi
     assert.doesNotMatch(api, /CONTENT_TYPE/);
 });
 
+test('3D: la pagina carica assets/tv3d.css, il podio finale, le colonne tra i round e il cubo della lettera', () => {
+    const html = fs.readFileSync(path.join(root, 'NomiCose.html'), 'utf8');
+    assert.match(html, /<\/style>\r?\n<link rel="stylesheet" href="assets\/tv3d\.css(\?v=[a-f0-9]+)?">\r?\n<\/head>/);
+    const js = fs.readFileSync(path.join(root, 'assets', 'games', 'nomicose.js'), 'utf8');
+    assert.match(js, /\$\('#f-podium'\)\.innerHTML = podium3dHTML\(/);
+    assert.match(js, /bars3dHTML\(r, /);
+    assert.match(js, /if \(k === rankKey\) return;/, 'le colonne non ricrescono a ogni aggiornamento');
+    assert.match(js, /function letterCube\(big\) \{\s*if \(!big \|\| !big\.querySelector\) return null;/, 'il cubo si arrende senza DOM vero');
+    assert.match(js, /classList\.add\('is-land'\)/);
+    const css = fs.readFileSync(path.join(root, 'assets', 'tv3d.css'), 'utf8');
+    for (const f of ['f', 'b', 't', 'd', 'l', 'r']) assert.ok(css.includes('.tv3-cube__face--' + f + ' {'), f);
+    assert.match(css, /\.is-spin \.tv3-cube \{ animation: tv3-roll/);
+    assert.match(css, /\.is-land \.tv3-cube \{ animation: tv3-cube-land/);
+});
+
 function findPhp() {
     const cands = [process.env.PHP_BIN, path.join(root, '..', '..', 'istituto-amaretti', 'tools', 'php', 'php.exe'), 'php'].filter(Boolean);
     for (const c of cands) {

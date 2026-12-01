@@ -365,7 +365,7 @@
             box.innerHTML =
                 '<div class="gd-today__head"><h2 class="gd-today__title display">N° ' + t.n + ' · ' + (d.win ? 'preso in ' + k + '/6' : 'non preso') + (hintCount(d) >= 2 ? ' · con 2 indizi' : hintCount(d) ? ' · con indizio' : '') + '</h2>' +
                 '<span class="small muted">Il prossimo tra <b class="led" data-countdown>--:--:--</b></span></div>' +
-                '<div class="gd-today__body">' + (rows.length ? miniHTML(rows) : '') + cardHTML(secret, d.win ? 'Era lui' : 'Ti è sfuggito') + '</div>';
+                '<div class="gd-today__body">' + (rows.length ? miniHTML(rows) : '') + cardHTML(secret, d.win ? 'Era lui' : 'Ti è sfuggito', d.win) + '</div>';
             box.hidden = false;
         } else {
             box.hidden = true;
@@ -384,8 +384,9 @@
         }).join('') + '</div>';
     }
 
-    function cardHTML(p, kicker) {
-        return '<div class="gd-card"><span class="eyebrow">' + QZ.esc(kicker) + '</span>' +
+    /** La figurina scoperta: olografica se l'hai preso, spenta se ti e' sfuggito; flip = entra girandosi. */
+    function cardHTML(p, kicker, win, flip) {
+        return '<div class="gd-card ' + (win ? 'gd-card--holo' : 'gd-card--sad') + (flip ? ' is-flip' : '') + '"><span class="eyebrow">' + QZ.esc(kicker) + '</span>' +
             '<div class="gd-card__name">' + QZ.esc(p.name) + '</div>' +
             '<div class="gd-card__chips">' +
             [p.team + ' · ' + p.league, p.nation, Core.ROLE[p.role], Core.ageText(p, year()), Core.fmtValue(p.value)].map(function (x) {
@@ -530,6 +531,7 @@
         input.disabled = false;
         $('#g-quit').disabled = false;
         renderRows(false);
+        figurina('');
         paintBoard();
         paintHint();
         QZ.show('s-game');
@@ -555,15 +557,51 @@
         }).join('; ');
     }
 
+    /**
+     * Una riga di tentativo. Ogni casella e' una tessera con due facce: davanti coperta
+     * (solo il nome del dato), dietro il colore e il dato. Nella riga appena giocata
+     * (animate) le tessere si girano una dopo l'altra (assets/giocatoredelgiorno3d.css).
+     */
     function rowHTML(p, i, animate) {
         var cells = Core.compare(p, S.secret, year());
-        return '<div class="gd-row" role="group" aria-label="Tentativo ' + (i + 1) + ', ' + QZ.esc(p.name) + '. ' + QZ.esc(sayCells(cells)) + '">' +
+        var win = p.name === S.secret.name;
+        return '<div class="gd-row' + (win ? ' is-win' : '') + '" role="group" aria-label="Tentativo ' + (i + 1) + ', ' + QZ.esc(p.name) + '. ' + QZ.esc(sayCells(cells)) + '">' +
             '<div class="gd-row__head" aria-hidden="true"><span class="gd-row__n">' + (i + 1) + '</span><span class="gd-row__name">' + QZ.esc(p.name) + '</span></div>' +
             '<div class="gd-tiles" aria-hidden="true">' + cells.map(function (c, k) {
                 return '<div class="gd-tile' + (c.state === 'miss' ? '' : ' is-' + c.state) + (animate ? ' is-in' : '') + '" style="--i:' + k + '">' +
-                    '<span class="gd-tile__k">' + c.label + '</span><span class="gd-tile__v">' + QZ.esc(c.text) + '</span>' +
-                    (c.arrow ? '<span class="gd-tile__a">' + (c.arrow === 'up' ? '↑' : '↓') + '</span>' : '') + '</div>';
+                    '<div class="gd-tile__in">' +
+                    '<span class="gd-tile__face gd-tile__front"><span class="gd-tile__k">' + c.label + '</span><span class="gd-tile__q">?</span></span>' +
+                    '<span class="gd-tile__face gd-tile__back"><span class="gd-tile__k">' + c.label + '</span><span class="gd-tile__v">' + QZ.esc(c.text) + '</span>' +
+                    (c.arrow ? '<span class="gd-tile__a">' + (c.arrow === 'up' ? '↑' : '↓') + '</span>' : '') + '</span></div></div>';
             }).join('') + '</div></div>';
+    }
+
+    // le tessere della riga nuova: una ogni TILE_STEP ms, ognuna dura TILE_FLIP ms (come nel CSS 3D)
+    var TILE_STEP = 150, TILE_FLIP = 560;
+    function tilesMs() { return QZ.reducedMotion() ? 0 : 5 * TILE_STEP + TILE_FLIP; }
+
+    /* ---------- La figurina del calciatore segreto (coperta finche' non finisce) ---------- */
+    var figEl = $('#g-fig');
+    /** '' = coperta (e senza nome dentro: niente spoiler), 'win' = si gira olografica, 'lost' = si gira triste. */
+    function figurina(mood, p) {
+        if (!figEl) return;
+        var front = figEl.querySelector ? figEl.querySelector('.gd-fig__front') : null;
+        if (!mood || !p) {
+            figEl.className = 'gd-fig';
+            if (front) front.innerHTML = '';
+            return;
+        }
+        if (front) {
+            front.innerHTML = '<span class="gd-fig__role">' + QZ.esc(p.role) + '</span>' +
+                '<span class="gd-fig__name">' + QZ.esc(p.name) + '</span>' +
+                '<span class="gd-fig__team">' + QZ.esc(p.team) + '</span>';
+        }
+        figEl.className = 'gd-fig is-open is-' + mood;
+        // sul telefono la figurina puo' essere fuori schermo: la si riporta in vista
+        if (figEl.getBoundingClientRect && figEl.scrollIntoView) {
+            var r = figEl.getBoundingClientRect();
+            if (r.top < 0 || r.bottom > window.innerHeight) figEl.scrollIntoView({ block: 'center', behavior: QZ.reducedMotion() ? 'auto' : 'smooth' });
+        }
     }
 
     /** Righe dei tentativi, l'ultimo in alto (vicino al campo di ricerca). */
@@ -698,15 +736,21 @@
         var label = (S.mode === 'daily' ? 'N° ' + S.n : S.mode === 'archive' ? 'Archivio N° ' + S.n : 'Allenamento') + ' · ' + (win ? tries : 'X') + '/6';
         S.xp = QZ.profile.record(GAME, { xp: xp, label: label }).xp;
 
-        QZ.fx.stamp($('#g-rows'), win ? 'Gol!' : 'Fuori', win ? 'ok' : 'bad', {
-            rot: -6, quiet: true,
-            say: win ? 'Gol! Era ' + S.secret.name : 'Niente da fare, era ' + S.secret.name
-        });
-        if (win) QZ.sound.correct(); else QZ.sound.buzzer();
+        // prima si girano le tessere dell'ultimo tentativo, poi la figurina del segreto e il timbro
+        var wait = S.gaveUp ? 0 : tilesMs();
+        var secret = S.secret;
+        setTimeout(function () {
+            figurina(win ? 'win' : 'lost', secret);
+            QZ.fx.stamp($('#g-rows'), win ? 'Gol!' : 'Fuori', win ? 'ok' : 'bad', {
+                rot: -6, quiet: true,
+                say: win ? 'Gol! Era ' + secret.name : 'Niente da fare, era ' + secret.name
+            });
+            if (win) QZ.sound.correct(); else QZ.sound.buzzer();
+        }, wait);
         setTimeout(function () {
             if (S.mode === 'daily') showDailyEnd(true);
             else showOtherEnd();
-        }, QZ.reducedMotion() ? 400 : 1300);
+        }, wait + (QZ.reducedMotion() ? 400 : 2000));
     }
 
     /* ---------- Fine ---------- */
@@ -750,7 +794,7 @@
                 : gaveUp ? 'N° ' + n + (tries ? ': ti sei arreso dopo ' + tries + ' ' + tryWord(tries) + '.' : ': ti sei arreso senza nemmeno provarci.') + rematch
                     : 'N° ' + n + ': sei tentativi e niente.' + rematch,
             record: fresh ? { xp: S.xp } : null,
-            extraHTML: '<div class="gd-end-extra">' + cardHTML(secret, win ? 'Il calciatore ' + whose : 'Era lui') + (rows.length ? miniHTML(rows) : '') +
+            extraHTML: '<div class="gd-end-extra">' + cardHTML(secret, win ? 'Il calciatore ' + whose : 'Era lui', win, true) + (rows.length ? miniHTML(rows) : '') +
                 '<div class="card">' + statsHTML(st, win ? tries : 0) + '</div>' +
                 (n === t.n
                     ? '<div class="gd-next"><span class="label">Il prossimo tra</span><span class="led" data-countdown>' + fmtClock(Core.msToNext()) + '</span></div>'
@@ -781,7 +825,7 @@
                 ? 'Preso in ' + tries + ' su 6' + (arch ? ', N° ' + S.n + ' dall\'archivio.' : '. La partita vera però è quella del giorno.')
                 : 'Era ' + S.secret.name + '. Succede anche ai migliori, il martedì.',
             record: { xp: S.xp },
-            extraHTML: '<div class="gd-end-extra">' + cardHTML(S.secret, S.win ? 'Preso' : 'Era lui') + (rows.length ? miniHTML(rows) : '') + '</div>',
+            extraHTML: '<div class="gd-end-extra">' + cardHTML(S.secret, S.win ? 'Preso' : 'Era lui', S.win, true) + (rows.length ? miniHTML(rows) : '') + '</div>',
             share: share,
             retryLabel: arch ? 'Un altro dall\'archivio' : 'Un altro',
             onRetry: arch ? function () { back(); openArchive(); } : function () { startTraining(pool); },

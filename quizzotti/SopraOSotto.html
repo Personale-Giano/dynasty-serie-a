@@ -137,16 +137,17 @@
   /* le due figurine: sopra/sotto sul telefono, sinistra/destra dal tablet in su */
   .sos-arena { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); align-items: stretch; }
   @media (min-width: 720px) { .sos-arena { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 14px; } }
-  .sos-card { position: relative; display: grid; align-content: start; gap: 6px; padding: 16px 18px 18px; transition: border-color .15s; }
-  .sos-card.is-ok { border-color: var(--led-green); }
-  .sos-card.is-bad { border-color: var(--led-red); }
+  .sos-card { position: relative; }
+  .sos-face { position: relative; display: grid; align-content: start; gap: 6px; padding: 16px 18px 18px; transition: border-color .15s; }
+  .sos-card.is-ok .sos-face { border-color: var(--led-green); }
+  .sos-card.is-bad .sos-face { border-color: var(--led-red); }
   .sos-card__role { justify-self: start; }
   .sos-card__name { margin: 2px 0 0; font-size: clamp(24px, 6.4vw, 34px); font-weight: 900; line-height: 1.02; letter-spacing: -.02em; overflow-wrap: anywhere; }
   .sos-card__team { margin: 0; font-size: 16px; font-weight: 600; color: var(--text-2); }
   .sos-card__diff { margin: 2px 0 0; font-size: 14px; font-weight: 700; color: var(--text-2); animation: qz-rise .25s var(--ease-out) both; }
   .is-ok .sos-card__diff { color: var(--led-green); }
   .is-bad .sos-card__diff { color: #ff8a7d; }
-  .sos-question { margin: 10px 0 0; font-size: 15px; font-weight: 700; color: var(--text); }
+  .sos-question { margin: 0; font-size: 15px; font-weight: 700; color: var(--text); }
   .sos-value { margin-top: 8px; display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 8px 14px 6px; background: #000; border: 1px solid var(--line-2); border-radius: var(--r); }
   .sos-value__label { font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #8a949b; white-space: nowrap; }
   .sos-value__num { font-family: var(--font-led); font-size: clamp(30px, 8vw, 42px); line-height: 1; color: var(--led); text-shadow: var(--led-glow); font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -156,7 +157,7 @@
   .sos-vs { align-self: center; justify-self: center; font-family: var(--font-led); font-size: 20px; color: #a07a2e; text-transform: uppercase; }
 
   /* i due pulsanti grandi */
-  .sos-picks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+  .sos-picks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
   .sos-pick {
     display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 64px; padding: 0 10px;
     font: inherit; font-size: 18px; font-weight: 800; color: var(--text); background: var(--panel-2);
@@ -184,7 +185,7 @@
   /* telefono in orizzontale: poco spazio in altezza, le figurine si stringono */
   @media (max-height: 500px) and (orientation: landscape) {
     .sos-arena { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
-    .sos-card { padding: 10px 12px 12px; gap: 3px; }
+    .sos-face { padding: 10px 12px 12px; gap: 3px; }
     .sos-card__team { font-size: 14px; }
     .sos-filter { font-size: 11px; margin: -4px 0; }
     .sos-card__name { font-size: 22px; }
@@ -214,6 +215,7 @@
   .handoff__sub b { color: var(--text); }
   @media (prefers-reduced-motion: reduce) { .handoff__screen, .handoff__call { animation: none; } }
 </style>
+<link rel="stylesheet" href="assets/sopraosotto3d.css?v=ff1f3e86">
 </head>
 <body data-game="sopraosotto">
 <main id="app" class="qz-main" tabindex="-1">
@@ -285,25 +287,47 @@
       <p class="sos-filter" id="g-filter"></p>
 
       <div class="sos-arena" id="g-arena">
-        <article class="card sos-card" id="c-left">
-          <span class="chip sos-card__role" data-role></span>
-          <h2 class="sos-card__name" data-name></h2>
-          <p class="sos-card__team" data-team></p>
-          <div class="sos-value"><span class="sos-value__label">Valore stimato</span><span class="sos-value__num" data-value></span></div>
-        </article>
+        <div class="sos-card" id="c-left">
+          <div class="sos-fig"><div class="sos-fig__in">
+            <article class="card sos-face sos-face--front">
+              <span class="sos-face__mono" data-mono aria-hidden="true"></span>
+              <span class="chip sos-card__role" data-role></span>
+              <h2 class="sos-card__name" data-name></h2>
+              <p class="sos-card__team" data-team></p>
+              <div class="sos-value"><span class="sos-value__label">Valore stimato</span><span class="sos-value__num" data-value></span></div>
+            </article>
+            <div class="sos-face sos-face--back" aria-hidden="true">
+              <span class="sos-back__label">Valore stimato</span>
+              <span class="sos-back__num" data-back-value></span>
+              <span class="sos-back__name" data-back-name></span>
+            </div>
+          </div></div>
+        </div>
         <span class="sos-vs" aria-hidden="true">contro</span>
-        <article class="card card--glow sos-card" id="c-right">
-          <span class="chip chip--accent sos-card__role" data-role></span>
-          <h2 class="sos-card__name" data-name></h2>
-          <p class="sos-card__team" data-team></p>
-          <div class="sos-value"><span class="sos-value__label">Valore stimato</span><span class="sos-value__num" data-value></span></div>
-          <p class="sos-card__diff" data-diff hidden></p>
+        <div class="sos-card sos-card--new" id="c-right">
+          <div class="sos-fig"><div class="sos-fig__in">
+            <article class="card card--glow sos-face sos-face--front">
+              <span class="sos-face__mono" data-mono aria-hidden="true"></span>
+              <span class="chip chip--accent sos-card__role" data-role></span>
+              <h2 class="sos-card__name" data-name></h2>
+              <p class="sos-card__team" data-team></p>
+              <div class="sos-value"><span class="sos-value__label">Valore stimato</span><span class="sos-value__num" data-value></span></div>
+            </article>
+            <div class="sos-face sos-face--back" aria-hidden="true">
+              <span class="sos-back__label">Valore stimato</span>
+              <span class="sos-back__num" data-back-value></span>
+              <span class="sos-back__name" data-back-name></span>
+              <p class="sos-card__diff" data-diff hidden></p>
+            </div>
+          </div></div>
+        </div>
+        <div class="sos-ask">
           <p class="sos-question" id="g-question"></p>
           <div class="sos-picks">
             <button type="button" class="sos-pick sos-pick--up" id="g-up"></button>
             <button type="button" class="sos-pick sos-pick--down" id="g-down"></button>
           </div>
-        </article>
+        </div>
       </div>
 
       <div class="sos-foot">
@@ -353,6 +377,6 @@
 <script src="assets/db-giocatoributget.js?v=a7bd9d2e" defer></script>
 <script src="assets/db-giocatoredelgiorno.js?v=92792233" defer></script>
 <script src="assets/db-sopraosotto.js?v=44188a4b" defer></script>
-<script src="assets/games/sopraosotto.js?v=1add383a" defer></script>
+<script src="assets/games/sopraosotto.js?v=626d6ccf" defer></script>
 </body>
 </html>

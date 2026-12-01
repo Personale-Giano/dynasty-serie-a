@@ -16,6 +16,9 @@
    si sceglie se pescare tra facili e medi (predefinito), tra tutti o solo tra
    i difficili. «Contestata» ripassa la bomba a chi l'ha appena passata, quando
    la sua risposta era gia' stata detta o era sbagliata.
+   Il 3D (assets/bomba3d.css): la bomba e' una sfera in CSS che dondola e
+   trema con la tensione, il tema sta su un cartello in prospettiva; allo
+   scoppio blast() lancia onde d'urto, nuvolette e pezzi in 3D (blastBits).
    La logica pura sta in `core` ed e' esportata per i test con Node.
    ========================================================================== */
 (function () {
@@ -132,10 +135,31 @@
         return { stats: out, fresh: fresh };
     }
 
+    /** I pezzi dello scoppio: direzione, altezza, quanto vengono verso chi guarda
+        (z sempre positivo, mai dietro lo sfondo) e rotazioni. rnd() in [0, 1). */
+    function blastBits(n, rnd) {
+        rnd = rnd || Math.random;
+        var out = [];
+        for (var i = 0; i < n; i++) {
+            var a = (i / n) * Math.PI * 2 + (rnd() - 0.5) * 0.6;
+            var d = 90 + rnd() * 170;
+            out.push({
+                star: i % 3 === 2,
+                tx: Math.round(Math.cos(a) * d),
+                ty: Math.round(Math.min(Math.sin(a) * d * 0.7, 40) - 50 - rnd() * 90),   // prima verso l'alto, poi ricadono
+                tz: Math.round(40 + rnd() * 260),
+                rx: Math.round(180 + rnd() * 540) * (rnd() < 0.5 ? -1 : 1),
+                ry: Math.round(180 + rnd() * 540) * (rnd() < 0.5 ? -1 : 1),
+                sc: Math.round((0.7 + rnd() * 0.7) * 100) / 100
+            });
+        }
+        return out;
+    }
+
     function secs(ms) { return (ms / 1000).toFixed(1).replace('.', ',') + ' s'; }
     function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
 
-    var core = { FUSES: FUSES, ROUNDS: ROUNDS, LEVELS: LEVELS, SAVE_TTL: SAVE_TTL, normCfg: normCfg, levelOk: levelOk, contestTo: contestTo, dedupeNames: dedupeNames, heat: heat, interval: interval, ranking: ranking, validSave: validSave, updateStats: updateStats, secs: secs };
+    var core = { FUSES: FUSES, ROUNDS: ROUNDS, LEVELS: LEVELS, SAVE_TTL: SAVE_TTL, normCfg: normCfg, levelOk: levelOk, contestTo: contestTo, dedupeNames: dedupeNames, heat: heat, interval: interval, ranking: ranking, validSave: validSave, updateStats: updateStats, blastBits: blastBits, secs: secs };
     if (typeof module !== 'undefined' && module.exports) { module.exports = core; return; }
 
     /* ======================================================================
@@ -389,6 +413,8 @@
         S.going = true;
         var round = S;
         stage.classList.remove('is-boom', 'is-hot');
+        game.classList.remove('bb3-quake');
+        clearBlast();
         $('#boom').innerHTML = '';
         game.classList.remove('bb-paused');
         $('#g-round').textContent = roundLED();
@@ -418,6 +444,8 @@
         $('#g-cat').innerHTML = QZ.icon('ball') + QZ.esc(t.categoria);
         $('#g-topic').textContent = t.topic;
         QZ.fx.replay($('#g-topic'));
+        // il cartello si ribalta in piedi a ogni tema nuovo
+        if (!QZ.reducedMotion()) QZ.fx.replay($('#sign'), 'is-swing');
     }
 
     /* ---------- Miccia nascosta ---------- */
@@ -605,8 +633,9 @@
             setTimeout(function () { if (f.isConnected) f.remove(); }, 2000);
         }
         QZ.fx.shake($('#app'));
-        QZ.fx.sparks(stage, 'var(--led)', 26);
-        setTimeout(function () { if (!S.closed) QZ.fx.sparks(stage, 'var(--led-red)', 16); }, 160);
+        blast();
+        QZ.fx.sparks(stage, 'var(--led)', 18);
+        setTimeout(function () { if (!S.closed) QZ.fx.sparks(stage, 'var(--led-red)', 10); }, 160);
         var round = S;
         S.boomT = setTimeout(function () { if (S === round && !S.closed) showBoom(); }, QZ.reducedMotion() ? 400 : 1700);
     }
@@ -619,6 +648,39 @@
         'Ha guardato il soffitto cercando l\'ispirazione. È arrivata la bomba.',
         'Lingua inceppata al momento sbagliato.'
     ];
+    /* ---------- Lo scoppio in 3D: onde d'urto, nuvolette, pezzi che volano ---------- */
+    var blastT = 0;
+    function clearBlast() {
+        clearTimeout(blastT);
+        var old = document.querySelector && document.querySelector('.bb3-blast');
+        if (old && old.remove) old.remove();
+    }
+    function blast() {
+        clearBlast();
+        if (QZ.reducedMotion() || !document.createElement || !document.body) return;
+        if (game.classList) QZ.fx.replay(game, 'bb3-quake');
+        setTimeout(function () { if (game.classList) game.classList.remove('bb3-quake'); }, 700);
+        var r = stage.getBoundingClientRect ? stage.getBoundingClientRect() : { left: 0, top: 0, width: 0, height: 0 };
+        var html = '<i class="bb3-ring bb3-ring--floor"></i><i class="bb3-ring"></i><i class="bb3-ring bb3-ring--late"></i>';
+        for (var k = 0; k < 6; k++) {
+            html += '<i class="bb3-puff" style="--a:' + Math.round(k * 60 + QZ.rand(-20, 20)) + 'deg;--d:' + QZ.rand(90, 170) + 'px;--s:' + (1.6 + Math.random()).toFixed(2) + '"></i>';
+        }
+        blastBits(14).forEach(function (b) {
+            html += '<i class="bb3-bit' + (b.star ? ' bb3-bit--star' : '') + '" style="--tx:' + b.tx + 'px;--ty:' + b.ty + 'px;--tz:' + b.tz +
+                'px;--rx:' + b.rx + 'deg;--ry:' + b.ry + 'deg;--sc:' + b.sc + '"></i>';
+        });
+        var el = document.createElement('div');
+        el.className = 'bb3-blast';
+        el.setAttribute('aria-hidden', 'true');
+        if (el.style && el.style.setProperty) {
+            el.style.setProperty('--cx', Math.round(r.left + r.width / 2) + 'px');
+            el.style.setProperty('--cy', Math.round(r.top + r.height * 0.62) + 'px');
+        }
+        el.innerHTML = '<div class="bb3-blast__core">' + html + '</div>';
+        document.body.appendChild(el);
+        blastT = setTimeout(clearBlast, 1700);
+    }
+
     var FRESH_TXT = { fastest: 'scoppio più rapido', longest: 'miccia più lunga', bestRun: 'giro più lungo' };
 
     function showBoom() {

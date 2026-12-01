@@ -87,6 +87,31 @@ test('api/tuttitv: PHP compatibile con la 8.0', () => {
     assert.doesNotMatch(both, /\benum\s+\w+|\breadonly\b|\):\s*never\b|array_is_list/);
 });
 
+test('3D: la pagina carica assets/tv3d.css dopo il suo <style> e il gioco usa podio e colonne in rilievo', () => {
+    const html = read('TuttiTV.html');
+    assert.match(html, /<\/style>\r?\n<link rel="stylesheet" href="assets\/tv3d\.css(\?v=[a-f0-9]+)?">\r?\n<\/head>/);
+    const js = read('assets/games/tuttitv.js');
+    assert.match(js, /\$\('#f-podium'\)\.innerHTML = podium3dHTML\(/, 'podio finale in 3D');
+    assert.match(js, /\$\('#t-tw-board'\)\.innerHTML = bars3dHTML\(/, 'classifica tra i round a colonne');
+    assert.match(js, /--o-edge:var\(--o/, 'lo spessore dei pannelli segue il colore della risposta');
+    const css = read('assets/tv3d.css');
+    for (const sel of ['.tv3-step--1', '.tv3-who', '.tv3-beam', '.tv3-bar__col', '#t-rev-opts .tt-opt.is-right', '.tt-pad button:active']) assert.ok(css.includes(sel), sel);
+});
+
+test('tv3d.css: niente translateZ negativi e niente animazioni con "riduci movimento"', () => {
+    const css = read('assets/tv3d.css');
+    // i keyframes della domanda che arriva da lontano sono su un elemento piatto, fuori dai preserve-3d
+    const rules = css.replace(/@keyframes tv3-q-in \{[\s\S]*?\n\}/, '');
+    assert.doesNotMatch(rules, /translateZ\(\s*-/);
+    const reduce = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'));
+    assert.ok(reduce.length > 100, 'manca il blocco per riduci movimento');
+    assert.match(reduce, /\.tv3-who/);
+    assert.match(reduce, /\.tv3-beam/);
+    assert.match(reduce, /\.tv3-bar__col/);
+    // ogni { ha la sua }
+    assert.equal((css.match(/\{/g) || []).length, (css.match(/\}/g) || []).length);
+});
+
 function findPhp() {
     const cands = [process.env.PHP_BIN, path.join(root, '..', '..', 'istituto-amaretti', 'tools', 'php', 'php.exe'), 'php'].filter(Boolean);
     for (const c of cands) {
