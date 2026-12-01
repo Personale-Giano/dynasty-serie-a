@@ -41,6 +41,7 @@ const data = {
     jeopardyNormaleData: 'readonly',
     milionarioData: 'readonly',
     nomicoseData: 'readonly',
+    passaparolaData: 'readonly',
     qrcode: 'readonly',
     wordsList: 'readonly',
     playerImages: 'readonly',

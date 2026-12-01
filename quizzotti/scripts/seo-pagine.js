@@ -406,6 +406,23 @@ const TESTI = {
             ['Le domande sono solo di calcio?', 'Sì, è un quiz di calcio, con domande dal Milionario e dal trivia di Quizzotti.']
         ],
         more: ['NomiCose.html', 'Jeopardy.html', 'Bingo.html', 'CVEM.html']
+    },
+    passaparola: {
+        title: 'Passaparola calcio: la ruota delle lettere · Quizzotti',
+        desc: 'Il Passaparola del calcio: una ruota con tutte le lettere, per ognuna un indizio su calciatori, squadre, stadi e fantacalcio. Giusta, sbagliata o passo, contro il tempo.',
+        how: [
+            'Ogni giocatore ha la sua ruota di lettere e il suo tempo.',
+            'Per ogni lettera c\'è un indizio: la risposta inizia con quella lettera, o la contiene.',
+            'Giusta diventa verde, sbagliata rossa; con «passo» la lettera torna alla fine del giro.',
+            'Con più giocatori, chi sbaglia o passa lascia il turno all\'altro e il suo tempo si ferma.',
+            'Vince chi fa più lettere verdi.'
+        ],
+        faq: [
+            ['Serve un presentatore?', 'A voce sì: uno legge l\'indizio, sbircia la risposta e segna. Da soli si può giocare scrivendo, e il gioco controlla da solo.'],
+            ['Quanti possono giocare?', 'Da 1 a 4 giocatori, ognuno con la sua ruota, sullo stesso telefono o sulla TV.'],
+            ['Di cosa sono le domande?', 'Solo calcio: calciatori e leggende, squadre, stadi, regole e fantacalcio, facili, medie e difficili.']
+        ],
+        more: ['IntesaVincente.html', 'CadutaLibera.html', 'Jeopardy.html', 'Taboo.html']
     }
 };
 

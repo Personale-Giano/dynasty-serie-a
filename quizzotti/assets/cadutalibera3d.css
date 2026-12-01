@@ -1,0 +1,131 @@
+/* ==========================================================================
+   QUIZZOTTI — Caduta Libera in 3D
+   Il palco diventa uno studio visto dall'alto: il pavimento di botole è in
+   prospettiva, ogni botola ha due ante che si aprono davvero verso il basso e
+   restano appese dentro il pozzo; il concorrente, all'ultima, cade nel buio.
+   Fari che oscillano, parete di fondo, domanda e risposte che entrano in
+   profondità; se arrivi in fondo il pavimento si accende di verde.
+   Agganci in assets/games/cadutalibera.js (is-in3d, is-falling, is-win,
+   is-cheer, --t sulle botole). Solo CSS 3D: leggero anche sulle TV.
+   ========================================================================== */
+
+/* ---------- Il palco: parete di fondo, fari, pavimento in prospettiva ---------- */
+.cl-stage {
+  perspective: 520px; perspective-origin: 50% 0%;
+  background:
+    radial-gradient(ellipse 34% 90% at 50% 0%, rgba(255, 236, 190, .18), rgba(255, 236, 190, 0) 70%),
+    linear-gradient(180deg, #07080a 0%, #000 100%);
+}
+.cl-stage::before { z-index: 2; }
+.cl-stage.is-red::after { z-index: 6; }
+
+/* la parete in fondo: pannelli scuri con una linea di LED */
+.cl-wall {
+  position: absolute; left: 0; right: 0; top: 0; height: 58%; pointer-events: none;
+  background:
+    linear-gradient(180deg, transparent 0 78%, rgba(var(--accent-rgb), .55) 78% 80%, transparent 80%),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, .035) 0 1px, transparent 1px 46px),
+    linear-gradient(180deg, #0d0f12 0%, #050607 100%);
+  -webkit-mask-image: linear-gradient(180deg, #000 60%, transparent); mask-image: linear-gradient(180deg, #000 60%, transparent);
+}
+
+/* i fari: due coni che oscillano piano */
+.cl-beam {
+  position: absolute; top: -12%; width: 46%; height: 140%; z-index: 1; pointer-events: none; transform-origin: 50% 0;
+  background: linear-gradient(180deg, rgba(255, 228, 170, .16), rgba(255, 228, 170, 0) 80%);
+  clip-path: polygon(46% 0, 54% 0, 100% 100%, 0 100%);
+  animation: cl3-sway 7s ease-in-out infinite alternate;
+  transition: filter .3s ease;
+}
+.cl-beam--l { left: -6%; --a: -32deg; --b: -12deg; }
+.cl-beam--r { right: -6%; --a: 32deg; --b: 12deg; animation-delay: -3.5s; }
+@keyframes cl3-sway { from { transform: rotate(var(--a)); } to { transform: rotate(var(--b)); } }
+.cl-stage.is-red .cl-beam, .cl-stage.is-falling .cl-beam { filter: hue-rotate(-40deg) saturate(4) brightness(1.1); }
+.cl-stage.is-win .cl-beam { filter: hue-rotate(90deg) saturate(3) brightness(1.4); animation-duration: 1.4s; }
+
+/* il pavimento: piano inclinato, le botole sono lastre con il pozzo sotto */
+.cl-floor {
+  z-index: 3; bottom: 24px; height: 84px; gap: 6px;
+  transform-origin: 50% 100%; transform: rotateX(58deg); transform-style: preserve-3d;
+}
+.cl-stage.is-red .cl-floor { animation: cl3-jolt .45s ease-out; }
+@keyframes cl3-jolt { 0% { transform: rotateX(58deg); } 25% { transform: rotateX(54deg) translateY(4px); } 60% { transform: rotateX(60deg); } 100% { transform: rotateX(58deg); } }
+.cl-stage.is-falling .cl-floor { animation: cl3-dive 1.1s cubic-bezier(.3, 0, .2, 1) both; }
+@keyframes cl3-dive { 0% { transform: rotateX(58deg); } 30% { transform: rotateX(52deg) translateY(6px); } 100% { transform: rotateX(42deg) translateY(10px); } }
+
+.cl-tile {
+  border-radius: 4px; background: transparent; box-shadow: none; transform-style: preserve-3d;
+}
+/* il fondo del pozzo, sotto il piano del pavimento */
+.cl-tile::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; transform: translateZ(-26px);
+  background: radial-gradient(closest-side, rgba(255, 75, 58, .5), rgba(80, 8, 4, .9) 70%, #000);
+  opacity: 0; transition: opacity .3s ease .1s;
+}
+.cl-tile.is-open::before { opacity: 1; }
+.cl-tile.is-gone::before { transition: none; }
+
+.cl-door {
+  height: 100%; transform: translateZ(1px); opacity: 1;
+  background: linear-gradient(180deg, #3a3f45 0%, #1b1f23 55%, #121518 100%);
+  border: 0; border-top: 2px solid var(--led);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06), 0 0 10px rgba(255, 182, 39, .22);
+  transition: transform .5s cubic-bezier(.55, 0, .85, .4), filter .3s;
+}
+.cl-door--l { transform-origin: 0 50%; border-radius: 4px 0 0 4px; }
+.cl-door--r { transform-origin: 100% 50%; border-radius: 0 4px 4px 0; border-left: 1px solid #000; }
+/* aperta: le ante girano sui cardini e restano appese dentro il pozzo */
+.cl-tile.is-open .cl-door--l { transform: translateZ(1px) rotateY(104deg); opacity: 1; filter: brightness(.55); }
+.cl-tile.is-open .cl-door--r { transform: translateZ(1px) rotateY(-104deg); opacity: 1; filter: brightness(.55); }
+.cl-tile.is-next .cl-door { border-top-color: var(--led-red); box-shadow: inset 0 0 0 1px rgba(255, 75, 58, .25), 0 0 14px rgba(255, 75, 58, .5); animation: cl3-warn 1s ease-in-out infinite; }
+@keyframes cl3-warn { 50% { box-shadow: inset 0 0 0 1px rgba(255, 75, 58, .4), 0 0 22px rgba(255, 75, 58, .85); } }
+.cl-tile.is-feet .cl-door { border-top-color: #fff1c9; background: linear-gradient(180deg, #4a4f55 0%, #24282d 60%, #15181b 100%); }
+
+/* in fondo, in piedi: le botole si accendono di verde una dopo l'altra */
+.cl-stage.is-win .cl-tile:not(.is-open) .cl-door { animation: cl3-green .9s ease-out both; animation-delay: calc(var(--t, 0) * 70ms); }
+@keyframes cl3-green {
+  0% { filter: none; }
+  40% { background: linear-gradient(180deg, #3ddc84, #148a4a); border-top-color: #b9ffd6; box-shadow: 0 0 22px rgba(61, 220, 132, .8); }
+  100% { background: linear-gradient(180deg, #23a35d, #0d4f2b); border-top-color: var(--led-green); box-shadow: 0 0 14px rgba(61, 220, 132, .5); }
+}
+
+/* ---------- Il concorrente: davanti al pavimento, finché non cade ---------- */
+.cl-player { z-index: 4; bottom: 46px; filter: drop-shadow(0 6px 4px rgba(0, 0, 0, .7)); }
+/* cade nel pozzo: un saltello, poi giù e sempre più piccolo, dietro il pavimento */
+.cl-player.is-fall { animation: cl3-fall 1.1s cubic-bezier(.55, 0, 1, .45) forwards; }
+@keyframes cl3-fall {
+  0% { transform: translateY(0); z-index: 4; }
+  14% { transform: translateY(-10px) rotate(-4deg); z-index: 4; }
+  22% { transform: translateY(4px) scale(.96); z-index: 2; }
+  100% { transform: translateY(70px) scale(.35) rotate(24deg); opacity: 0; z-index: 2; filter: blur(2px) brightness(.4); }
+}
+.cl-player.is-cheer { animation: cl3-cheer .5s ease-out 3; transform-origin: 50% 100%; }
+@keyframes cl3-cheer { 0%, 100% { transform: translateY(0) scale(1); } 40% { transform: translateY(-16px) scale(1.06, .96); } }
+
+/* ---------- Domanda e risposte: entrano in profondità ---------- */
+.cl-game { perspective: 1000px; }
+.cl-q.is-in3d { animation: cl3-q .38s var(--ease-out) both; transform-origin: 50% 0; }
+@keyframes cl3-q { from { opacity: .2; transform: translateZ(-90px) rotateX(-18deg); } }
+.cl-q { box-shadow: 0 22px 44px -20px rgba(0, 0, 0, .85), 0 0 30px rgba(var(--accent-rgb), .1); }
+.cl-answers { perspective: 800px; }
+.cl-answers .answer {
+  transform: translateZ(0);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06), 0 4px 0 #050607, 0 9px 16px rgba(0, 0, 0, .5);
+  transition: transform .2s var(--ease-out), box-shadow .2s, background .15s, border-color .15s, opacity .25s;
+}
+.cl-answers .answer:hover:not(:disabled) { transform: translateY(-3px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), 0 7px 0 #050607, 0 16px 22px rgba(0, 0, 0, .55), 0 0 18px rgba(var(--accent-rgb), .22); }
+.cl-answers .answer.is-in { animation: cl3-panel .34s var(--ease-out) both; animation-delay: calc(var(--i, 0) * 55ms); transform-origin: 50% 0; }
+@keyframes cl3-panel { from { opacity: 0; transform: rotateX(-75deg); } }
+
+/* telefoni bassi e telefono girato: pavimento più basso */
+@media (max-width: 719px) and (max-height: 760px), (min-width: 560px) and (max-height: 500px) {
+  .cl-floor { bottom: 14px; height: 48px; }
+  .cl-player { bottom: 26px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cl-beam, .cl-tile.is-next .cl-door, .cl-stage.is-red .cl-floor, .cl-stage.is-falling .cl-floor,
+  .cl-stage.is-win .cl-tile .cl-door, .cl-player.is-cheer, .cl-q.is-in3d, .cl-answers .answer.is-in { animation: none !important; }
+  .cl-door, .cl-tile::before { transition: none; }
+  .cl-player.is-fall { animation: none; opacity: 0; }
+}

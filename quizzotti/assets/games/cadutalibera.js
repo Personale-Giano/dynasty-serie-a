@@ -86,7 +86,7 @@
     });
 
     var floorHTML = '';
-    for (var t = 0; t < TILES; t++) floorHTML += '<span class="cl-tile"><i class="cl-door cl-door--l"></i><i class="cl-door cl-door--r"></i></span>';
+    for (var t = 0; t < TILES; t++) floorHTML += '<span class="cl-tile" style="--t:' + Math.abs(t - 4.5) * 2 + '"><i class="cl-door cl-door--l"></i><i class="cl-door cl-door--r"></i></span>';
     $('#g-floor').innerHTML = floorHTML;
     var tileEls = QZ.$$('#g-floor .cl-tile');
 
@@ -258,6 +258,7 @@
         tileEls.forEach(function (el, i) { el.classList.toggle('is-gone', ORDER.indexOf(i) < TILES - S.left); });
         var pl = $('#g-player');
         pl.className = 'cl-player';
+        $('#g-stage').classList.remove('is-falling', 'is-win');
         paintFloor();
         paintTop();
         paintBank();
@@ -296,6 +297,8 @@
         var qe = $('#g-question');
         qe.textContent = S.q.text;
         QZ.fx.replay(qe);
+        // la domanda arriva in profondita' (assets/cadutalibera3d.css)
+        QZ.fx.replay($('#g-qcard'), 'is-in3d');
         $('#g-qcard').classList.remove('is-bad');
         $('#g-board').classList.remove('is-danger');
         answerEls.forEach(function (el, i) {
@@ -326,7 +329,7 @@
     function next(delay) {
         S.i++;
         later(function () {
-            if (S.i >= S.len) { finish('safe'); return; }
+            if (S.i >= S.len) { arrive(); return; }
             load();
         }, QZ.reducedMotion() ? Math.min(delay, 500) : delay);
     }
@@ -400,11 +403,26 @@
         next(700);
     }
 
+    /** In piedi fino in fondo: il pavimento si accende di verde e il concorrente esulta, poi i risultati. */
+    function arrive() {
+        S.done = true;
+        S.active = false;
+        if (QZ.reducedMotion()) { finish('safe'); return; }
+        var pl = $('#g-player');
+        pl.classList.remove('is-wobble');
+        $('#g-stage').classList.add('is-win');
+        QZ.fx.replay(pl, 'is-cheer');
+        QZ.sound.levelUp();
+        var g = S;
+        setTimeout(function () { if (g === S) finish('safe'); }, 1500);
+    }
+
     function fall() {
         S.done = true;
         S.active = false;
         var pl = $('#g-player');
         pl.classList.remove('is-wobble');
+        $('#g-stage').classList.add('is-falling');
         QZ.fx.replay(pl, 'is-fall');
         sfxFall();
         QZ.vibrate([120, 60, 200]);

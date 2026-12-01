@@ -1,6 +1,6 @@
 /* ==========================================================================
    QUIZZOTTI v2 — Motore condiviso
-   Un solo script per home e 22 giochi: header/menu/footer generati da qui
+   Un solo script per home e 23 giochi: header/menu/footer generati da qui
    (niente piu' HTML duplicato in ogni pagina), icone SVG inline (niente
    Font Awesome), suoni sintetizzati, profilo XP, timer, effetti e
    componenti UI. Ogni pagina dichiara il suo gioco con <body data-game="id">.
@@ -36,7 +36,8 @@
         { id: 'jeopardynormale', file: 'JeopardyNormale.html', engine: 'jeopardy', name: 'Jeopardy normale', short: 'Jeopardy normale', icon: 'sparkles', color: '#20c997', color2: '#8fe8cc', on: '#07090b', rgb: '32, 201, 151', players: '1-6 squadre', kind: 'party', desc: 'Il tabellone di cultura generale: 14 categorie e 1.400 domande, dalla musica alla storia, con le foto.', tags: ['Squadre', 'Cultura generale', 'Foto'] },
         { id: 'milionario', file: 'MilionarioNormale.html', engine: 'cvem', name: 'Milionario normale', short: 'Milionario normale', icon: 'crown', color: '#e8b04a', color2: '#f3d08f', on: '#07090b', rgb: '232, 176, 74', players: 'Da solo', kind: 'quiz', desc: 'Il Milionario di cultura generale: musica, rap, sport, animali, cinema, geografia e cucina. Quattro aiuti, un milione finto.', tags: ['Quiz', 'Cultura generale', '15 livelli'] },
         { id: 'nomicose', file: 'NomiCose.html', name: 'Nomi, Cose, Calcio', short: 'Nomi Cose Calcio', icon: 'list', color: '#ffa94d', color2: '#ffd2a3', on: '#07090b', rgb: '255, 169, 77', players: 'TV e telefoni, 2-12', kind: 'party', desc: 'Il Nomi Cose Città del calcio: esce la lettera, ognuno scrive dal suo telefono, la TV fa da tabellone.', tags: ['TV + telefoni', 'QR code', 'Categorie'] },
-        { id: 'tuttitv', file: 'TuttiTV.html', name: 'Tutti contro la TV', short: 'Tutti contro la TV', icon: 'tv', color: '#d070ff', color2: '#e8b8ff', on: '#07090b', rgb: '208, 112, 255', players: 'TV e telefoni, 2-12', kind: 'party', desc: 'Il quiz da salotto: la domanda sulla TV, quattro bottoni colorati sul telefono. Vince chi sa ed è più veloce, tra imprevisti e punti doppi.', tags: ['TV + telefoni', 'QR code', 'Velocità'] }
+        { id: 'tuttitv', file: 'TuttiTV.html', name: 'Tutti contro la TV', short: 'Tutti contro la TV', icon: 'tv', color: '#d070ff', color2: '#e8b8ff', on: '#07090b', rgb: '208, 112, 255', players: 'TV e telefoni, 2-12', kind: 'party', desc: 'Il quiz da salotto: la domanda sulla TV, quattro bottoni colorati sul telefono. Vince chi sa ed è più veloce, tra imprevisti e punti doppi.', tags: ['TV + telefoni', 'QR code', 'Velocità'] },
+        { id: 'passaparola', file: 'Passaparola.html', name: 'Passaparola', short: 'Passaparola', icon: 'shuffle', color: '#4f8dff', color2: '#a9c6ff', on: '#07090b', rgb: '79, 141, 255', players: '1-4 giocatori', kind: 'party', desc: 'La ruota delle lettere del calcio: un indizio per ogni lettera, giusta verde, sbagliata rossa, passo e ci torni. Il tempo corre.', tags: ['Ruota', 'Lettere', 'Timer'] }
     ];
 
     QZ.game = function (id) {

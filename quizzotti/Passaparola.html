@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Passaparola calcio: la ruota delle lettere · Quizzotti</title>
+<meta name="description" content="Il Passaparola del calcio: una ruota con tutte le lettere, per ognuna un indizio su calciatori, squadre, stadi e fantacalcio. Giusta, sbagliata o passo, contro il tempo.">
+<link rel="canonical" href="https://quizotti.altervista.org/quizzotti/Passaparola.html">
+<meta property="og:url" content="https://quizotti.altervista.org/quizzotti/Passaparola.html">
+<meta name="theme-color" content="#07090b">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Quizzotti">
+<meta property="og:locale" content="it_IT">
+<meta property="og:title" content="Passaparola calcio: la ruota delle lettere · Quizzotti">
+<meta property="og:description" content="Il Passaparola del calcio: una ruota con tutte le lettere, per ognuna un indizio su calciatori, squadre, stadi e fantacalcio. Giusta, sbagliata o passo, contro il tempo.">
+<!-- qz:testa (generato da scripts/seo-pagine.js) -->
+<meta property="og:image" content="https://quizotti.altervista.org/quizzotti/assets/og/passaparola.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Passaparola sul tabellone di Quizzotti">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Passaparola calcio: la ruota delle lettere · Quizzotti">
+<meta name="twitter:description" content="Il Passaparola del calcio: una ruota con tutte le lettere, per ognuna un indizio su calciatori, squadre, stadi e fantacalcio. Giusta, sbagliata o passo, contro il tempo.">
+<meta name="twitter:image" content="https://quizotti.altervista.org/quizzotti/assets/og/passaparola.jpg">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="assets/icons/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://quizotti.altervista.org/quizzotti/Passaparola.html#gioco",
+      "name": "Passaparola",
+      "url": "https://quizotti.altervista.org/quizzotti/Passaparola.html",
+      "description": "Il Passaparola del calcio: una ruota con tutte le lettere, per ognuna un indizio su calciatori, squadre, stadi e fantacalcio. Giusta, sbagliata o passo, contro il tempo.",
+      "image": "https://quizotti.altervista.org/quizzotti/assets/og/passaparola.jpg",
+      "applicationCategory": "GameApplication",
+      "applicationSubCategory": "Gioco di calcio",
+      "operatingSystem": "Tutti (browser web)",
+      "browserRequirements": "Serve JavaScript",
+      "isAccessibleForFree": true,
+      "inLanguage": "it",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "EUR"
+      },
+      "isPartOf": {
+        "@type": "WebSite",
+        "@id": "https://quizotti.altervista.org/quizzotti/#sito",
+        "name": "Quizzotti",
+        "url": "https://quizotti.altervista.org/quizzotti/"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Quizzotti",
+          "item": "https://quizotti.altervista.org/quizzotti/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Passaparola",
+          "item": "https://quizotti.altervista.org/quizzotti/Passaparola.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Serve un presentatore?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A voce sì: uno legge l'indizio, sbircia la risposta e segna. Da soli si può giocare scrivendo, e il gioco controlla da solo."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Quanti possono giocare?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Da 1 a 4 giocatori, ognuno con la sua ruota, sullo stesso telefono o sulla TV."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Di cosa sono le domande?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Solo calcio: calciatori e leggende, squadre, stadi, regole e fantacalcio, facili, medie e difficili."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+<!-- /qz:testa -->
+<link rel="stylesheet" href="assets/qz.css?v=30c9702c">
+<style>
+  /* ---------- Impostazioni ---------- */
+  .pp-setup { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; margin-top: 34px; }
+  @media (min-width: 900px) { .pp-setup { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } }
+  .pp-opts { display: grid; gap: 20px; }
+  .field__hint { margin: 8px 0 0; font-size: 14px; color: var(--text-2); }
+
+  /* ---------- La ruota in 3D: le lettere girano su un anello inclinato ---------- */
+  @property --rot { syntax: "<angle>"; inherits: true; initial-value: 0deg; }
+  @property --k { syntax: "<number>"; inherits: false; initial-value: 1; }
+  .pp-stage { --R: clamp(120px, 34vw, 330px); position: relative; overflow: hidden; height: clamp(200px, 38vw, 370px); perspective: 900px; perspective-origin: 50% 20%; margin: 2px auto 6px; }
+  .pp-ring {
+    position: absolute; left: 50%; top: 36%; width: 0; height: 0; transform-style: preserve-3d;
+    transform: rotateX(-16deg) rotateY(var(--rot)); transition: --rot .7s cubic-bezier(.3, .8, .25, 1);
+  }
+  .pp-ball {
+    --s: clamp(34px, 7.6vw, 64px);
+    position: absolute; left: calc(var(--s) / -2); top: calc(var(--s) / -2); width: var(--s); height: var(--s); border-radius: 50%;
+    display: grid; place-items: center; font-family: var(--font-display); font-weight: 900; font-size: calc(var(--s) * .5); line-height: 1; color: #fff;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, .6);
+    /* sull'anello, poi girata verso chi guarda */
+    transform: rotateY(var(--a)) translateZ(var(--R)) rotateY(calc(-1 * var(--a) - var(--rot))) rotateX(16deg) scale(var(--k, 1));
+    background: radial-gradient(circle at 34% 28%, #9fc3ff 0 8%, #3d7bf0 30%, #1a3f9e 70%, #0b1d52 100%);
+    box-shadow: inset 0 -4px 8px rgba(0, 0, 0, .45), 0 6px 14px rgba(0, 0, 0, .5);
+    opacity: var(--f, 1); transition: opacity .7s ease, background .3s, box-shadow .3s;
+  }
+  .pp-ball.is-ok { background: radial-gradient(circle at 34% 28%, #b8ffd4 0 8%, #2fd17a 30%, #128a49 70%, #064022 100%); }
+  .pp-ball.is-ko { background: radial-gradient(circle at 34% 28%, #ffc0b8 0 8%, #f2493a 30%, #a8231a 70%, #4f0c08 100%); }
+  .pp-ball.is-pass { background: radial-gradient(circle at 34% 28%, #ffe7b0 0 8%, #f2b02a 30%, #a8700a 70%, #4f3304 100%); }
+  .pp-ball.is-now { --k: 1.32; box-shadow: inset 0 -4px 8px rgba(0, 0, 0, .4), 0 0 0 3px #fff, 0 0 28px rgba(var(--accent-rgb), .9), 0 10px 22px rgba(0, 0, 0, .55); animation: pp-bob 1.6s ease-in-out infinite; }
+  @keyframes pp-bob { 50% { --k: 1.42; } }
+  .pp-ball.is-pop { animation: pp-pop .5s var(--ease-spring, ease-out) both; }
+  @keyframes pp-pop { 0% { --k: 1.32; } 40% { --k: 1.7; } 100% { --k: 1; } }
+  /* il pavimento sotto la ruota */
+  .pp-floor { position: absolute; left: 50%; top: 36%; width: calc(var(--R) * 2.3); height: calc(var(--R) * 2.3); transform: translate(-50%, -50%) rotateX(74deg); border-radius: 50%; pointer-events: none;
+    background: radial-gradient(closest-side, rgba(var(--accent-rgb), .28), rgba(var(--accent-rgb), .06) 62%, transparent 72%), repeating-radial-gradient(circle, transparent 0 18px, rgba(255, 255, 255, .05) 19px 20px); }
+
+  /* ---------- Il tabellone del turno ---------- */
+  .pp-hud { margin-bottom: 6px; }
+  .pp-hud__who { flex: 1; min-width: 0; box-shadow: inset 0 3px 0 var(--c, var(--accent)); }
+  .pp-who { display: block; font-family: var(--font-display); font-weight: 900; font-size: clamp(20px, 5vw, 32px); line-height: 1; text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pp-hud .led { font-size: clamp(22px, 5vw, 34px); }
+  @media (max-width: 479px) { .pp-hud { flex-wrap: wrap; } .pp-hud__who { flex: 1 1 100%; } .pp-hud .board__cell:not(.pp-hud__who) { flex: 1 1 0; } }
+  .pp-others { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 0 0 10px; }
+  .pp-other { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; font-size: 13px; font-weight: 700; color: var(--text-2); background: var(--panel); }
+  .pp-other .team__dot { background: var(--c); }
+  .pp-other b { font-family: var(--font-led); color: var(--led); font-size: 16px; }
+
+  /* ---------- L'indizio ---------- */
+  .pp-card { position: relative; text-align: center; padding: 18px 18px 20px; background: linear-gradient(180deg, rgba(20, 26, 34, .96), rgba(6, 8, 10, .98)); border: 1px solid var(--line-2); border-top: 3px solid var(--accent); border-radius: var(--r-lg); box-shadow: 0 24px 50px -20px rgba(0, 0, 0, .85), 0 0 40px rgba(var(--accent-rgb), .1); }
+  .pp-card__rule { display: inline-flex; align-items: center; gap: 10px; font-family: var(--font-display); font-weight: 800; font-size: 14px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent-ink); }
+  .pp-card__rule b { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; font-size: 22px; letter-spacing: 0; color: #fff; background: radial-gradient(circle at 34% 28%, #9fc3ff 0 8%, #3d7bf0 30%, #1a3f9e 70%, #0b1d52 100%); box-shadow: inset 0 -3px 6px rgba(0, 0, 0, .45); }
+  .pp-card .question { margin: 12px auto 0; max-width: 30ch; }
+  .pp-card .question.is-in { animation: pp-swing .45s var(--ease-out) both; transform-origin: 50% 0; }
+  @keyframes pp-swing { from { opacity: 0; transform: perspective(700px) rotateX(-60deg); } }
+  .pp-ans { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+  .pp-ans__label { display: block; font-family: var(--font-led); font-size: 14px; color: var(--led-green); text-transform: uppercase; }
+  .pp-ans__text { font-family: var(--font-display); font-weight: 800; font-size: clamp(24px, 5.6vw, 34px); line-height: 1.05; margin-top: 4px; overflow-wrap: anywhere; }
+  .pp-peek { margin-top: 12px; }
+
+  /* ---------- I tasti ---------- */
+  .pp-acts { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  .pp-acts .btn { min-height: 62px; justify-content: center; }
+  .btn--pass { --b-bg: #3a2a07; --b-fg: #ffd27a; --b-bd: #a8700a; }
+  .pp-write { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; }
+  .pp-write .input { min-height: 56px; font-size: 20px; font-weight: 700; }
+  .pp-write__row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  /* ---------- Passa il telefono ---------- */
+  .pp-hand { text-align: center; display: grid; gap: 14px; justify-items: center; padding: 26px 18px; }
+  .pp-hand__name { font-family: var(--font-display); font-weight: 900; font-size: clamp(30px, 8vw, 54px); line-height: 1; text-transform: uppercase; color: var(--c, var(--text)); }
+  .pp-hand p { margin: 0; color: var(--text-2); max-width: 40ch; }
+
+  /* ---------- Fine: le ruote di tutti ---------- */
+  .pp-sum { text-align: left; padding: 0; }
+  .pp-sum summary { cursor: pointer; padding: 14px 18px; min-height: 44px; font-weight: 800; }
+  .pp-sum ol { list-style: none; margin: 0; padding: 0 18px 16px; display: grid; gap: 8px; }
+  .pp-sum li { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 10px; align-items: start; padding-top: 8px; border-top: 1px solid var(--line); }
+  .pp-sum__l { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; font-weight: 900; color: #fff; background: #1a3f9e; }
+  .pp-sum li.is-ok .pp-sum__l { background: #128a49; }
+  .pp-sum li.is-ko .pp-sum__l { background: #a8231a; }
+  .pp-sum__q { color: var(--text-2); font-size: 14px; overflow-wrap: anywhere; }
+  .pp-sum__a { font-weight: 800; overflow-wrap: anywhere; }
+  .pp-sum__said { font-size: 13px; color: var(--text-2); }
+
+  @media (max-width: 719px) and (max-height: 760px) {
+    .pp-stage { height: 175px; }
+    .pp-card { padding: 12px 14px 14px; }
+    .pp-card .question { font-size: 21px; }
+    .pp-acts .btn { min-height: 52px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pp-ring { transition: none; }
+    .pp-ball.is-now, .pp-ball.is-pop, .pp-card .question.is-in { animation: none; }
+  }
+</style>
+</head>
+<body data-game="passaparola">
+<main id="app" class="qz-main" tabindex="-1">
+
+  <!-- ============ INIZIO ============ -->
+  <section class="screen is-active" id="s-start">
+    <div class="intro">
+      <div data-stagger>
+        <span class="eyebrow">Gioco 23 · Da 1 a 4 giocatori</span>
+        <h1 class="intro__title">Dalla A alla <em>Z</em></h1>
+        <p class="intro__lead">Una ruota di lettere, un indizio per ognuna: calciatori, squadre, stadi, fantacalcio. Giusta diventa verde, sbagliata rossa, e se non la sai dici «passo» e ci torni dopo. Ma il tempo corre.</p>
+        <div class="row mt-3">
+          <button class="btn btn--primary btn--xl" type="button" id="start-btn" data-autofocus></button>
+          <button class="btn btn--lg" type="button" id="resume-btn" hidden></button>
+        </div>
+        <p class="note mt-2" id="start-record"></p>
+      </div>
+      <div class="stack" style="--gap:22px;align-items:center">
+        <div class="medal" id="medal"></div>
+        <div class="card card--glow" style="width:100%">
+          <ul class="rules" id="rules"></ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="pp-setup">
+      <div class="card" id="players-host"></div>
+      <div class="card pp-opts">
+        <div class="field"><span class="label" id="lbl-mode">Come si risponde</span><div id="opt-mode" aria-labelledby="lbl-mode" aria-describedby="mode-hint"></div><p class="field__hint field__hint--after" id="mode-hint"></p></div>
+        <div class="field"><span class="label" id="lbl-time">Tempo a testa</span><div id="opt-time" aria-labelledby="lbl-time"></div></div>
+        <div class="field"><span class="label" id="lbl-level">Domande</span><div id="opt-level" aria-labelledby="lbl-level"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PARTITA ============ -->
+  <section class="screen" id="s-game">
+    <div class="board pp-hud">
+      <div class="board__cell pp-hud__who" id="who-cell"><span class="board__label">Tocca a</span><span class="pp-who" id="who" aria-live="polite"></span></div>
+      <div class="board__cell"><span class="board__label">Tempo</span><span class="led" id="time-led">000</span></div>
+      <div class="board__cell"><span class="board__label">Giuste</span><span class="led led--green" id="ok-led">00</span></div>
+      <div class="board__cell"><span class="board__label">Errori</span><span class="led led--red" id="ko-led">00</span></div>
+    </div>
+    <div class="pp-others" id="others" hidden></div>
+    <div class="pp-stage" aria-hidden="true">
+      <div class="pp-floor"></div>
+      <div class="pp-ring" id="ring"></div>
+    </div>
+    <div class="qz-main--narrow stack" style="--gap:14px;margin:0 auto">
+      <div class="pp-card" id="card">
+        <span class="pp-card__rule" id="rule"></span>
+        <h2 class="question" id="clue" aria-live="polite"></h2>
+        <div class="pp-ans" id="ans" hidden><span class="pp-ans__label" id="ans-label">La risposta</span><div class="pp-ans__text" id="ans-text"></div></div>
+        <button class="btn btn--sm btn--ghost pp-peek" type="button" id="peek-btn"></button>
+      </div>
+      <div class="pp-acts" id="acts-voice">
+        <button class="btn btn--bad btn--lg" type="button" id="ko-btn"></button>
+        <button class="btn btn--pass btn--lg" type="button" id="pass-btn"></button>
+        <button class="btn btn--ok btn--lg" type="button" id="ok-btn"></button>
+      </div>
+      <form class="stack" style="--gap:10px" id="acts-write" hidden autocomplete="off">
+        <div class="pp-write">
+          <input class="input" id="guess" type="text" maxlength="40" autocomplete="off" autocapitalize="words" spellcheck="false" aria-label="La tua risposta">
+          <button class="btn btn--primary btn--lg" type="submit" id="send-btn"></button>
+        </div>
+        <button class="btn btn--pass btn--lg btn--block" type="button" id="pass-btn2"></button>
+      </form>
+      <p class="small center kbd-hint" id="hint"></p>
+      <div class="row row--center"><button class="btn btn--sm" type="button" id="end-btn"></button></div>
+    </div>
+  </section>
+
+  <!-- ============ PASSA IL TELEFONO ============ -->
+  <section class="screen" id="s-hand">
+    <div class="qz-main--narrow" style="margin:0 auto">
+      <div class="card pp-hand" id="hand">
+        <span class="label" id="hand-label">Tocca a</span>
+        <div class="pp-hand__name" id="hand-name"></div>
+        <p id="hand-txt"></p>
+        <button class="btn btn--primary btn--xl" type="button" id="go-btn" data-autofocus></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FINE ============ -->
+  <section class="screen" id="s-end"><div id="end-host" class="qz-main--narrow" style="margin:0 auto"></div></section>
+
+  <!-- qz:info (generato da scripts/seo-pagine.js: i testi si cambiano lì) -->
+  <section class="qz-about" aria-label="Informazioni sul gioco">
+    <div>
+      <h2>Come si gioca a Passaparola</h2>
+      <ol class="qz-about__steps">
+        <li>Ogni giocatore ha la sua ruota di lettere e il suo tempo.</li>
+        <li>Per ogni lettera c'è un indizio: la risposta inizia con quella lettera, o la contiene.</li>
+        <li>Giusta diventa verde, sbagliata rossa; con «passo» la lettera torna alla fine del giro.</li>
+        <li>Con più giocatori, chi sbaglia o passa lascia il turno all'altro e il suo tempo si ferma.</li>
+        <li>Vince chi fa più lettere verdi.</li>
+      </ol>
+    </div>
+    <div>
+      <h2>Domande frequenti</h2>
+      <details class="qz-about__faq"><summary>Serve un presentatore?</summary><p>A voce sì: uno legge l'indizio, sbircia la risposta e segna. Da soli si può giocare scrivendo, e il gioco controlla da solo.</p></details>
+      <details class="qz-about__faq"><summary>Quanti possono giocare?</summary><p>Da 1 a 4 giocatori, ognuno con la sua ruota, sullo stesso telefono o sulla TV.</p></details>
+      <details class="qz-about__faq"><summary>Di cosa sono le domande?</summary><p>Solo calcio: calciatori e leggende, squadre, stadi, regole e fantacalcio, facili, medie e difficili.</p></details>
+    </div>
+    <nav class="qz-about__more" aria-label="Altri giochi">
+      <h2>Altri giochi</h2>
+      <ul>
+      <li><a href="IntesaVincente.html">Intesa Vincente<span>Gioco di calcio in compagnia · 2-6 squadre</span></a></li>
+      <li><a href="CadutaLibera.html">Caduta Libera<span>Quiz di calcio · Da solo</span></a></li>
+      <li><a href="Jeopardy.html">Jeopardy Calcio<span>Gioco di calcio in compagnia · 1-6 squadre</span></a></li>
+      <li><a href="Taboo.html">Taboo<span>Gioco di calcio in compagnia · 2-6 squadre</span></a></li>
+      </ul>
+    </nav>
+  </section>
+  <!-- /qz:info -->
+
+</main>
+
+<script src="assets/qz.js?v=c72a6c27" defer></script>
+<script src="assets/db-passaparola.js?v=8997f514" defer></script>
+<script src="assets/games/passaparola.js?v=c95f6711" defer></script>
+</body>
+</html>
