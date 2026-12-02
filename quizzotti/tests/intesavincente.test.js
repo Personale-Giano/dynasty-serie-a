@@ -113,3 +113,24 @@ test('intesavincente.js: doppio tocco su Passo, sbagliata che costa, nuova parti
     assert.match(js, /S\.turnPts--;\s+t\.score--;/, 'la sbagliata toglie un punto');
     assert.match(js, /if \(loadMatch\(\)\) \{\s+QZ\.confirm/, 'nuova partita con una a meta\': prima si chiede');
 });
+
+/* ---------- Lo studio in 3D (assets/intesavincente3d.css) ---------- */
+test('3D: la pagina carica intesavincente3d.css subito dopo lo <style>', () => {
+    const html = fs.readFileSync(path.join(ROOT, 'IntesaVincente.html'), 'utf8');
+    assert.match(html, /<\/style>\s*<link rel="stylesheet" href="assets\/intesavincente3d\.css(\?v=[a-f0-9]+)?">\s*<\/head>/);
+});
+
+test('3D: niente translateZ negativi, riduci movimento rispettato, gli agganci del JS hanno il loro stile', () => {
+    const css = fs.readFileSync(path.join(ROOT, 'assets', 'intesavincente3d.css'), 'utf8');
+    assert.doesNotMatch(css, /translateZ\(\s*-/, 'translateZ negativo: finisce dietro lo sfondo');
+    assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
+    assert.match(css, /backface-visibility: hidden/);
+    ['skip', 'bad', 'ok', 'fly'].forEach((g) => assert.ok(css.includes(`[data-go="${g}"]`), `manca l'uscita del pannello "${g}"`));
+    ['.iv-fly', '.iv-hit', '#buzz-btn:active', '.timer-ring.is-danger', '.iv-odo__drum'].forEach((c) => assert.ok(css.includes(c), `manca ${c}`));
+    const js = fs.readFileSync(path.join(ROOT, 'assets', 'games', 'intesavincente.js'), 'utf8');
+    assert.match(js, /deal\(true, false, 'skip'\)/, 'il passo fa scivolare via il pannello');
+    assert.match(js, /deal\(true, true, ok \? 'ok' : 'bad'\)/, 'la giusta vola, la sbagliata cade');
+    assert.match(js, /if \(!w \|\| !pts \|\| !w\.animate/, 'il pannello volante si protegge dai browser senza animate');
+    assert.match(js, /odometer\(\$\('#end-host'\), top\.score\)/, 'a fine partita il contatore a rulli');
+    assert.doesNotMatch(js, /big: top\.score/, 'il numero grande di QZ.results resta spento: c\'e\' il contatore');
+});

@@ -324,3 +324,22 @@ test('simulazione: la v1 si decide sulle diagonali, la v2 fa riga nel finale e i
     assert.ok(v2.bingo >= 0.08 && v2.bingo <= 0.22, `v2: bingo in ${(v2.bingo * 100).toFixed(1)}% delle partite a 3`);
     assert.ok(v2.ties <= 0.08, `v2: riga divisa nel ${(v2.ties * 100).toFixed(1)}% dei casi`);
 });
+
+/* ---------- Dicembre 2026: la cartella in 3D ---------- */
+test('3D: bingo3d.css dopo lo </style>, urna nella pagina, classi agganciate da bingo.js', () => {
+    const fs = require('node:fs');
+    const html = fs.readFileSync(path.join(__dirname, '..', 'Bingo.html'), 'utf8');
+    assert.match(html, /<\/style>\s*<link rel="stylesheet" href="assets\/bingo3d\.css(\?v=[a-f0-9]+)?">\s*<\/head>/, 'bingo3d.css subito dopo lo </style> della head');
+    assert.match(html, /id="t-urn"[^>]*aria-hidden="true"/, 'l\'urna c\'è ed è solo decorazione');
+    const css = fs.readFileSync(path.join(__dirname, '..', 'assets', 'bingo3d.css'), 'utf8');
+    assert.match(css, /preserve-3d/);
+    assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
+    assert.doesNotMatch(css, /translateZ\(\s*-/, 'mai translateZ negativo');
+    assert.doesNotMatch(css, /translate3d\([^)]*,[^,)]*,\s*-/, 'mai z negativo in translate3d');
+    for (const cls of ['is-new', 'is-cheer', 'is-bingo', 'is-spin', 'bg3-ball']) assert.ok(css.includes('.' + cls), `manca lo stile di .${cls}`);
+    const js = fs.readFileSync(path.join(__dirname, '..', 'assets', 'games', 'bingo.js'), 'utf8');
+    for (const fn of ['stamp3d', 'cheer3d', 'rollBall']) assert.match(js, new RegExp(`function ${fn}\\(`), `manca ${fn}()`);
+    // la pallina non parte con il movimento ridotto né dove manca animate (test, browser vecchi)
+    assert.match(js, /!motion\(\) \|\| !box\.animate/);
+    assert.match(js, /style="--i:' \+ i \+ '"/, 'le caselle hanno --i per l\'onda della festa');
+});

@@ -1,0 +1,212 @@
+/* ==========================================================================
+   QUIZZOTTI — Lo studio di Intesa Vincente in 3D
+   Il maxischermo è un monitor dello studio, un po' inclinato sulla TV; la
+   parola sta su un pannello che si gira a ogni parola nuova. Quando si
+   indovina il pannello vola verso i punti del turno (assets/games/
+   intesavincente.js, flyToScore), quando si passa scivola via di lato,
+   quando si sbaglia cade giù. Prenota è un grosso pulsante rotondo in
+   rilievo che si schiaccia, il cronometro un display a cifre in rilievo che
+   pulsa negli ultimi secondi, il punteggio finale un contatore a rulli
+   (odometer). Solo CSS 3D: leggero anche sulle TV e sui telefoni vecchi.
+   Con "riduci movimento" restano il rilievo e le ombre, senza animazioni.
+   ========================================================================== */
+
+/* ---------- Il monitor dello studio ---------- */
+.iv-play { perspective: 1400px; }
+.iv-card {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .05),
+    0 0 0 1px rgba(0, 0, 0, .6),
+    0 26px 46px -18px rgba(0, 0, 0, .85),
+    0 0 44px rgba(var(--accent-rgb), .08);
+}
+/* l'ingresso e l'uscita li fa il pannello, non tutto il monitor */
+.iv-card.is-in, .iv-card.is-go { animation: none; }
+/* sulla TV e sul computer il monitor è inclinato, come in studio */
+@media (min-width: 760px) {
+  .iv-card { transform: rotateX(5deg); transform-origin: 50% 100%; }
+}
+
+/* il fondo dello schermo: un faro che illumina il pannello */
+.iv-card__stage {
+  perspective: 900px;
+  background:
+    radial-gradient(70% 62% at 50% 46%, rgba(var(--accent-rgb), .1), transparent 72%),
+    linear-gradient(180deg, #0b1013 0%, #06080a 100%);
+}
+
+/* ---------- Il pannello con la parola ---------- */
+.iv-card .iv-word, .iv-fly {
+  padding: .14em .32em .18em; border-radius: 14px;
+  background: linear-gradient(180deg, #1c242b 0%, #10161b 55%, #0a0e11 100%);
+  border: 1px solid #2a343d; border-top-color: #3b4853;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .08),
+    inset 0 -4px 8px rgba(0, 0, 0, .55),
+    0 6px 0 #05080a,
+    0 14px 22px rgba(0, 0, 0, .6),
+    0 0 30px rgba(var(--accent-rgb), .12);
+  text-shadow: 0 2px 0 rgba(0, 0, 0, .6);
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  transform-origin: 50% 50%;
+}
+/* parola nuova: il pannello si gira sul suo asse e si ferma con un piccolo rimbalzo */
+.iv-card .iv-word.is-in { animation: iv3-flip .46s cubic-bezier(.25, .8, .3, 1.15) both; }
+@keyframes iv3-flip {
+  0% { opacity: 0; transform: rotateX(-96deg); }
+  35% { opacity: 1; }
+  100% { opacity: 1; transform: rotateX(0); }
+}
+/* passo: scivola via di lato girandosi */
+.iv-card.is-go[data-go="skip"] .iv-word { animation: iv3-slide .2s ease-in both; }
+@keyframes iv3-slide { to { opacity: 0; transform: translateX(75%) rotateY(-55deg); } }
+/* sbagliata (o tempo per rispondere scaduto): cade giù */
+.iv-card.is-go[data-go="bad"] .iv-word { animation: iv3-drop .2s ease-in both; transform-origin: 50% 100%; }
+@keyframes iv3-drop { to { opacity: 0; transform: translateY(30%) rotateX(-80deg); } }
+/* giusta senza pannello volante: sale e svanisce */
+.iv-card.is-go[data-go="ok"] .iv-word { animation: iv3-up .2s ease-in both; }
+@keyframes iv3-up { to { opacity: 0; transform: translateY(-40%) scale(.7); } }
+/* giusta: il pannello vero se ne è già andato in volo (.iv-fly) */
+.iv-card.is-go[data-go="fly"] .iv-word { visibility: hidden; }
+.iv-card.is-go .iv-note { opacity: 0; transition: opacity .12s; }
+
+/* il pannello che vola verso i punti del turno */
+.iv-fly {
+  position: fixed; z-index: 90; margin: 0; pointer-events: none; display: grid; place-items: center;
+  box-sizing: border-box; overflow: hidden; line-height: .95; white-space: normal;
+  will-change: transform, opacity;
+}
+/* i punti si accendono quando arriva il pannello */
+.play-hud__pts.iv-hit { animation: iv3-hit .5s ease-out both; }
+@keyframes iv3-hit {
+  0% { box-shadow: inset 0 0 0 0 rgba(var(--accent-rgb), 0); }
+  30% { box-shadow: inset 0 0 26px 2px rgba(var(--accent-rgb), .45); }
+  100% { box-shadow: inset 0 0 0 0 rgba(var(--accent-rgb), 0); }
+}
+
+/* ---------- Il cronometro: un display a cifre in rilievo ---------- */
+.play-hud .timer-ring {
+  background: radial-gradient(circle at 50% 35%, #12181d 0%, #000 70%);
+  box-shadow:
+    0 0 0 3px #1b2229,
+    0 0 0 4px #05070a,
+    inset 0 2px 6px rgba(0, 0, 0, .9),
+    0 6px 12px rgba(0, 0, 0, .6);
+}
+.play-hud .timer-ring__label {
+  text-shadow: 0 1px 0 #9a6a12, 0 2px 0 #6a480b, 0 3px 0 #3c2905, 0 0 12px rgba(255, 182, 39, .55);
+  transform: translateY(-1px);
+}
+.play-hud .timer-ring.is-danger { animation: iv3-pulse 1s ease-in-out infinite; }
+.play-hud .timer-ring.is-danger .timer-ring__label {
+  text-shadow: 0 1px 0 #a32a20, 0 2px 0 #6e1a13, 0 3px 0 #3d0d09, 0 0 14px rgba(255, 75, 58, .75);
+}
+@keyframes iv3-pulse {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 0 3px #1b2229, 0 0 0 4px #05070a, inset 0 2px 6px rgba(0, 0, 0, .9), 0 6px 12px rgba(0, 0, 0, .6); }
+  18% { transform: scale(1.09); box-shadow: 0 0 0 3px #3a1612, 0 0 0 4px #05070a, inset 0 2px 6px rgba(0, 0, 0, .9), 0 0 22px rgba(255, 75, 58, .55); }
+  40% { transform: scale(1); }
+}
+/* i secondi per rispondere: una piccola finestrella a cifre in rilievo */
+.iv-card__sec {
+  background: linear-gradient(180deg, #0d0405, #000);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, .9), 0 1px 0 rgba(255, 255, 255, .06);
+  text-shadow: 0 1px 0 #6e1a13, 0 0 6px rgba(255, 75, 58, .6);
+}
+
+/* ---------- Prenota: il grosso pulsante rotondo ---------- */
+#buzz-btn {
+  border: 0; border-radius: 999px; color: #04161d; text-shadow: 0 1px 0 rgba(255, 255, 255, .35);
+  background: radial-gradient(120% 150% at 50% 14%, #b8f1ff 0%, #4fdcff 30%, #14a9d6 66%, #0a6f8f 100%);
+  transform: translateY(-4px);
+  box-shadow:
+    inset 0 3px 0 rgba(255, 255, 255, .45),
+    inset 0 -7px 12px rgba(0, 40, 60, .45),
+    0 7px 0 #075168,
+    0 0 0 6px #12171b,
+    0 0 0 7px #2b343c,
+    0 18px 26px rgba(0, 0, 0, .65),
+    0 0 30px rgba(var(--accent-rgb), .25);
+  transition: transform .07s ease-out, box-shadow .07s ease-out, filter .15s;
+}
+#buzz-btn .ico { width: 24px; height: 24px; filter: drop-shadow(0 1px 0 rgba(255, 255, 255, .3)); }
+/* schiacciato: scende nella sua base, il bordo sotto sparisce */
+#buzz-btn:active {
+  transform: translateY(3px);
+  box-shadow:
+    inset 0 3px 8px rgba(0, 30, 45, .55),
+    inset 0 -2px 6px rgba(255, 255, 255, .15),
+    0 0 0 #075168,
+    0 0 0 6px #12171b,
+    0 0 0 7px #2b343c,
+    0 6px 10px rgba(0, 0, 0, .6),
+    0 0 40px rgba(var(--accent-rgb), .45);
+}
+
+/* ---------- Passo, Giusta e Sbagliata: tasti in rilievo ---------- */
+.iv-skip, #ok-btn, #ko-btn {
+  transform: translateY(-3px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .14),
+    inset 0 -3px 6px rgba(0, 0, 0, .35),
+    0 5px 0 rgba(0, 0, 0, .6),
+    0 12px 18px rgba(0, 0, 0, .45);
+  transition: transform .07s ease-out, box-shadow .07s ease-out, filter .15s, background .15s;
+}
+.iv-skip:active, #ok-btn:active, #ko-btn:active {
+  transform: translateY(2px);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, .45), 0 0 0 rgba(0, 0, 0, .6), 0 4px 8px rgba(0, 0, 0, .45);
+}
+/* il tasto gia' giudicato resta giu' */
+#ok-btn:disabled, #ko-btn:disabled { transform: translateY(2px); box-shadow: inset 0 2px 6px rgba(0, 0, 0, .45); }
+
+/* ---------- Il cambio: il cartellone della squadra si ribalta giù ---------- */
+#s-turn .handoff { perspective: 1200px; }
+#s-turn .handoff__screen {
+  transform-origin: 50% 0;
+  box-shadow: 0 26px 46px -18px rgba(0, 0, 0, .85), 0 0 40px rgba(var(--accent-rgb), .07);
+  animation: iv3-board .6s cubic-bezier(.25, .8, .3, 1.1) both;
+}
+@keyframes iv3-board {
+  0% { opacity: 0; transform: rotateX(-80deg); }
+  45% { opacity: 1; }
+  100% { opacity: 1; transform: rotateX(0); }
+}
+
+/* ---------- Fine partita: il contatore a rulli ---------- */
+/* la cornice nera e le cifre ambra vengono da .result__big; qui i tamburi */
+.iv-odo { display: inline-flex; align-items: center; gap: .05em; padding: 12px 20px; }
+.iv-odo__win {
+  position: relative; display: block; width: .64em; height: 1.1em; overflow: hidden; border-radius: 6px;
+  perspective: 14em;
+  background: #050505;
+  box-shadow: inset 0 0 0 1px #22282e;
+}
+/* l'ombra in alto e in basso: il tamburo curva dentro la finestra */
+.iv-odo__win::after {
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; border-radius: inherit;
+  background: linear-gradient(180deg, rgba(0, 0, 0, .85) 0%, transparent 28%, transparent 72%, rgba(0, 0, 0, .85) 100%);
+  box-shadow: inset 0 2px 3px rgba(0, 0, 0, .8);
+}
+.iv-odo__drum {
+  position: absolute; inset: 0; transform-style: preserve-3d;
+  transform: rotateX(calc(var(--d, 0) * 36deg + var(--spin, 1) * 360deg));
+  animation: iv3-roll calc(1.1s + var(--spin, 1) * .3s) cubic-bezier(.15, .7, .25, 1) .45s both;
+}
+@keyframes iv3-roll { from { transform: rotateX(0deg); } }
+/* dieci facce: altezza 1.1em, raggio = 0.55em / tan(18°) */
+.iv-odo__drum > span {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  background: linear-gradient(180deg, #0b0b0b 0%, #161310 50%, #0b0b0b 100%);
+  border-top: 1px solid #1d1a15; border-bottom: 1px solid #000;
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  transform: rotateX(calc(var(--i) * -36deg)) translateZ(1.69em);
+}
+.iv-odo__sign, .iv-odo__suf { line-height: 1; }
+.iv-odo__suf { margin-left: .14em; font-size: .42em; align-self: flex-end; padding-bottom: .25em; }
+
+@media (prefers-reduced-motion: reduce) {
+  .iv-card { transform: none; }
+  .iv-card .iv-word.is-in, .iv-card.is-go .iv-word, .play-hud__pts.iv-hit,
+  .play-hud .timer-ring.is-danger, #s-turn .handoff__screen, .iv-odo__drum { animation: none; }
+  #buzz-btn, .iv-skip, #ok-btn, #ko-btn { transition: none; }
+}

@@ -137,3 +137,47 @@ test('con «Le stesse» la lista tiene le domande grezze: A e B si rimescolano a
     const seen = new Set([0.1, 0.9].map((r) => G.prepare(d, () => r).options[0]));
     assert.equal(seen.size, 2, 'la stessa domanda deve poter uscire nei due ordini');
 });
+
+/* ---------- Lo studio in 3D (assets/avantiunaltro3d.css) ---------- */
+const read3d = (f) => require('node:fs').readFileSync(path.join(__dirname, '..', f), 'utf8');
+
+test('3D: la pagina carica avantiunaltro3d.css dopo lo <style> e ha studio, fila, pedana e colonna dei gettoni', () => {
+    const html = read3d('AvantiUnAltro.html');
+    assert.match(html, /<\/style>\r?\n<link rel="stylesheet" href="assets\/avantiunaltro3d\.css(\?v=[a-f0-9]+)?">\r?\n<\/head>/, 'avantiunaltro3d.css subito dopo lo </style> della head');
+    assert.match(html, /<div class="au-studio" id="au-studio" aria-hidden="true">/);
+    const stage = html.slice(html.indexOf('id="g-stage"'), html.indexOf('id="g-qcard"'));
+    assert.ok(stage.length > 0, 'il palco sta prima della domanda');
+    for (const c of ['au-queue__line', 'au-pedana__top', 'au-pedana__hole', 'au-fig--on', 'au-pot__stack', 'au-pot__cap', 'au-pot__coin']) assert.ok(stage.includes(c), `manca ${c} nel palco`);
+    assert.equal((stage.match(/class="au-fig" style="--k:\d"/g) || []).length, 4, 'quattro sagome in fila');
+    // il promemoria del contrario e' l'insegna del palco, e resta leggibile dal lettore di schermo
+    assert.match(stage, /<div class="au-twist" id="g-twist"><\/div>/);
+    assert.equal((html.match(/id="g-twist"/g) || []).length, 1);
+});
+
+test('3D: il gioco aggancia studio e palco (in onda, botola, fila che avanza, gettoni, luci basse)', () => {
+    const js = read3d('assets/games/avantiunaltro.js');
+    assert.match(js, /classList\.toggle\('au-on-air', on\)/);
+    assert.match(js, /onAir\(true\)/);
+    assert.match(js, /onAir\(false\)/);
+    assert.match(js, /stage\('is-hop'\)/, 'saltello a ogni risposta azzeccata');
+    assert.match(js, /stage\('is-drop', true\)/, 'la botola si apre a ogni errore');
+    assert.match(js, /stage\('is-next'\)/, 'la fila avanza e sale il prossimo');
+    assert.match(js, /stage\('is-coin'\)/, 'nel finale un gettone vola via');
+    assert.match(js, /stage\('is-last', last\)/, 'all\'ultimo gradino le luci si abbassano');
+    assert.match(js, /QZ\.fx\.replay\(\$\('#g-qcard'\), 'is-sign'\)/, 'il cartello della domanda scende girandosi');
+    assert.match(js, /setProperty\('--fill'/, 'la colonna dei gettoni segue gradini o montepremi');
+    // nei test il gioco gira con un document finto: ogni aggancio e' protetto
+    assert.match(js, /if \(!stageEl \|\| !stageEl\.classList\) return;/);
+});
+
+test('avantiunaltro3d.css: preserve-3d, niente translateZ negativi e niente animazioni con «riduci movimento»', () => {
+    const css = read3d('assets/avantiunaltro3d.css');
+    assert.match(css, /preserve-3d/);
+    assert.match(css, /perspective/);
+    assert.doesNotMatch(css, /translateZ\(\s*-/, 'mai translateZ negativo');
+    assert.doesNotMatch(css, /translate3d\([^;]*,[^,;]*,\s*-[^;]*\)/, 'mai z negativo in translate3d');
+    const reduced = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'));
+    assert.ok(reduced.length > 40, 'manca il blocco per il movimento ridotto');
+    assert.match(reduced, /animation: none/);
+    for (const k of ['is-sign', 'is-next', 'is-drop', 'is-coin', 'is-hop']) assert.ok(reduced.includes(k), `${k} deve fermarsi con il movimento ridotto`);
+});

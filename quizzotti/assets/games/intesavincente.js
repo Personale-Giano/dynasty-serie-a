@@ -471,7 +471,9 @@
     }
 
     // resume: riparte il cronometro appena la nuova parola e' a schermo
-    function deal(anim, resume) {
+    // how: come se ne va il pannello vecchio (assets/intesavincente3d.css): 'skip' scivola di lato,
+    // 'bad' cade giu', 'ok' vola verso il punteggio ('fly' quando parte il pannello volante)
+    function deal(anim, resume, how) {
         var card = $('#card');
         var show = function () {
             S.cur = deck.draw(deckFilter(S.deck));
@@ -483,9 +485,42 @@
         if (anim && !QZ.reducedMotion()) {
             S.phase = 'anim';
             card.classList.remove('is-in');
+            if (card.dataset) card.dataset.go = how === 'ok' && flyToScore() ? 'fly' : how || 'skip';
             card.classList.add('is-go');
-            setTimeout(function () { if (S.phase === 'anim') show(); }, 170);
+            setTimeout(function () { if (S.phase === 'anim') show(); }, 200);
         } else show();
+    }
+
+    /** La parola presa si stacca dal tabellone e vola girandosi fino ai punti del turno. */
+    function flyToScore() {
+        var w = $('#word'), pts = $('#hud-pts');
+        if (!w || !pts || !w.animate || !w.getBoundingClientRect || typeof document.createElement !== 'function') return false;
+        var a = w.getBoundingClientRect(), b = pts.getBoundingClientRect();
+        if (!a.width || !b.width) return false;
+        var fly = document.createElement('div');
+        fly.className = 'bigword iv-fly';
+        fly.setAttribute('aria-hidden', 'true');
+        fly.textContent = w.textContent;
+        fly.style.cssText = 'left:' + a.left + 'px;top:' + a.top + 'px;width:' + a.width + 'px;height:' + a.height + 'px;font-size:' + getComputedStyle(w).fontSize;
+        document.body.appendChild(fly);
+        var dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top + b.height / 2 - (a.top + a.height / 2);
+        var s = Math.max(0.12, Math.min(0.4, b.height / a.height));
+        var anim = fly.animate([
+            { transform: 'perspective(700px) translate3d(0,0,0) rotateY(0) scale(1)', opacity: 1 },
+            { transform: 'perspective(700px) translate3d(' + dx * 0.3 + 'px,' + (dy * 0.3 - 30) + 'px,140px) rotateY(160deg) scale(.9)', opacity: 1, offset: 0.4 },
+            { transform: 'perspective(700px) translate3d(' + dx + 'px,' + dy + 'px,0) rotateY(360deg) scale(' + s + ')', opacity: 0.2 }
+        ], { duration: 560, easing: 'cubic-bezier(.3,.6,.3,1)', fill: 'both' });
+        var landed = false;
+        var land = function () {
+            if (landed) return;
+            landed = true;
+            fly.remove();
+            QZ.fx.pop(pts);
+            QZ.fx.replay(pts.parentNode, 'iv-hit');
+        };
+        anim.onfinish = land;
+        setTimeout(land, 700); // a pagina nascosta onfinish puo' non arrivare: il pannello non deve restare a schermo
+        return true;
     }
 
     function buzz() {
@@ -518,7 +553,7 @@
         paintSkip(S.skipsLeft);
         QZ.sound.whoosh();
         QZ.say('Passo. ' + (S.skipsLeft ? plural(S.skipsLeft, 'passo rimasto', 'passi rimasti') : 'Passi finiti') + '.');
-        deal(true);
+        deal(true, false, 'skip');
         refocus($('#buzz-btn'));
     }
 
@@ -562,7 +597,7 @@
             if (S.phase !== 'verdict') return;
             S.phase = 'play';
             setButtons('play');
-            deal(true, true);
+            deal(true, true, ok ? 'ok' : 'bad');
             refocus($('#buzz-btn'));
         }, QZ.reducedMotion() ? 250 : 520);
     }
@@ -699,6 +734,24 @@
     }
 
     /* ---------- Fine partita ---------- */
+    /**
+     * Il punteggio finale su un contatore a rulli: ogni cifra e' un tamburo di dieci facce
+     * che gira fino al suo numero (assets/intesavincente3d.css). Va sotto il sottotitolo,
+     * dove QZ.results metterebbe il numero grande.
+     */
+    function odometer(host, n) {
+        var sub = host && host.querySelector && host.querySelector('.result__sub');
+        if (!sub || !sub.insertAdjacentHTML) return;
+        var faces = '';
+        for (var i = 0; i < 10; i++) faces += '<span style="--i:' + i + '">' + i + '</span>';
+        var digits = String(Math.abs(n)).split('');
+        var reels = digits.map(function (d, k) {
+            return '<span class="iv-odo__win"><span class="iv-odo__drum" style="--d:' + d + ';--spin:' + (digits.length - k) + '">' + faces + '</span></span>';
+        }).join('');
+        sub.insertAdjacentHTML('afterend', '<div class="result__big iv-odo" role="img" aria-label="' + plural(n, 'punto', 'punti') + '">' +
+            (n < 0 ? '<span class="iv-odo__sign">−</span>' : '') + reels + '<span class="iv-odo__suf">pt</span></div>');
+    }
+
     function tiebreak(tied) {
         S.order = tied;
         S.turn = 0;
@@ -758,7 +811,7 @@
             icon: 'trophy',
             title: tie ? 'Pareggio' : 'Vince ' + top.name,
             subtitle: subtitle,
-            big: top.score, bigSuffix: ' pt',
+            // i punti del vincitore li mostra il contatore a rulli (odometer), non il numero che conta
             ratio: seen ? top.ok / seen : 0,
             record: r,
             stats: [
@@ -778,6 +831,7 @@
             onRetry: start,
             secondary: { label: 'Cambia impostazioni', icon: 'users', onClick: function () { paintResume(); QZ.show('s-start'); } }
         });
+        odometer($('#end-host'), top.score);
         var tb = $('#end-host [data-tiebreak]');
         if (tb) {
             tb.addEventListener('click', function once() {

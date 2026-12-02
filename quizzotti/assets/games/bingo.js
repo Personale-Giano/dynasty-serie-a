@@ -295,9 +295,67 @@
             var cls = 'bg-cell' + (on ? ' is-on' : '') + (line ? ' is-line' : '') + (hot ? ' is-hot' : '');
             var label = QZ.esc(t) + ', ' + RARITY_WORD[e.rarity] + (on ? ', segnato' : '') + (line ? ', in riga' : '') + (hot ? ', manca solo questa per chiudere una linea' : '');
             return interactive
-                ? '<button type="button" class="' + cls + '" data-i="' + i + '" data-r="' + e.rarity + '" aria-pressed="' + on + '" aria-label="' + label + '" data-silent>' + pipsHTML(e.rarity) + '<span aria-hidden="true">' + QZ.esc(t) + '</span></button>'
-                : '<div class="' + cls + '" data-r="' + e.rarity + '" role="img" aria-label="' + label + '">' + pipsHTML(e.rarity) + '<span aria-hidden="true">' + QZ.esc(t) + '</span></div>';
+                ? '<button type="button" class="' + cls + '" data-i="' + i + '" data-r="' + e.rarity + '" style="--i:' + i + '" aria-pressed="' + on + '" aria-label="' + label + '" data-silent>' + pipsHTML(e.rarity) + '<span aria-hidden="true">' + QZ.esc(t) + '</span></button>'
+                : '<div class="' + cls + '" data-r="' + e.rarity + '" style="--i:' + i + '" role="img" aria-label="' + label + '">' + pipsHTML(e.rarity) + '<span aria-hidden="true">' + QZ.esc(t) + '</span></div>';
         }).join('');
+    }
+
+    /* ---------- 3D (assets/bingo3d.css): solo classi e una pallina che rotola ---------- */
+    var motion = function () { return !(QZ.reducedMotion && QZ.reducedMotion()); };
+    /** La casella appena segnata: si gira e ci cade sopra il gettone. */
+    function stamp3d(cell) {
+        if (cell && cell.classList && cell.classList.contains('is-on')) cell.classList.add('is-new');
+    }
+    /** Premio nuovo: la riga della cartella si solleva, al bingo salta tutta. */
+    function cheer3d(el, bingo) {
+        if (!el || !el.classList) return;
+        el.classList.remove('is-cheer', 'is-bingo');
+        if (el.getBoundingClientRect) el.getBoundingClientRect(); // riparte l'animazione
+        el.classList.add('is-cheer');
+        if (bingo) el.classList.add('is-bingo');
+        clearTimeout(el.bgCheer);
+        el.bgCheer = setTimeout(function () { el.classList.remove('is-cheer', 'is-bingo'); }, 2000);
+    }
+    /** Cartelle per tutti: la pallina numero n esce dall'urna e rotola fino all'evento segnato. */
+    var lastBall = null;
+    function rollBall(box, n) {
+        if (!box || !motion() || !box.animate || !box.getBoundingClientRect || typeof document.createElement !== 'function') { QZ.fx.pop(box); return; }
+        var urn = $('#t-urn');
+        var t = box.getBoundingClientRect(), vw = window.innerWidth, vh = window.innerHeight;
+        var u = urn && urn.getBoundingClientRect ? urn.getBoundingClientRect() : null;
+        var D = 36, toX = t.left + t.width / 2 - D / 2, toY = t.top + t.height / 2 - D / 2;
+        var fromX, fromY;
+        if (u && u.width && u.bottom > 0 && u.top < vh) {
+            fromX = u.left + u.width / 2 - D / 2; fromY = u.top + u.height / 2 - D / 2;
+            urn.classList.remove('is-spin'); urn.getBoundingClientRect(); urn.classList.add('is-spin');
+        } else { fromX = vw - D - 8; fromY = Math.max(8, toY - 70); } // l'urna e' fuori schermo: arriva dal bordo
+        if (lastBall) lastBall.remove();
+        var ball = document.createElement('span');
+        ball.className = 'bg3-ball';
+        ball.setAttribute('aria-hidden', 'true');
+        ball.style.left = toX + 'px';
+        ball.style.top = toY + 'px';
+        ball.innerHTML = '<span class="bg3-ball__in">' + n + '</span>';
+        document.body.appendChild(ball);
+        lastBall = ball;
+        var dx = fromX - toX, dy = fromY - toY, way = Math.hypot(dx, dy);
+        // rotola: un giro per ogni circonferenza di strada, nel verso giusto
+        var turn = Math.round(Math.sign(dx || 1) * way / (Math.PI * D) * 360);
+        var ms = Math.round(Math.min(900, 520 + way * 0.5));
+        ball.animate([
+            { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.55)', opacity: 0 },
+            { transform: 'translate(' + dx + 'px,' + (dy + 10) + 'px) scale(1)', opacity: 1, offset: 0.14 },
+            { transform: 'translate(0,0) scale(1)', opacity: 1, offset: 0.72 },
+            { transform: 'translate(0,-12px) scale(1)', opacity: 1, offset: 0.84 },
+            { transform: 'translate(0,0) scale(1)', opacity: 1, offset: 0.92 },
+            { transform: 'translate(0,0) scale(.4)', opacity: 0 }
+        ], { duration: ms, easing: 'ease-in-out', fill: 'both' });
+        var spin = ball.firstChild.animate([
+            { transform: 'rotate(' + turn + 'deg)' }, { transform: 'rotate(0deg)', offset: 0.72 }, { transform: 'rotate(0deg)' }
+        ], { duration: ms, easing: 'ease-in-out', fill: 'both' });
+        var done = function () { if (!ball.isConnected) return; ball.remove(); if (lastBall === ball) lastBall = null; QZ.fx.pop(box); };
+        spin.onfinish = done;
+        setTimeout(done, ms + 400); // se la scheda e' in background le animazioni non finiscono mai
     }
 
     /* ---------- Markup statico ---------- */
@@ -576,7 +634,11 @@
             var sel = fromEl.classList.contains('bg-ev') ? '.bg-ev' : null;
             if (sel) {
                 var again = QZ.$$(sel, $('#t-events')).filter(function (b) { return b.dataset.t === text; })[0];
-                if (again) { again.focus({ preventScroll: true }); QZ.fx.pop(again.querySelector('.bg-ev__box')); }
+                if (again) {
+                    again.focus({ preventScroll: true });
+                    if (at < 0) rollBall(again.querySelector('.bg-ev__box'), S.marked.length);
+                    else QZ.fx.pop(again.querySelector('.bg-ev__box'));
+                }
             }
         }
     }
@@ -594,6 +656,7 @@
         var whoOf = function (p) { return pz[p.id].winners.map(function (i) { return S.players[i].name; }).join(' e '); };
         var extra = gained.slice(0, -1).map(function (p) { return p.name.toLowerCase() + ' per ' + whoOf(p); });
         announce(top, pz[top.id].winners.map(function (i) { return S.players[i].name; }), extra);
+        pz[top.id].winners.forEach(function (i) { cheer3d($('#t-players .bg-player[data-p="' + i + '"]')); });
     }
 
     function announce(prize, who, extra) {
@@ -602,6 +665,7 @@
         var stamp = prize.id === 'bingo' ? 'BINGO!' : prize.id === 'doppia' ? 'DOPPIA!' : 'RIGA!';
         var say = S.mode === 'table' ? prize.name + ' per ' + whoTxt + (extra && extra.length ? ', e ' + extra.join(', ') : '') : prize.name + '!';
         QZ.fx.stamp(host, stamp, 'ok', { say: say, ms: 2200, size: 34, rot: -4 });
+        cheer3d(fullIdx != null ? $('#bg-full-card') : S.mode === 'mine' ? $('#m-card') : null, prize.id === 'bingo');
         if (prize.id === 'bingo') {
             QZ.sound.win();
             QZ.fx.confetti();
@@ -713,7 +777,7 @@
         var i = Number(b.dataset.i);
         toggleEvent(cards[fullIdx][i]);
         var again = $('#bg-full-card button[data-i="' + i + '"]');
-        if (again) { again.focus({ preventScroll: true }); QZ.fx.pop(again); }
+        if (again) { again.focus({ preventScroll: true }); QZ.fx.pop(again); stamp3d(again); }
     });
     document.addEventListener('keydown', function (e) {
         if (full.hidden || document.querySelector('.qz-modal')) return;
@@ -771,7 +835,7 @@
         save();
         afterMineChange();
         var again = $('#m-card button[data-i="' + i + '"]');
-        if (again) { again.focus({ preventScroll: true }); QZ.fx.pop(again); }
+        if (again) { again.focus({ preventScroll: true }); QZ.fx.pop(again); stamp3d(again); }
     });
     $('#m-undo').addEventListener('click', undo);
     $('#m-end').addEventListener('click', function () { askFinish(); });

@@ -215,8 +215,10 @@
   .au-review__a b { color: var(--text); }
   .au-clean { text-align: center; color: var(--text-2); }
 </style>
+<link rel="stylesheet" href="assets/avantiunaltro3d.css?v=b0368131">
 </head>
 <body data-game="avantiunaltro">
+<div class="au-studio" id="au-studio" aria-hidden="true"><i class="au-studio__floor"></i><i class="au-studio__beam au-studio__beam--l"></i><i class="au-studio__beam au-studio__beam--r"></i></div>
 <main id="app" class="qz-main" tabindex="-1">
 
   <!-- ============ INIZIO ============ -->
@@ -264,12 +266,21 @@
       <div class="au-steps" id="g-steps" aria-hidden="true"></div>
       <div class="timer-bar" id="g-bar"><div class="timer-bar__fill"></div></div>
 
+      <!-- il palco in 3D (assets/avantiunaltro3d.css): la fila, la pedana, la colonna dei gettoni -->
+      <div class="au-stage is-empty" id="g-stage">
+        <div class="au-stage__floor" aria-hidden="true"></div>
+        <div class="au-stage__set" aria-hidden="true">
+          <div class="au-queue"><div class="au-queue__line"><i class="au-fig" style="--k:4"></i><i class="au-fig" style="--k:3"></i><i class="au-fig" style="--k:2"></i><i class="au-fig" style="--k:1"></i></div></div>
+          <div class="au-pedana"><i class="au-pedana__side"></i><i class="au-pedana__top"><i class="au-pedana__hole"></i></i><div class="au-pedana__man"><i class="au-fig au-fig--on"></i></div></div>
+        </div>
+        <div class="au-twist" id="g-twist"></div>
+        <div class="au-pot" aria-hidden="true"><div class="au-pot__col"><i class="au-pot__base"></i><i class="au-pot__stack"></i><i class="au-pot__coin"></i><i class="au-pot__cap"></i></div></div>
+      </div>
+
       <div class="card card--glow au-q" id="g-qcard">
         <span class="eyebrow" id="g-qn"></span>
         <h2 class="question" id="g-question"></h2>
       </div>
-
-      <div class="au-twist" id="g-twist"></div>
 
       <div class="answers answers--2col au-answers" id="g-answers"></div>
 
@@ -318,6 +329,6 @@
 <script src="assets/qz.js?v=c72a6c27" defer></script>
 <script src="assets/sfida.js?v=919dd0c2" defer></script>
 <script src="assets/db-avantiunaltro.js?v=2984c007" defer></script>
-<script src="assets/games/avantiunaltro.js?v=84aebd1f" defer></script>
+<script src="assets/games/avantiunaltro.js?v=67249fc3" defer></script>
 </body>
 </html>

@@ -12,6 +12,10 @@
    e' una fila di lampadine che si accendono salendo (la serie migliore resta
    accesa a meta'); l'errore e' la scritta rossa "Si riparte da zero" su
    tutto lo schermo, la sirena e le lampadine che si spengono una a una.
+   Il 3D (assets/avantiunaltro3d.css): lo studio dietro la partita e il palco
+   con la fila, il concorrente sulla pedana che a ogni errore finisce nella
+   botola (e sale il prossimo), la colonna dei gettoni e il cartello della
+   domanda che scende girandosi; all'ultimo gradino le luci si abbassano.
    Sfida un amico (assets/sfida.js): il link porta modalita', scala, tempo e
    «domande nuove/le stesse», il seme (posizione di A e B) e le domande uscite;
    l'amico gioca le stesse, nello stesso ordine. Il punteggio della sfida e'
@@ -138,6 +142,33 @@
     function later(fn, ms) {
         var game = S;
         return setTimeout(function () { if (S === game && !game.done) fn(); }, ms);
+    }
+
+    /* ---------- Lo studio e il palco in 3D (assets/avantiunaltro3d.css) ---------- */
+    var stageEl = $('#g-stage');
+    var studioEl = $('#au-studio');
+    /** In onda (lo studio prende il posto dello stadio) o no. */
+    function onAir(on) { if (studioEl && document.body && document.body.classList) document.body.classList.toggle('au-on-air', on); }
+    /** Il momento dello studio: '' calmo, 'is-last' (luci basse all'ultimo gradino), 'is-bad'. */
+    function studio(mood) {
+        if (!studioEl) return;
+        studioEl.className = 'au-studio' + (S.finale ? ' is-finale' : '') + (mood ? ' ' + mood : '');
+    }
+    /** Un momento del palco: 'is-hop', 'is-drop', 'is-next', 'is-coin' (rimessi in moto), 'is-last' acceso o spento. */
+    var MOVES = ['is-hop', 'is-drop', 'is-next'];
+    function stage(cls, on) {
+        if (!stageEl || !stageEl.classList) return;
+        // il concorrente fa una mossa alla volta: saltello, caduta o arrivo dalla fila
+        if (on !== false && MOVES.indexOf(cls) >= 0) MOVES.forEach(function (m) { if (m !== cls) stageEl.classList.remove(m); });
+        if (on === undefined) { if (stageEl.getBoundingClientRect) QZ.fx.replay(stageEl, cls); return; }
+        stageEl.classList.toggle(cls, !!on);
+    }
+    /** La colonna dei gettoni: i gradini saliti, o nel finale il montepremi che resta. */
+    function paintPot() {
+        if (!stageEl || !stageEl.style || !stageEl.classList) return;
+        var fill = S.finale ? S.pot / FINALE.pot : S.chain / S.target;
+        stageEl.style.setProperty('--fill', String(Math.max(0, Math.min(1, fill || 0))));
+        stageEl.classList.toggle('is-empty', !(fill > 0));
     }
 
     /* ---------- Markup statico ---------- */
@@ -327,6 +358,9 @@
             onExpire: function () { if (S.active) fail(-1); }
         });
         buildSteps();
+        if (stageEl && stageEl.classList) stageEl.className = 'au-stage';
+        studio('');
+        onAir(true);
         paintTop();
         paintSteps();
         $('#g-qn').innerHTML = QZ.icon('ball') + 'Pronti';
@@ -380,6 +414,11 @@
         qe.textContent = S.q.text;
         QZ.fx.replay(qe);
         $('#g-qcard').classList.remove('is-bad');
+        // il cartello della domanda scende girandosi; all'ultimo gradino le luci si abbassano
+        if (!reduced) QZ.fx.replay($('#g-qcard'), 'is-sign');
+        stage('is-drop', false);
+        stage('is-last', last);
+        studio(last ? 'is-last' : '');
         answerEls.forEach(function (el, i) {
             el.className = 'answer';
             el.disabled = false;
@@ -422,6 +461,7 @@
         if (rt < 1.6) QZ.fx.floatText(el, 'Lampo!');
         paintTop(true);
         paintSteps();
+        stage('is-hop');
         QZ.fx.pop(S.cells[S.chain - 1]);
         if (S.chain >= S.target) { later(function () { finish(true); }, 650); return; }
         if (MILESTONES[S.chain]) {
@@ -452,7 +492,12 @@
             S.pot = finalePot(S.errors);
             paintTop(true);
             QZ.fx.floatText($('#g-best'), '-' + QZ.fmt(FINALE.cut));
+            stage('is-coin');
         }
+        // la botola si apre quando la scritta rossa se ne va; lo studio diventa rosso
+        studio('is-bad');
+        stage('is-last', false);
+        later(function () { stage('is-drop', true); }, reduced ? 0 : 560);
         QZ.sound.buzzer();
         QZ.vibrate([80, 40, 80]);
         QZ.fx.shake($('#g-qcard'));
@@ -478,6 +523,9 @@
             S.chain = 0;
             S.tries++;
             paintTop(true);
+            // avanti un altro: la fila avanza e sale il prossimo
+            stage('is-drop', false);
+            stage('is-next');
             load();
         }, reduced ? 650 : 1400);
     }
@@ -489,6 +537,7 @@
         c.innerHTML = two(S.chain) + '<small>/' + S.target + '</small>';
         if (bump) QZ.fx.pop(c);
         $('#g-try').textContent = 'Tentativo ' + S.tries;
+        paintPot();
         var b = $('#g-best');
         if (S.finale) {
             // nel finale la cella grande e' il montepremi, la serie migliore passa nell'ultima
@@ -555,6 +604,7 @@
         clearInterval(clockIv);
         paintClock();
         QZ.wake.off();
+        onAir(false);
         $('#g-board').classList.add('is-stopped');
         if (timer) timer.pause();
         var total = Math.floor(clockNow() / 100) / 10;

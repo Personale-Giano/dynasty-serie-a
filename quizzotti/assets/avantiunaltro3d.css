@@ -1,0 +1,268 @@
+/* ==========================================================================
+   QUIZZOTTI — Lo studio di Avanti un Altro in 3D
+   Durante la partita lo stadio lascia il posto allo studio: pavimento a righe
+   di LED in prospettiva e due fari. Sopra la domanda c'e' il palco: la fila
+   dei concorrenti che aspetta in prospettiva, il concorrente sulla pedana
+   (un disco in 3D con l'anello di luce) e, a destra, la colonna dei gettoni:
+   cresce con i gradini (nel finale e' il montepremi e cala a ogni errore).
+   La domanda e' un cartello appeso che scende girandosi. Chi prende la giusta
+   finisce nella botola, la fila avanza di un posto e sale il prossimo.
+   All'ultimo gradino le luci si abbassano e resta solo il faro sulla pedana.
+   Agganci in assets/games/avantiunaltro.js (stage(), studio()): au-on-air sul
+   body, is-hop / is-drop / is-next / is-coin / is-last sul palco, --fill.
+   Solo transform e opacity: leggero sulle TV. Con il movimento ridotto
+   restano rilievo e ombre, senza animazioni.
+   ========================================================================== */
+
+/* ---------- Lo studio, dietro a tutto ---------- */
+.au-studio {
+  position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; opacity: 0; visibility: hidden;
+  background:
+    radial-gradient(900px 420px at 50% 112%, rgba(255, 182, 39, .2), transparent 70%),
+    radial-gradient(1000px 520px at 50% -14%, rgba(255, 236, 190, .1), transparent 72%),
+    #050505;
+  transition: opacity .7s ease, visibility 0s linear .7s;
+}
+body.au-on-air .au-studio { opacity: 1; visibility: visible; transition: opacity .7s ease, visibility 0s; }
+body.au-on-air .qz-bg { opacity: 0; transition: opacity .7s ease; }
+
+/* il pavimento: righe di LED che scappano verso il fondo */
+.au-studio__floor {
+  position: absolute; left: -60%; right: -60%; bottom: -4%; height: 60%;
+  transform-origin: 50% 100%; transform: perspective(520px) rotateX(70deg);
+  background:
+    repeating-linear-gradient(90deg, transparent 0 58px, rgba(255, 182, 39, .32) 58px 60px),
+    repeating-linear-gradient(0deg, transparent 0 58px, rgba(255, 182, 39, .22) 58px 60px),
+    radial-gradient(closest-side at 50% 100%, rgba(255, 182, 39, .3), transparent);
+  -webkit-mask-image: linear-gradient(to top, #000 30%, transparent 95%); mask-image: linear-gradient(to top, #000 30%, transparent 95%);
+  transition: opacity .6s ease, filter .4s ease;
+}
+/* i fari: due coni che oscillano piano */
+.au-studio__beam {
+  position: absolute; top: -10%; width: 340px; height: 130%; transform-origin: 50% 0;
+  background: linear-gradient(180deg, rgba(255, 228, 170, .22), rgba(255, 228, 170, 0) 80%);
+  clip-path: polygon(46% 0, 54% 0, 100% 100%, 0 100%);
+  animation: au3-sway 8s ease-in-out infinite alternate;
+  transition: opacity .6s ease, filter .4s ease;
+}
+.au-studio__beam--l { left: 2%; --a: -28deg; --b: -9deg; }
+.au-studio__beam--r { right: 2%; --a: 28deg; --b: 9deg; animation-delay: -4s; }
+@keyframes au3-sway { from { transform: rotate(var(--a)); } to { transform: rotate(var(--b)); } }
+/* la vignetta che si chiude quando le luci calano */
+.au-studio::after {
+  content: ""; position: absolute; inset: 0; opacity: 0; transition: opacity .7s ease;
+  background: radial-gradient(ellipse at 50% 46%, transparent 26%, rgba(0, 0, 0, .86) 80%);
+}
+/* il finale: luci piu' basse e calde fin dall'inizio */
+.au-studio.is-finale .au-studio__beam { opacity: .6; filter: sepia(.6) saturate(1.6); }
+.au-studio.is-finale::after { opacity: .55; }
+/* l'ultimo gradino: si spengono i fari, resta il buio intorno */
+.au-studio.is-last::after { opacity: 1; }
+.au-studio.is-last .au-studio__beam { opacity: 0; }
+.au-studio.is-last .au-studio__floor { opacity: .35; }
+/* la risposta giusta presa per sbaglio: tutto rosso per un attimo */
+.au-studio.is-bad .au-studio__beam { filter: hue-rotate(-40deg) saturate(4) brightness(1.1); animation-play-state: paused; }
+.au-studio.is-bad .au-studio__floor { filter: hue-rotate(-38deg) saturate(2.4); }
+
+/* ---------- La scala: il tabellone leggermente inclinato ---------- */
+.au-game { perspective: 1100px; }
+.au-steps {
+  transform: rotateX(14deg); transform-origin: 50% 100%;
+  box-shadow: 0 5px 0 #050607, 0 16px 24px -12px rgba(0, 0, 0, .9);
+}
+.au-step { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04), 0 2px 0 #050607; }
+.au-step.is-ok { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 2px 0 #6b4a0a, 0 0 10px rgba(255, 182, 39, .55); }
+
+/* ---------- Il palco: fila, pedana, gettoni ---------- */
+.au-stage {
+  --u: 1; --spot: calc(8px + 257px * var(--u));
+  position: relative; height: 120px; display: flex; align-items: center; gap: 10px; padding-inline: 8px; overflow: hidden;
+  background:
+    radial-gradient(70px 90px at var(--spot) 18%, rgba(255, 236, 190, .14), transparent 75%),
+    linear-gradient(180deg, #0b0c0d 0%, #000 100%);
+  border: 1px solid var(--line-2); border-radius: var(--r);
+  box-shadow: inset 0 -18px 30px -18px rgba(255, 182, 39, .18);
+}
+/* il pavimento del palco in prospettiva */
+.au-stage__floor {
+  position: absolute; left: -20%; right: -20%; bottom: 0; height: 64%; pointer-events: none;
+  transform-origin: 50% 100%; transform: perspective(300px) rotateX(62deg);
+  background:
+    repeating-linear-gradient(90deg, transparent 0 38px, rgba(255, 182, 39, .28) 38px 40px),
+    linear-gradient(0deg, rgba(255, 182, 39, .18), rgba(255, 182, 39, 0));
+  -webkit-mask-image: linear-gradient(to top, #000 40%, transparent); mask-image: linear-gradient(to top, #000 40%, transparent);
+}
+/* le luci che calano: vignetta con il faro solo sulla pedana */
+.au-stage::after {
+  content: ""; position: absolute; inset: 0; z-index: 5; pointer-events: none; opacity: 0; transition: opacity .7s ease;
+  background: radial-gradient(circle at var(--spot) 62%, transparent calc(34px * var(--u)), rgba(0, 0, 0, .78) calc(110px * var(--u)));
+}
+.au-stage.is-last::after { opacity: 1; }
+/* il promemoria del contrario diventa l'insegna di fondo del palco */
+.au-stage .au-twist { position: relative; z-index: 6; margin-inline: auto; box-shadow: 0 0 0 1px #000, 0 10px 18px -8px rgba(0, 0, 0, .9); }
+
+.au-stage__set { position: relative; flex: 0 0 auto; align-self: stretch; width: calc(300px * var(--u)); }
+
+/* la fila: sagome in prospettiva, la piu' vicina accanto alla pedana */
+.au-queue { position: absolute; left: 0; right: calc(86px * var(--u)); top: 0; bottom: calc(10px * var(--u)); perspective: 320px; perspective-origin: 100% 100%; }
+.au-queue__line { position: absolute; inset: 0; transform-style: preserve-3d; }
+.au-queue .au-fig {
+  position: absolute; right: calc(4px * var(--u)); bottom: 0;
+  transform: translate3d(calc(var(--k) * -46px * var(--u) + 46px * var(--u)), calc(var(--k) * -7px * var(--u)), calc((5 - var(--k)) * 14px));
+  opacity: calc(1.08 - var(--k) * .18);
+}
+.au-stage.is-next .au-queue__line { animation: au3-advance .6s var(--ease-out) both; }
+@keyframes au3-advance { from { transform: translate3d(calc(-46px * var(--u)), calc(-7px * var(--u)), 0); } }
+.au-stage.is-next .au-queue .au-fig[style*="--k:4"] { animation: au3-appear .6s ease-out both; }
+@keyframes au3-appear { from { opacity: 0; } }
+
+/* le sagome: testa e spalle, piatte come cartonati in piedi */
+.au-fig { position: absolute; width: calc(24px * var(--u)); height: calc(52px * var(--u)); }
+.au-fig::before, .au-fig::after { content: ""; position: absolute; left: 50%; }
+.au-fig::before {
+  top: 0; width: calc(15px * var(--u)); height: calc(15px * var(--u)); margin-left: calc(-7.5px * var(--u)); border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #4a5259, #1d2327 70%);
+}
+.au-fig::after {
+  bottom: 0; width: 100%; height: calc(35px * var(--u)); margin-left: -50%; border-radius: calc(12px * var(--u)) calc(12px * var(--u)) calc(3px * var(--u)) calc(3px * var(--u));
+  background: linear-gradient(180deg, #2b3238, #121518);
+  box-shadow: inset 0 1px 0 rgba(255, 182, 39, .35);
+}
+/* il concorrente in pedana: illuminato dal faro, maglia ambra */
+.au-fig--on::before { background: radial-gradient(circle at 35% 30%, #f3e6c8, #a07a2e 75%); }
+.au-fig--on::after { background: linear-gradient(180deg, var(--led) 0%, #a06a10 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), 0 0 14px rgba(255, 182, 39, .4); }
+
+/* la pedana: un disco in 3D con l'anello di luce e la botola al centro */
+.au-pedana { position: absolute; right: 0; bottom: calc(6px * var(--u)); width: calc(86px * var(--u)); height: 100%; perspective: 260px; }
+.au-pedana__side {
+  position: absolute; left: 0; right: 0; bottom: 0; height: calc(16px * var(--u));
+  border-radius: 0 0 50% 50% / 0 0 calc(12px * var(--u)) calc(12px * var(--u));
+  background:
+    radial-gradient(circle, var(--led) 0 1.5px, transparent 2px) 0 45% / calc(10px * var(--u)) 100% repeat-x,
+    linear-gradient(90deg, #1c1608, #6b5526 38%, #3a2e14 70%, #120e05);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, .8);
+}
+.au-pedana__top {
+  position: absolute; left: 0; width: calc(86px * var(--u)); height: calc(86px * var(--u)); bottom: calc(-27px * var(--u));
+  border-radius: 50%; transform: rotateX(72deg); transform-style: preserve-3d;
+  background: radial-gradient(circle, #3a2e14 0 40%, #1c1608 62%, #6b5526 66%, #120e05 70%);
+  border: calc(3px * var(--u)) solid var(--led); box-shadow: 0 0 18px rgba(255, 182, 39, .55), inset 0 0 12px rgba(255, 182, 39, .35);
+  transition: border-color .2s, box-shadow .2s;
+}
+.au-pedana__hole {
+  position: absolute; inset: 22%; border-radius: 50%;
+  background: radial-gradient(circle, #000 55%, #1a0503 100%);
+  box-shadow: 0 0 0 calc(2px * var(--u)) var(--led-red);
+  transform: translateZ(1px) scale(0); transition: transform .18s ease-out;
+}
+/* il concorrente sta dentro una finestra che taglia al centro della pedana: cadendo sparisce nella botola */
+.au-pedana__man { position: absolute; left: calc(-90px * var(--u)); right: calc(-10px * var(--u)); bottom: calc(16px * var(--u)); top: calc(-24px * var(--u)); overflow: hidden; }
+.au-pedana__man .au-fig { bottom: 0; right: calc(53px * var(--u) - 12px * var(--u)); transform-origin: 50% 100%; }
+
+/* risposta azzeccata: un saltello e l'anello che si accende */
+.au-stage.is-hop .au-fig--on { animation: au3-hop .38s var(--ease-out); }
+@keyframes au3-hop { 0%, 100% { transform: none; } 45% { transform: translateY(calc(-9px * var(--u))) rotateY(16deg); } }
+.au-stage.is-hop .au-pedana__top { border-color: #fff1c9; box-shadow: 0 0 26px rgba(255, 182, 39, .9), inset 0 0 16px rgba(255, 182, 39, .6); }
+
+/* la giusta presa per sbaglio: la botola si apre e il concorrente sparisce */
+.au-stage.is-drop .au-pedana__top { border-color: var(--led-red); box-shadow: 0 0 22px rgba(255, 75, 58, .7), inset 0 0 12px rgba(255, 75, 58, .4); }
+.au-stage.is-drop .au-pedana__hole { transform: translateZ(1px) scale(1); }
+.au-stage.is-drop .au-fig--on { animation: au3-fall .55s cubic-bezier(.5, 0, .9, .4) .12s both; }
+@keyframes au3-fall {
+  0% { transform: none; }
+  20% { transform: translateY(calc(-5px * var(--u))) rotateX(-14deg); }
+  100% { transform: translateY(105%) rotateX(-30deg); }
+}
+/* avanti un altro: il prossimo sale dalla fila */
+.au-stage.is-next .au-fig--on { animation: au3-step-in .6s var(--ease-out) both; }
+@keyframes au3-step-in {
+  0% { transform: translate(calc(-46px * var(--u)), calc(-7px * var(--u))) scale(.88); opacity: .55; }
+  70% { transform: translateY(calc(-6px * var(--u))); opacity: 1; }
+  100% { transform: none; }
+}
+
+/* ---------- La colonna dei gettoni (nel finale: il montepremi) ---------- */
+.au-pot { position: relative; flex: 0 0 auto; align-self: stretch; width: calc(64px * var(--u)); perspective: 300px; }
+.au-pot::before {
+  content: "Scala"; position: absolute; top: calc(6px * var(--u)); left: -6px; right: -6px; text-align: center;
+  font-family: var(--font-led); font-size: calc(12px * var(--u)); line-height: 1; text-transform: uppercase; color: #8a6a2a; white-space: nowrap;
+}
+#s-game.is-finale .au-pot::before { content: "Premio"; color: var(--led); }
+.au-pot__col { position: absolute; left: 50%; bottom: calc(12px * var(--u)); top: calc(30px * var(--u)); width: calc(40px * var(--u)); margin-left: calc(-20px * var(--u)); transform-style: preserve-3d; }
+/* il piatto sotto la colonna */
+.au-pot__base {
+  position: absolute; left: -12%; width: 124%; aspect-ratio: 1; bottom: 0; border-radius: 50%;
+  transform: translateY(50%) rotateX(74deg);
+  background: radial-gradient(circle, #1d2327 0 55%, #0d0f10 70%); border: 1px solid #3a2e14;
+}
+.au-pot__stack {
+  position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--fill, 0) * 100%);
+  border-radius: 0 0 50% 50% / 0 0 calc(7px * var(--u)) calc(7px * var(--u));
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, .5), rgba(0, 0, 0, 0) 30%, rgba(255, 255, 255, .28) 48%, rgba(0, 0, 0, 0) 66%, rgba(0, 0, 0, .55)),
+    repeating-linear-gradient(0deg, #6b4a0a 0 1px, var(--led) 1px calc(5px * var(--u)), #c99a3a calc(5px * var(--u)) calc(6px * var(--u)));
+  transition: height .45s var(--ease-out);
+}
+/* il gettone in cima: un disco vero, che sale e scende con la colonna */
+.au-pot__cap {
+  position: absolute; left: 0; width: 100%; aspect-ratio: 1; bottom: calc(var(--fill, 0) * 100%); border-radius: 50%;
+  transform: translateY(50%) rotateX(74deg) translateZ(1px);
+  background: radial-gradient(circle, #fff1c9 0 18%, var(--led) 22% 58%, #a06a10 62%, var(--led) 68%, #6b4a0a 74%);
+  box-shadow: 0 0 14px rgba(255, 182, 39, .5);
+  transition: bottom .45s var(--ease-out), opacity .3s;
+}
+.au-stage.is-empty .au-pot__cap { opacity: 0; }
+/* nel finale, a ogni errore un gettone vola via verso chi guarda */
+.au-pot__coin {
+  position: absolute; left: 0; width: 100%; aspect-ratio: 1; bottom: calc(var(--fill, 0) * 100%); border-radius: 50%; opacity: 0;
+  transform: translateY(50%) rotateX(74deg);
+  background: radial-gradient(circle, #fff1c9 0 18%, var(--led) 22% 58%, #a06a10 62%, var(--led) 68%, #6b4a0a 74%);
+}
+.au-stage.is-coin .au-pot__coin { animation: au3-coin .8s cubic-bezier(.2, .6, .4, 1) both; }
+@keyframes au3-coin {
+  0% { opacity: 1; transform: translateY(50%) rotateX(74deg); }
+  100% { opacity: 0; transform: translate3d(calc(26px * var(--u)), calc(-56px * var(--u)), 90px) rotateX(560deg); }
+}
+
+/* ---------- La domanda: un cartello appeso che scende girandosi ---------- */
+.au-q::before, .au-q::after {
+  content: ""; position: absolute; top: -15px; width: 2px; height: 15px; pointer-events: none;
+  background: linear-gradient(180deg, #2b3238, #8a6a2a);
+}
+.au-q::before { left: 22%; }
+.au-q::after { right: 22%; }
+.au-q.is-sign { transform-origin: 50% -14px; animation: au3-sign .48s cubic-bezier(.2, .9, .3, 1.15) both; }
+@keyframes au3-sign {
+  0% { opacity: 0; transform: translateY(-26px) rotateX(-82deg); }
+  60% { opacity: 1; transform: translateY(0) rotateX(12deg); }
+  82% { transform: rotateX(-4deg); }
+  100% { transform: none; }
+}
+/* la scossa dell'errore vince sull'entrata del cartello */
+.au-q.is-sign.is-shake { animation: qz-shake .45s; }
+
+/* ---------- Telefono e schermi bassi ---------- */
+@media (max-width: 719px) {
+  .au-stage { --u: .72; height: 86px; gap: 6px; padding-inline: 6px; }
+  .au-stage .au-twist { padding: 5px 10px 4px; font-size: 14px; gap: 6px; text-align: center; }
+  .au-stage .au-twist .ico { width: 14px; height: 14px; }
+}
+@media (max-width: 419px) {
+  .au-stage { --u: .6; }
+  .au-stage .au-twist { font-size: 13px; padding-inline: 8px; }
+  .au-stage .au-twist .ico { display: none; }
+  .au-queue .au-fig[style*="--k:4"] { display: none; }
+}
+@media (max-height: 759px) {
+  .au-stage { --u: .56; height: 66px; }
+  .au-q::before, .au-q::after { top: -10px; height: 10px; }
+  .au-steps { transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .au-studio__beam { animation: none !important; }
+  .au-q.is-sign, .au-stage.is-hop .au-fig--on, .au-stage.is-next .au-fig--on, .au-stage.is-next .au-queue__line,
+  .au-stage.is-next .au-queue .au-fig, .au-stage.is-coin .au-pot__coin { animation: none; }
+  .au-stage.is-drop .au-fig--on { animation: none; opacity: 0; }
+  .au-pot__stack, .au-pot__cap, .au-pedana__hole, .au-stage::after, .au-studio, .au-studio::after { transition: none; }
+}
