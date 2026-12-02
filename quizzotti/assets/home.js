@@ -39,7 +39,7 @@
     function cardHTML(g, profile) {
         var i = QZ.GAMES.indexOf(g);
         var plays = profile.gamesPlayed[g.id] || 0;
-        return '<a class="game" href="' + g.file + '" data-kind="' + g.kind + '" data-topic="' + topicOf(g) + '" data-id="' + g.id + '" style="--c:' + g.color + ';--c-2:' + g.color2 + '">' +
+        return '<a class="game" href="' + g.file + '" data-kind="' + g.kind + '" data-topic="' + topicOf(g) + '" data-id="' + g.id + '" style="--c:' + g.color + ';--c-2:' + g.color2 + ';--i:' + i + '">' +
             '<div class="game__band"><span class="game__num">N° ' + String(i + 1).padStart(2, '0') + '</span>' +
             (g.daily ? '<span class="game__daily">Ogni giorno</span>' : '') +
             '<span class="game__icon" style="color:' + g.on + '">' + QZ.icon(g.icon) + '</span></div>' +
@@ -99,6 +99,31 @@
     renderGrid();
     renderToday();
     // profilo azzerato dalla bacheca o partita finita in un'altra scheda
+    /* ---------- Tessere in 3D (assets/home3d.css): col mouse si inclinano verso il puntatore ---------- */
+    (function tilt3d() {
+        if (!grid || !window.matchMedia || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+        var card = null, raf = 0, px = 0, py = 0;
+        function paint() {
+            raf = 0;
+            if (!card) return;
+            var r = card.getBoundingClientRect();
+            var x = Math.min(1, Math.max(0, (px - r.left) / r.width)), y = Math.min(1, Math.max(0, (py - r.top) / r.height));
+            card.style.setProperty('--ry', ((x - 0.5) * 12).toFixed(2) + 'deg');
+            card.style.setProperty('--rx', ((0.5 - y) * 10).toFixed(2) + 'deg');
+            card.style.setProperty('--gx', (x * 100).toFixed(1) + '%');
+            card.style.setProperty('--gy', (y * 100).toFixed(1) + '%');
+        }
+        function reset(c) { if (!c) return; c.classList.remove('is-tilting'); ['--rx', '--ry'].forEach(function (k) { c.style.removeProperty(k); }); }
+        grid.addEventListener('pointermove', function (e) {
+            if (QZ.reducedMotion()) return;
+            var c = e.target.closest && e.target.closest('.game');
+            if (c !== card) { reset(card); card = c; if (card) card.classList.add('is-tilting'); }
+            px = e.clientX; py = e.clientY;
+            if (card && !raf) raf = requestAnimationFrame(paint);
+        });
+        grid.addEventListener('pointerleave', function () { reset(card); card = null; });
+    })();
+
     document.addEventListener('qz:profile', function () { renderToday(); renderGrid(); applyFilter(current, false); });
 
     /* ---------- Ultim'ora: due copie in fila per lo scorrimento senza stacchi ---------- */

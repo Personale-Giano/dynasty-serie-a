@@ -1,0 +1,67 @@
+/* ==========================================================================
+   QUIZZOTTI — La home in 3D
+   Le tessere dei giochi sono carte in rilievo: entrano ribaltandosi una dopo
+   l'altra, col mouse si inclinano verso il puntatore (assets/home.js imposta
+   --rx, --ry, --gx, --gy) con un riflesso, e icona e titolo stanno un po'
+   sopra la carta. Al tocco la carta si schiaccia. Solo CSS 3D, z sempre
+   positivi. Con "riduci movimento" o gli effetti leggeri resta il rilievo.
+   ========================================================================== */
+
+/* la carta: spessore sotto e ombra sul tavolo */
+.games .game {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .05),
+    0 5px 0 -1px rgba(0, 0, 0, .55),
+    0 16px 26px -12px rgba(0, 0, 0, .75);
+  animation-name: hm3-in;
+  animation-duration: .55s;
+  animation-delay: min(calc(var(--i, 0) * 35ms), 560ms);
+  transition: background .15s, border-color .15s, transform .35s var(--ease-out), box-shadow .3s var(--ease-out);
+}
+@keyframes hm3-in { from { opacity: 0; transform: perspective(900px) rotateX(-32deg) translateY(28px); } }
+
+/* al tocco si schiaccia sul tavolo */
+.games .game:active {
+  transform: translateY(3px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04), 0 2px 0 -1px rgba(0, 0, 0, .55), 0 6px 12px -8px rgba(0, 0, 0, .7);
+}
+
+/* mouse: la carta segue il puntatore, icona e titolo si staccano */
+@media (hover: hover) and (pointer: fine) {
+  .games .game {
+    transform-style: preserve-3d;
+    transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  }
+  .games .game.is-tilting { transition: background .15s, border-color .15s, transform .09s linear, box-shadow .3s var(--ease-out); }
+  .games .game:hover {
+    transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateZ(16px);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, .08),
+      0 8px 0 -1px rgba(0, 0, 0, .5),
+      0 30px 40px -16px rgba(0, 0, 0, .8),
+      0 0 26px -6px var(--c);
+  }
+  .games .game:active { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateZ(4px); }
+  .games .game__band, .games .game__body { transform-style: preserve-3d; }
+  .games .game__icon { transform: translateZ(10px); }
+  .games .game:hover .game__icon { transform: translateZ(34px) rotate(-10deg) scale(1.06); }
+  .games .game__num { transition: transform .3s var(--ease-out); }
+  .games .game:hover .game__num { transform: translateZ(22px); }
+  .games .game__title { transition: transform .3s var(--ease-out); }
+  .games .game:hover .game__title { transform: translateZ(20px); }
+  .games .game:hover .game__play { transform: translateZ(14px); }
+  /* il riflesso che segue il puntatore */
+  .games .game::after {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0;
+    background: radial-gradient(420px circle at var(--gx, 50%) var(--gy, 0%), rgba(255, 255, 255, .11), transparent 55%);
+    transition: opacity .3s;
+  }
+  .games .game:hover::after { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .games .game { animation: none; }
+  .games .game, .games .game:hover, .games .game:active { transform: none; }
+  .games .game:hover .game__icon, .games .game:hover .game__num, .games .game:hover .game__title, .games .game:hover .game__play { transform: none; }
+}
+html.qz-lite .games .game, html.qz-lite .games .game:hover { transform: none; }
