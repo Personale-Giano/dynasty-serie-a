@@ -127,7 +127,9 @@ const toks = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().spl
 // parenti con la stessa radice ma che sono un'altra cosa (la citta' della squadra, un nome diverso)
 const RELATIVES_OK = new Set(['Franck Ribéry|Francia', 'Arsène Wenger|Arsenal', 'Reggiana Calcio|Reggio Emilia', 'Triestina|Trieste',
     'Pressione sul portatore|pressing', 'Coppa Italia 2025|Italiano', 'Centrocampo|centrale',
-    'Fantallenatore|fantacalcio', 'Fantamilioni|fantacalcio']);
+    'Fantallenatore|fantacalcio', 'Fantamilioni|fantacalcio',
+    // il tifoso di una squadra: il nome della squadra e' proprio la vietata giusta
+    'Juventino|juventus', 'Interista|inter', 'Milanista|milan', 'Napoletano|napoli']);
 
 test('nessuna vietata ripete un pezzo della parola (sarebbe una vietata sprecata)', () => {
     for (const w of tabooWords) {
@@ -161,7 +163,7 @@ test('nessuna categoria piccola (2-4 voci): sono accorpate in categorie piu\' gr
 test('categorie giuste: i "Migliori della Storia" sono davvero grandi, Gattuso non e\' piu\' il ct', () => {
     const cat = (w) => tabooWords.find((x) => x.word === w).categoria;
     assert.notEqual(cat('Obafemi Martins'), 'Migliori Giocatori della Storia');
-    assert.notEqual(cat('Shunsuke Nakamura'), 'Migliori Giocatori della Storia');
+    assert.ok(!tabooWords.some((x) => x.word === 'Shunsuke Nakamura'), 'Nakamura tolto: troppo poco conosciuto');
     assert.equal(cat('Garrincha'), 'Migliori Giocatori della Storia');
     assert.ok(!tabooWords.find((x) => x.word === 'Gennaro Gattuso').taboo.some((t) => /ct dell/i.test(t)));
 });
