@@ -16,11 +16,15 @@
               con 2): 1 se p >= 90, 2 se p >= 70, 3 se p >= 45; senza r2 (p sotto
               45) l'evento non entra nelle v2. CONGELATA anche questa, per gli
               stessi motivi: per cambiarla serve una v3 (r3).
+   r3, f3   : come r2 e f2, per le cartelle v3 (codici che iniziano con 3).
+              Solo le voci nuove (dopo le prime 185) li hanno: le altre nelle v3
+              usano r2 e f2. CONGELATI anche questi.
    f2       : (facoltativo) casella "finale" delle v2: succede quasi sempre
               (p >= 70) ma solo nell'ultima mezz'ora o ai saluti. Ogni linea
               della cartella v2 ne ha una. CONGELATO come r2.
    ritirato : versione da cui l'evento non entra piu' nelle cartelle nuove
-              (2 = escluso dalle v2). Resta qui perche' le cartelle v1 lo usano.
+              (2 = escluso dalle v2 e v3, 3 = escluso solo dalle v3). Resta qui
+              perche' le cartelle delle versioni prima lo usano.
    Ogni evento vale per tutte e due le squadre. Conta solo quello che passa
    in diretta dal fischio d'inizio ai saluti di fine partita.
    ATTENZIONE: togliere o riordinare voci, o cambiare rarity, r2, f2, g e
@@ -29,7 +33,8 @@
    uno nuovo in fondo.
    Le v1 usano al massimo le prime 148 voci (VERSIONS[1].pool in games/bingo.js; le
    partite salvate prima di `pool` le prime 113, LEGACY_POOL); le v2 le prime
-   185 (VERSIONS[2].pool): eventi aggiunti dopo entreranno solo in una v3.
+   185 (VERSIONS[2].pool); le v3 le prime 216 (VERSIONS[3].pool): eventi
+   aggiunti dopo entreranno solo in una v4.
    p e t servono solo alla simulazione dei test e si possono ritoccare, ma se
    p passa una soglia r2 non si cambia (il test lo segnala): o si lascia p
    dov'era, o la nuova rarita' arriva con una v3.
@@ -106,7 +111,7 @@ const bingoEvents = [
   { text: "Un cambio dopo l'85'", rarity: 1, cat: "Panchina", p: 75, t: [85, 97], f2: true, r2: 2 },
   { text: "Una squadra fa tutti e 5 i cambi", rarity: 1, cat: "Panchina", p: 90, t: [70, 97], f2: true, r2: 1 },
   { text: "Inquadrano le riserve che si scaldano", rarity: 1, cat: "Panchina", p: 95, r2: 1 },
-  { text: "Allenatore che urla indicazioni", rarity: 1, cat: "Panchina", p: 97, r2: 1 },
+  { text: "Allenatore che urla indicazioni", rarity: 1, cat: "Panchina", p: 97, r2: 1, ritirato: 3 },
   { text: "Cambio tra primo e secondo tempo", rarity: 2, cat: "Panchina", p: 55, t: [47, 48], r2: 3 },
   { text: "Triplo cambio nello stesso momento", rarity: 2, cat: "Panchina", p: 45, t: [55, 92], r2: 3 },
   { text: "Cambio per infortunio", rarity: 2, cat: "Panchina", p: 50, r2: 3 },
@@ -121,7 +126,7 @@ const bingoEvents = [
   { text: "Replay al rallentatore di un fallo", rarity: 1, cat: "Telecronaca e TV", p: 99, r2: 1 },
   { text: "Grafica del possesso palla", rarity: 1, cat: "Telecronaca e TV", p: 97, r2: 1 },
   { text: "Parla l'inviato a bordocampo", rarity: 1, cat: "Telecronaca e TV", p: 90, r2: 1 },
-  { text: "Il telecronista ricorda un ex", rarity: 1, cat: "Telecronaca e TV", p: 75, r2: 2 },
+  { text: "Il telecronista ricorda un ex", rarity: 1, cat: "Telecronaca e TV", p: 75, r2: 2, ritirato: 3 },
   { text: "Annunciano il migliore in campo", rarity: 1, cat: "Telecronaca e TV", p: 85, t: [85, 97], f2: true, r2: 2 },
   { text: "Replay del gol da un'altra camera", rarity: 1, cat: "Telecronaca e TV", p: 90, r2: 1 },
   { text: "Il telecronista dice «che partita!»", rarity: 2, cat: "Telecronaca e TV", p: 35, t: [45, 97] },
@@ -143,8 +148,8 @@ const bingoEvents = [
 
   // ========== TIFOSI ==========
   { text: "Striscione inquadrato in TV", rarity: 1, cat: "Tifosi", p: 90, r2: 1 },
-  { text: "Esultanza sotto la curva", rarity: 1, cat: "Tifosi", p: 85, r2: 2 },
-  { text: "Tifoso con le mani nei capelli", rarity: 1, cat: "Tifosi", p: 85, r2: 2 },
+  { text: "Esultanza sotto la curva", rarity: 1, cat: "Tifosi", p: 85, r2: 2, ritirato: 3 },
+  { text: "Tifoso con le mani nei capelli", rarity: 1, cat: "Tifosi", p: 85, r2: 2, ritirato: 3 },
   { text: "Inquadrano il settore ospiti", rarity: 1, cat: "Tifosi", p: 85, r2: 2 },
   { text: "La squadra va a salutare la curva", rarity: 1, cat: "Tifosi", p: 85, t: [96, 97], f2: true, r2: 2 },
   { text: "Inquadrano un bambino sugli spalti", rarity: 1, cat: "Tifosi", p: 80, r2: 2 },
@@ -180,7 +185,7 @@ const bingoEvents = [
   { text: "Giallo per proteste", rarity: 2, cat: "Arbitro e VAR", p: 50, r2: 3 },
   { text: "Giallo per perdita di tempo", rarity: 2, cat: "Arbitro e VAR", p: 45, t: [60, 97], r2: 3 },
   { text: "Gol annullato per fallo di mano", rarity: 3, cat: "Arbitro e VAR", g: "annullato", p: 5, ritirato: 2 },
-  { text: "Mister inquadrato a braccia conserte", rarity: 1, cat: "Panchina", p: 90, r2: 1 },
+  { text: "Mister inquadrato a braccia conserte", rarity: 1, cat: "Panchina", p: 90, r2: 1, ritirato: 3 },
   { text: "Il mister protesta col quarto uomo", rarity: 2, cat: "Panchina", p: 80, r2: 2 },
   { text: "Il vice parla all'orecchio del mister", rarity: 2, cat: "Panchina", p: 50, r2: 3 },
   { text: "Panchina in piedi a protestare", rarity: 2, cat: "Panchina", p: 60, r2: 3 },
@@ -189,7 +194,7 @@ const bingoEvents = [
   { text: "Mostrano la classifica", rarity: 1, cat: "Telecronaca e TV", p: 75, r2: 2 },
   { text: "Il telecronista dice «pazzesco»", rarity: 2, cat: "Telecronaca e TV", p: 40 },
   { text: "Ricordano l'ultimo precedente", rarity: 2, cat: "Telecronaca e TV", p: 75, r2: 2 },
-  { text: "Il commento tecnico critica l'arbitro", rarity: 2, cat: "Telecronaca e TV", p: 60, r2: 3 },
+  { text: "Il commento tecnico critica l'arbitro", rarity: 2, cat: "Telecronaca e TV", p: 60, r2: 3, ritirato: 3 },
   { text: "Inquadratura dalla spidercam", rarity: 2, cat: "Telecronaca e TV", p: 70, r2: 2 },
   { text: "Si parla del mercato", rarity: 2, cat: "Telecronaca e TV", p: 55, r2: 3 },
   // dipende da regia ed emittente, e in TV si vede di rado: ritirato
@@ -223,8 +228,8 @@ const bingoEvents = [
   { text: "Ultimo cambio dopo il 90'", rarity: 3, cat: "Panchina", p: 40, t: [90, 97] },
   { text: "Grafica con le formazioni", rarity: 1, cat: "Telecronaca e TV", p: 95, t: [0, 5], r2: 1 },
   { text: "Grafica dei calci d'angolo", rarity: 2, cat: "Telecronaca e TV", p: 60, t: [30, 97], r2: 3 },
-  { text: "Cori dopo un gol", rarity: 1, cat: "Tifosi", p: 88, r2: 2 },
-  { text: "Tifosi in piedi ad applaudire", rarity: 2, cat: "Tifosi", p: 75, r2: 2 },
+  { text: "Cori dopo un gol", rarity: 1, cat: "Tifosi", p: 88, r2: 2, ritirato: 3 },
+  { text: "Tifosi in piedi ad applaudire", rarity: 2, cat: "Tifosi", p: 75, r2: 2, ritirato: 3 },
   { text: "Ammonizione dopo il 75'", rarity: 2, cat: "Arbitro e VAR", p: 80, t: [75, 97], f2: true, r2: 2 },
   { text: "Calcio d'angolo dopo l'80'", rarity: 2, cat: "Campo", p: 88, t: [80, 97], f2: true, r2: 2 },
   { text: "Parata del portiere dopo l'80'", rarity: 2, cat: "Campo", p: 80, t: [80, 97], f2: true, r2: 2 },
@@ -236,11 +241,46 @@ const bingoEvents = [
   { text: "Punizione dopo l'85'", rarity: 2, cat: "Campo", p: 88, t: [85, 97], f2: true, r2: 2 },
   { text: "Giocatore a terra dopo il 75'", rarity: 2, cat: "Campo", p: 85, t: [75, 97], f2: true, r2: 2 },
   { text: "Fuorigioco dopo l'80'", rarity: 2, cat: "Arbitro e VAR", p: 75, t: [80, 97], f2: true, r2: 2 },
-  { text: "Mister in piedi nel finale", rarity: 2, cat: "Panchina", p: 85, t: [80, 97], f2: true, r2: 2 },
+  { text: "Mister in piedi nel finale", rarity: 2, cat: "Panchina", p: 85, t: [80, 97], f2: true, r2: 2, ritirato: 3 },
   { text: "Inquadrano il mister al fischio finale", rarity: 2, cat: "Telecronaca e TV", p: 85, t: [96, 97], f2: true, r2: 2 },
   { text: "Il risultato cambia dopo il 70'", rarity: 3, cat: "Campo", p: 52, t: [70, 97], r2: 3 },
   { text: "Fischi per una perdita di tempo", rarity: 3, cat: "Tifosi", p: 60, t: [70, 97], r2: 3 },
-  { text: "Scambio di maglie a fine partita", rarity: 3, cat: "Campo", p: 50, t: [96, 97], r2: 3 }
+  { text: "Scambio di maglie a fine partita", rarity: 3, cat: "Campo", p: 50, t: [96, 97], r2: 3 },
+  // ========== AGGIUNTE PER LE CARTELLE v3 (2 dicembre 2026) ==========
+  // Le v1 e le v2 non le vedono mai (si fermano alle prime 148 e 185 voci).
+  // Qui contano r3 e f3 (stesse regole di r2 e f2); «rarity» serve solo alla
+  // validita' del database.
+  { text: "Tiro respinto da un difensore", rarity: 1, cat: "Campo", p: 95, r3: 1 },
+  { text: "Uscita alta del portiere", rarity: 1, cat: "Campo", p: 92, r3: 1 },
+  { text: "Cross dal fondo respinto di testa", rarity: 1, cat: "Campo", p: 95, r3: 1 },
+  { text: "Tiro in porta nei primi 10'", rarity: 2, cat: "Campo", p: 70, t: [0, 10], r3: 2 },
+  { text: "Colpo di testa sopra la traversa", rarity: 2, cat: "Campo", p: 75, r3: 2 },
+  { text: "Calcio d'angolo battuto corto", rarity: 2, cat: "Campo", p: 75, r3: 2 },
+  { text: "Pallone sull'esterno della rete", rarity: 3, cat: "Campo", p: 55, r3: 3 },
+  { text: "Gol di un attaccante", rarity: 3, cat: "Campo", p: 65, t: [10, 97], r3: 3 },
+  { text: "Gol di un giocatore di centrocampo", rarity: 3, cat: "Campo", p: 45, t: [10, 97], r3: 3 },
+  { text: "Un giocatore esce zoppicando", rarity: 3, cat: "Campo", p: 50, r3: 3 },
+  { text: "Rimessa laterale dopo l'85'", rarity: 1, cat: "Campo", p: 97, t: [85, 97], f3: true, r3: 1 },
+  { text: "Rinvio del portiere dopo l'85'", rarity: 1, cat: "Campo", p: 95, t: [85, 97], f3: true, r3: 1 },
+  { text: "Cross in area dopo l'85'", rarity: 1, cat: "Campo", p: 92, t: [85, 97], f3: true, r3: 1 },
+  { text: "Tiro respinto dopo l'80'", rarity: 2, cat: "Campo", p: 85, t: [80, 97], f3: true, r3: 2 },
+  { text: "Fallo fischiato a un attaccante", rarity: 1, cat: "Arbitro e VAR", p: 97, r3: 1 },
+  { text: "Fuorigioco nei primi 15'", rarity: 3, cat: "Arbitro e VAR", p: 60, t: [0, 15], r3: 3 },
+  { text: "Ammonizione prima della mezz'ora", rarity: 3, cat: "Arbitro e VAR", p: 60, t: [0, 30], r3: 3 },
+  { text: "Il mister chiama un giocatore a sé", rarity: 2, cat: "Panchina", p: 85, r3: 2 },
+  { text: "Cambio nel recupero del 2° tempo", rarity: 3, cat: "Panchina", p: 50, t: [90, 97], r3: 3 },
+  { text: "Inquadrano un sostituito in panchina", rarity: 2, cat: "Panchina", p: 80, t: [55, 97], f3: true, r3: 2 },
+  { text: "Inquadrano lo stadio dall'alto", rarity: 1, cat: "Telecronaca e TV", p: 90, r3: 1 },
+  { text: "Replay da dietro la porta", rarity: 2, cat: "Telecronaca e TV", p: 80, r3: 2 },
+  { text: "Grafica dei falli commessi", rarity: 2, cat: "Telecronaca e TV", p: 70, t: [30, 97], r3: 2 },
+  { text: "Grafica coi numeri di un giocatore", rarity: 2, cat: "Telecronaca e TV", p: 80, r3: 2 },
+  { text: "Grafica con i minuti di recupero", rarity: 1, cat: "Telecronaca e TV", p: 90, t: [89, 92], f3: true, r3: 1 },
+  { text: "Tifosi con le sciarpe alzate", rarity: 2, cat: "Tifosi", p: 80, r3: 2 },
+  { text: "Coro col nome di un giocatore", rarity: 2, cat: "Tifosi", p: 75, r3: 2 },
+  { text: "Esultanza del settore ospiti", rarity: 3, cat: "Tifosi", p: 45, r3: 3 },
+  { text: "Fischi a un giocatore avversario", rarity: 3, cat: "Tifosi", p: 60, r3: 3 },
+  { text: "Tifoso inquadrato al telefono", rarity: 3, cat: "Tifosi", p: 45, r3: 3 },
+  { text: "Applausi dagli spalti al fischio finale", rarity: 2, cat: "Tifosi", p: 85, t: [96, 97], f3: true, r3: 2 }
 ];
 
 if (typeof module !== "undefined" && module.exports) { module.exports = { bingoEvents }; }

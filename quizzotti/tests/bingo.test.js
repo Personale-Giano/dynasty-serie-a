@@ -19,6 +19,9 @@
                         3        71'        3,2%         2%         1 su 7,5
                         4        68'        4,2%         1%         1 su 5,6
                         6        65'        6,3%         1%         1 su 4,0
+   v3 (2 dicembre 2026, 6.000 partite): stesso schema, 31 eventi nuovi e 9 vaghi
+   tolti: riga 80'/71'/69'/66', bingo 1 su 22/7,5/5,8/4,1 con 1/3/4/6 giocatori,
+   pari della riga 2,5% a 3 e 4,8% a 6 (con piu' eventi le cartelle si somigliano meno).
    v1: riga il 99% delle volte con 3+ giocatori, quasi sempre su una diagonale
    (8 eventi quasi certi), bingo mai: 4 rari per cartella. v2: la riga arriva
    verso il 70' (ogni linea ha una casella da finale), la doppia verso
@@ -35,13 +38,13 @@ const { bingoEvents } = require(path.join('..', 'assets', 'db-bingo.js'));
 const Core = require(path.join('..', 'assets', 'games', 'bingo.js'));
 
 const CATS = ['Campo', 'Arbitro e VAR', 'Panchina', 'Telecronaca e TV', 'Tifosi'];
-const V1 = Core.VERSIONS[1], V2 = Core.VERSIONS[2];
+const V1 = Core.VERSIONS[1], V2 = Core.VERSIONS[2], V3 = Core.VERSIONS[3];
 const texts = (card) => card.map((e) => e.text);
 const mirrorOf = (pat) => pat.map((_, i) => pat[Math.floor(i / 4) * 4 + (3 - (i % 4))]);
 
-test('db-bingo.js: testi brevi, categoria valida, campi della v1 e della v2 coerenti', () => {
-    assert.ok(bingoEvents.length >= V2.pool, `eventi: ${bingoEvents.length}`);
-    for (const e of bingoEvents) {
+test('db-bingo.js: testi brevi, categoria valida, campi della v1, v2 e v3 coerenti', () => {
+    assert.ok(bingoEvents.length >= V3.pool, `eventi: ${bingoEvents.length}`);
+    for (const [idx, e] of bingoEvents.entries()) {
         assert.equal(typeof e.text, 'string');
         assert.ok(e.text.trim().length > 0, 'testo vuoto');
         assert.equal(e.text, e.text.trim(), `spazi attorno a "${e.text}"`);
@@ -55,18 +58,31 @@ test('db-bingo.js: testi brevi, categoria valida, campi della v1 e della v2 coer
         if (e.t !== undefined) {
             assert.ok(Array.isArray(e.t) && e.t.length === 2 && e.t[0] >= 0 && e.t[0] < e.t[1] && e.t[1] <= 97, `finestra non valida per "${e.text}"`);
         }
-        if (e.ritirato !== undefined) {
-            assert.equal(e.ritirato, 2, `"${e.text}": ritirato vale la versione da cui e' fuori`);
+        const want = e.p >= 90 ? 1 : e.p >= 70 ? 2 : e.p >= 45 ? 3 : undefined;
+        const late = (f) => {
+            assert.equal(f, true);
+            assert.ok(e.p >= 70 && e.t && e.t[0] >= 50, `"${e.text}": una casella da finale e' quasi certa e arriva tardi`);
+        };
+        if (idx >= V2.pool) {
+            // voci delle v3: r3/f3 e mai r2/f2 (le v2 non le vedono)
+            assert.ok(e.r2 === undefined && e.f2 === undefined, `"${e.text}" e' dopo le prime ${V2.pool}: usa r3/f3`);
+            assert.equal(e.ritirato, undefined);
+            assert.equal(e.r3, want, `"${e.text}" (p ${e.p}): r3 dovrebbe essere ${want}`);
+            if (e.f3 !== undefined) late(e.f3);
+            continue;
+        }
+        assert.ok(e.r3 === undefined && e.f3 === undefined, `"${e.text}": le prime ${V2.pool} voci usano r2/f2 anche nelle v3`);
+        if (e.ritirato === 2) {
             assert.ok(e.r2 === undefined && e.f2 === undefined, `"${e.text}" e' ritirato ma ha ancora r2/f2`);
             continue;
         }
-        // r2 dalla probabilita': >= 90 comune, >= 70 medio, >= 45 raro, sotto fuori dalle v2
-        const want = e.p >= 90 ? 1 : e.p >= 70 ? 2 : e.p >= 45 ? 3 : undefined;
-        assert.equal(e.r2, want, `"${e.text}" (p ${e.p}): r2 dovrebbe essere ${want}`);
-        if (e.f2 !== undefined) {
-            assert.equal(e.f2, true);
-            assert.ok(e.p >= 70 && e.t && e.t[0] >= 50, `"${e.text}": una casella da finale e' quasi certa e arriva tardi`);
+        if (e.ritirato !== undefined) {
+            assert.equal(e.ritirato, 3, `"${e.text}": ritirato vale la versione da cui e' fuori`);
+            assert.ok(e.r2, `"${e.text}": ritirato dalle v3 ma era nelle v2`);
         }
+        // r2 dalla probabilita': >= 90 comune, >= 70 medio, >= 45 raro, sotto fuori dalle v2
+        assert.equal(e.r2, want, `"${e.text}" (p ${e.p}): r2 dovrebbe essere ${want}`);
+        if (e.f2 !== undefined) late(e.f2);
     }
 });
 
@@ -93,7 +109,7 @@ test('db-bingo.js: le prime 148 voci (quelle delle cartelle v1) non sono cambiat
 });
 
 test('db-bingo.js: abbastanza eventi per ogni classe di ogni versione', () => {
-    for (const v of [1, 2]) {
+    for (const v of [1, 2, 3]) {
         const V = Core.VERSIONS[v];
         const evs = bingoEvents.slice(0, V.pool);
         for (const k of Object.keys(V.mix).map(Number)) {
@@ -131,12 +147,13 @@ test('schema v2: ogni linea ha una casella da finale, 2 rari al massimo e mai ne
     for (const line of Core.LINES.slice(8)) assert.deepEqual(line.map((i) => V2.pattern[i]).sort(), [1, 2, 4, 4]);
 });
 
-test('codici: v1 di 4 caratteri, v2 di 5 che iniziano con 2, alfabeto senza 0, O, 1, I', () => {
+test('codici: v1 di 4 caratteri, v2 e v3 di 5 che iniziano con 2 o 3, alfabeto senza 0, O, 1, I', () => {
     assert.equal(Core.codeVersion('K7QX'), 1);
     assert.equal(Core.codeVersion(' k7-qx '), 1);
     assert.equal(Core.codeVersion('2K7QX'), 2);
     assert.equal(Core.codeVersion('2-k7qx'), 2);
-    assert.equal(Core.codeVersion('3K7QX'), 0, 'non c\'e\' ancora una v3');
+    assert.equal(Core.codeVersion('3K7QX'), 3);
+    assert.equal(Core.codeVersion('4K7QX'), 0, 'non c\'e\' ancora una v4');
     assert.equal(Core.codeVersion('1K7QX'), 0);
     assert.equal(Core.codeVersion('AK7QX'), 0);
     assert.ok(!Core.validCode('K7Q'));
@@ -144,19 +161,20 @@ test('codici: v1 di 4 caratteri, v2 di 5 che iniziano con 2, alfabeto senza 0, O
     assert.ok(!Core.validCode('2K7Q0'));
     assert.ok(!Core.validCode('OIOI'));
     assert.ok(!Core.validCode('2K7QXY'));
-    assert.equal(Core.CURRENT, 2);
+    assert.equal(Core.CURRENT, 3);
     const rnd = Core.rng(42);
     for (let i = 0; i < 200; i++) {
         const c = Core.randomCode(rnd);
         assert.equal(c.length, 5);
-        assert.equal(Core.codeVersion(c), 2);
+        assert.equal(Core.codeVersion(c), 3);
+        assert.equal(Core.codeVersion(Core.randomCode(rnd, 2)), 2);
         assert.equal(Core.codeVersion(Core.randomCode(rnd, 1)), 1);
     }
     assert.throws(() => Core.makeCard('K7Q0', bingoEvents));
 });
 
 test('generazione con seme: stesso codice = stessa cartella, anche scritto minuscolo', () => {
-    for (const code of ['K7QX', '2K7QX']) {
+    for (const code of ['K7QX', '2K7QX', '3K7QX']) {
         const a = texts(Core.makeCard(code, bingoEvents));
         assert.deepEqual(a, texts(Core.makeCard(code, bingoEvents)));
         assert.deepEqual(a, texts(Core.makeCard(code.toLowerCase(), bingoEvents)));
@@ -164,6 +182,7 @@ test('generazione con seme: stesso codice = stessa cartella, anche scritto minus
     }
     // il 2 davanti cambia versione, quindi cartella
     assert.notDeepEqual(texts(Core.makeCard('K7QX', bingoEvents)), texts(Core.makeCard('2K7QX', bingoEvents)));
+    assert.notDeepEqual(texts(Core.makeCard('2K7QX', bingoEvents)), texts(Core.makeCard('3K7QX', bingoEvents)));
 });
 
 test('cartelle v1 congelate: i codici gia\' dati escono identici', () => {
@@ -187,32 +206,52 @@ test('cartelle v2 congelate: aggiungere eventi in fondo non le cambia', () => {
     const snap = ["Annunciano il migliore in campo", "Spray per segnare la barriera", "Segnano tutte e due le squadre", "Fuorigioco fischiato", "Grafica del possesso palla", "Inquadrano un bambino sugli spalti", "Un cambio dopo l'85'", "Replay del gol da un'altra camera", "Grafica con le formazioni", "Recupero di 3+ minuti nel 2° tempo", "Tiro alto sopra la traversa", "Esce il capitano: fascia a un altro", "Rigore reclamato, si gioca", "Inquadratura dalla spidercam", "Striscione inquadrato in TV", "Parata del portiere dopo l'80'"];
     assert.deepEqual(texts(Core.makeCard('2K7QX', bingoEvents)), snap);
     const more = bingoEvents.concat([{ text: 'Evento di prova', rarity: 1, cat: 'Campo', p: 99, r2: 1 }, { text: 'Altro evento', rarity: 3, cat: 'Tifosi', p: 95, f2: true, t: [80, 97], r2: 1 }]);
-    for (const code of ['2AAAA', '2K7QX', '2ZZ99', '2M3NP', 'AAAA', 'M3NP']) {
+    for (const code of ['2AAAA', '2K7QX', '2ZZ99', '2M3NP', 'AAAA', 'M3NP', '3AAAA', '3K7QX', '3ZZ99']) {
         assert.deepEqual(texts(Core.makeCard(code, more)), texts(Core.makeCard(code, bingoEvents)));
         assert.deepEqual(texts(Core.makeCard(code, more, more.length)), texts(Core.makeCard(code, bingoEvents)));
     }
 });
 
-test('generazione v2: cartelle bilanciate, senza ripetuti, argomenti doppi ne\' eventi ritirati', () => {
-    const rnd = Core.rng(2026);
+for (const v of [2, 3]) test(`generazione v${v}: cartelle bilanciate, senza ripetuti, argomenti doppi ne' eventi ritirati`, () => {
+    const V = Core.VERSIONS[v];
+    const rnd = Core.rng(2026 + v);
     const distinct = new Set();
-    const mirrored = mirrorOf(V2.pattern);
+    const mirrored = mirrorOf(V.pattern);
     for (let n = 0; n < 2000; n++) {
-        const code = Core.randomCode(rnd);
+        const code = Core.randomCode(rnd, v);
         const card = Core.makeCard(code, bingoEvents);
         assert.equal(card.length, 16);
         const t = texts(card);
         assert.equal(new Set(t).size, 16, `evento ripetuto nella cartella ${code}`);
         const groups = card.filter((e) => e.g).map((e) => e.g);
         assert.equal(new Set(groups).size, groups.length, `due eventi dello stesso argomento nella cartella ${code}`);
-        assert.ok(card.every((e) => !e.ritirato && e.r2), `evento ritirato o senza r2 nella cartella ${code}`);
-        const cls = card.map((e) => Core.classOf(e, 2)).join();
-        assert.ok(cls === V2.pattern.join() || cls === mirrored.join(), `schema sbagliato nella cartella ${code}`);
+        assert.ok(card.every((e) => !(e.ritirato <= v) && (e.r2 || (v === 3 && e.r3))), `evento ritirato o senza rarita' nella cartella ${code}`);
+        const cls = card.map((e) => Core.classOf(e, v)).join();
+        assert.ok(cls === V.pattern.join() || cls === mirrored.join(), `schema sbagliato nella cartella ${code}`);
         // rari mostrati in cartella: al massimo 2
-        assert.ok(card.filter((e) => Core.rarityOf(e, 2) === 3).length <= 2, `troppi rari nella cartella ${code}`);
+        assert.ok(card.filter((e) => Core.rarityOf(e, v) === 3).length <= 2, `troppi rari nella cartella ${code}`);
         distinct.add(t.join('|'));
     }
     assert.ok(distinct.size > 1990, 'troppe cartelle uguali tra codici diversi');
+});
+
+test('v3: stesso schema della v2, usa gli eventi nuovi e non quelli vaghi', () => {
+    assert.deepEqual(V3.pattern, V2.pattern);
+    assert.deepEqual(V3.mix, V2.mix);
+    assert.equal(V3.pool, 216);
+    assert.equal(bingoEvents.filter((e) => e.ritirato === 3).length, 9);
+    const rnd = Core.rng(33);
+    const seen = new Set();
+    for (let i = 0; i < 1500; i++) Core.makeCard(Core.randomCode(rnd, 3), bingoEvents).forEach((e) => seen.add(e.text));
+    for (const e of bingoEvents.slice(V2.pool, V3.pool)) assert.ok(seen.has(e.text), `"${e.text}" non esce mai nelle v3`);
+    for (const e of bingoEvents.filter((x) => x.ritirato)) assert.ok(!seen.has(e.text), `"${e.text}" e' ritirato ma esce nelle v3`);
+    // un evento ritirato dalle v3 resta nelle v2
+    const ex = bingoEvents.find((e) => e.text === 'Il telecronista ricorda un ex');
+    assert.equal(Core.classOf(ex, 2), 2);
+    assert.equal(Core.classOf(ex, 3), 0);
+    const late = bingoEvents.find((e) => e.text === "Rimessa laterale dopo l'85'");
+    assert.equal(Core.classOf(late, 3), 4);
+    assert.equal(Core.classOf(late, 2), 0);
 });
 
 test('generazione v1: lo schema di sempre (eventualmente specchiato)', () => {
@@ -323,6 +362,12 @@ test('simulazione: la v1 si decide sulle diagonali, la v2 fa riga nel finale e i
     assert.ok(v2.diag < 0.1, `v2: diagonali scorciatoia nel ${(v2.diag * 100).toFixed(0)}% dei casi`);
     assert.ok(v2.bingo >= 0.08 && v2.bingo <= 0.22, `v2: bingo in ${(v2.bingo * 100).toFixed(1)}% delle partite a 3`);
     assert.ok(v2.ties <= 0.08, `v2: riga divisa nel ${(v2.ties * 100).toFixed(1)}% dei casi`);
+    const v3 = simulate(3, 3, 800, 13);
+    assert.ok(v3.rigaRate > 0.97, 'v3: la riga arriva quasi sempre');
+    assert.ok(v3.rigaMin >= 62 && v3.rigaMin <= 78, `v3: riga in media al ${v3.rigaMin.toFixed(1)}'`);
+    assert.ok(v3.diag < 0.1, `v3: diagonali scorciatoia nel ${(v3.diag * 100).toFixed(0)}% dei casi`);
+    assert.ok(v3.bingo >= 0.08 && v3.bingo <= 0.22, `v3: bingo in ${(v3.bingo * 100).toFixed(1)}% delle partite a 3`);
+    assert.ok(v3.ties <= 0.08, `v3: riga divisa nel ${(v3.ties * 100).toFixed(1)}% dei casi`);
 });
 
 /* ---------- Dicembre 2026: la cartella in 3D ---------- */

@@ -15,6 +15,10 @@
      3 medi e 2 rari (campo `r2`, scelto dalla probabilita' stimata `p`),
      niente eventi ritirati, prime 185 voci. A pari evento la riga va a chi
      ha piu' caselle segnate. Simulazione e numeri in tests/bingo.test.js.
+   - v3, codici di 5 caratteri che iniziano con 3 (dicembre 2026): stesso
+     schema della v2, ma prime 216 voci (31 eventi nuovi, campi `r3`/`f3`;
+     le voci vecchie usano `r2`/`f2`) e senza gli eventi vaghi ritirati
+     (`ritirato: 3`, es. "Il telecronista ricorda un ex").
    Due modalita':
    - Cartelle per tutti: un telefono solo, una cartella per giocatore;
      chi tiene il telefono segna gli eventi dall'elenco e il gioco controlla
@@ -72,9 +76,20 @@
                     1, 4, 1, 3,
                     2, 2, 1, 4
                 ]
+            },
+            // come la v2, con piu' eventi e senza quelli vaghi (ritirato: 3).
+            // base: le voci senza r3/f3 (le prime 185) usano r2/f2 della v2.
+            3: {
+                pool: 216, tier: 'r3', late: 'f3', base: 2, mix: { 4: 4, 1: 7, 2: 3, 3: 2 },
+                pattern: [
+                    4, 1, 3, 1,
+                    1, 2, 4, 1,
+                    1, 4, 1, 3,
+                    2, 2, 1, 4
+                ]
             }
         };
-        var CURRENT = 2;
+        var CURRENT = 3;
         var MIX = VERSIONS[1].mix, PATTERN = VERSIONS[1].pattern; // nomi storici della v1
         var LINES = (function () {
             var l = [], r, c;
@@ -111,7 +126,7 @@
             return a;
         }
         function normCode(s) { return String(s == null ? '' : s).toUpperCase().replace(/[\s\-_.]/g, ''); }
-        /** Versione dell'algoritmo di un codice: 1 (4 caratteri), 2 (5, il primo e' 2), 0 se non valido. */
+        /** Versione dell'algoritmo di un codice: 1 (4 caratteri), 2 o 3 (5, il primo e' la versione), 0 se non valido. */
         function codeVersion(s) {
             s = normCode(s);
             var body, v;
@@ -136,11 +151,14 @@
             if (version > 1 && e.ritirato && e.ritirato <= version) return 0;
             var r = rarityOf(e, version);
             if (!r) return 0;
-            return v.late && e[v.late] ? 4 : r;
+            var late = v.late && e[v.tier] === undefined && v.base ? VERSIONS[v.base].late : v.late;
+            return late && e[late] ? 4 : r;
         }
         /** Rarita' da mostrare (1-3) di un evento nelle cartelle di una versione; 0 se non ci entra. */
         function rarityOf(e, version) {
-            var r = e[(VERSIONS[version] || VERSIONS[1]).tier];
+            var v = VERSIONS[version] || VERSIONS[1];
+            var r = e[v.tier];
+            if (r === undefined && v.base) r = e[VERSIONS[v.base].tier];
             return r === 1 || r === 2 || r === 3 ? r : 0;
         }
 
@@ -219,7 +237,7 @@
          * Chi ha vinto cosa, rigiocando gli eventi nell'ordine in cui sono stati
          * segnati: ogni premio va a chi lo raggiunge per primo (a pari evento,
          * a tutti). cards: array di array di testi; order: testi segnati in ordine.
-         * tiebreak (cartelle v2): a pari evento vince chi ha piu' caselle segnate,
+         * tiebreak (cartelle v2 e v3): a pari evento vince chi ha piu' caselle segnate,
          * e solo se anche quelle sono pari il premio e' di tutti.
          * -> { riga: {step, winners:[indici]} | null, doppia: ..., bingo: ... }
          */
