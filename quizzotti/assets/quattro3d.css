@@ -1,0 +1,151 @@
+/* ==========================================================================
+   QUIZZOTTI — Quattro per Quattro in 3D
+   Le sedici caselle sono tessere in rilievo su un tavolo un po' inclinato;
+   quelle scelte si sollevano. Gruppo giusto: le quattro tessere volano in
+   riga nel punto dove nasce la striscia, prendono il colore del gruppo e si
+   fondono (is-fly, con --qq-fx/--qq-fy misurati da fly3d() in quattro.js);
+   poi la striscia si gira come una barra e mostra il nome del gruppo.
+   Errore: le tessere scelte tremano e ricadono sul tavolo (is-wrong, da
+   wrong3d()); il gettone dell'errore cade dal tabellone (is-drop).
+   Fine: le barre si stringono in pila (is-stack) e nel resoconto cadono
+   una sull'altra, dalla più bassa.
+   Solo CSS 3D, solo transform e opacity nelle animazioni: leggero sulle TV.
+   Con "riduci movimento" restano il rilievo e le ombre, senza animazioni.
+   ========================================================================== */
+
+/* ---------- Il tavolo ---------- */
+.qq-area { perspective: 1100px; perspective-origin: 50% 0%; }
+.qq-grid {
+  position: relative; transform-style: preserve-3d; transform-origin: 50% 100%; transform: rotateX(5deg);
+  padding: 6px; border-radius: var(--r-lg);
+  background:
+    radial-gradient(120% 80% at 50% 0%, rgba(var(--accent-rgb), .08), transparent 60%),
+    repeating-linear-gradient(135deg, rgba(124, 156, 255, .025) 0 2px, transparent 2px 8px),
+    #0a0d12;
+  border: 1px solid #1f2836;
+  /* lo spessore del tavolo e l'ombra sotto */
+  box-shadow: inset 0 1px 0 rgba(184, 200, 255, .07), 0 5px 0 #141b26, 0 7px 0 #04060a, 0 30px 34px -16px rgba(0, 0, 0, .9);
+}
+@media (min-width: 560px) { .qq-grid { padding: 10px; } }
+@media (min-width: 760px) { .qq-grid { transform: rotateX(9deg); } }
+/* il tavolo non trema tutto: tremano le tessere sbagliate */
+.qq-grid.is-shake { animation: none; }
+
+/* ---------- La tessera ---------- */
+.qq-tile {
+  transform: translateZ(4px);
+  background: linear-gradient(180deg, #1f262e 0%, #13181e 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), inset 0 -2px 4px rgba(0, 0, 0, .55), 0 3px 0 #05070a, 0 6px 9px rgba(0, 0, 0, .5);
+  transition: transform .2s var(--ease-out), box-shadow .2s var(--ease-out), background .12s, border-color .12s, color .12s;
+}
+@media (hover: hover) {
+  .qq-tile:hover { transform: translateY(-1px) translateZ(9px); background: linear-gradient(180deg, #27303a 0%, #181e25 100%); }
+}
+.qq-tile:active { transform: translateZ(2px); }
+
+/* scelta: la tessera si solleva dal tavolo e si accende */
+.qq-tile[aria-pressed="true"] {
+  transform: translateY(-4px) translateZ(22px);
+  background: linear-gradient(180deg, var(--accent-2) 0%, var(--accent) 58%, #6383ee 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), inset 0 -2px 3px rgba(0, 0, 0, .18), 0 4px 0 #3b54a6, 0 16px 18px rgba(0, 0, 0, .55), 0 0 18px rgba(var(--accent-rgb), .35);
+}
+@media (hover: hover) { .qq-tile[aria-pressed="true"]:hover { transform: translateY(-5px) translateZ(26px); background: linear-gradient(180deg, var(--accent-2) 0%, var(--accent) 58%, #6383ee 100%); } }
+.qq-tile[aria-pressed="true"]:active { transform: translateY(-2px) translateZ(16px); }
+
+/* mescola: ogni tessera fa un saltello */
+.qq-tile.is-bump { animation: qq3-bump .4s var(--ease-out); }
+@keyframes qq3-bump { 40% { transform: translateY(-5px) translateZ(26px) rotateX(-14deg); } }
+/* senza misure (browser vecchi): la tessera svanisce sul posto */
+.qq-tile.is-out { animation: qq3-out .32s var(--ease-out) both; }
+@keyframes qq3-out { to { opacity: 0; transform: translateZ(30px) scale(.85); } }
+
+/* ---------- Gruppo giusto: le tessere volano in riga e si fondono ---------- */
+/* il fondo pieno sotto la sfumatura: il colore del gruppo arriva da qui, mai trasparente */
+.qq-tile.is-fly { --c: var(--q1); background-color: #6383ee; pointer-events: none; animation: qq3-fly .5s cubic-bezier(.45, 0, .3, 1) both; animation-delay: calc(var(--k, 0) * 30ms); }
+.qq-tile.is-fly.d2 { --c: var(--q2); }
+.qq-tile.is-fly.d3 { --c: var(--q3); }
+.qq-tile.is-fly.d4 { --c: var(--q4); }
+@keyframes qq3-fly {
+  0% { transform: translateY(-4px) translateZ(22px); }
+  40% { transform: translate(calc(var(--qq-fx, 0px) * .45), calc(var(--qq-fy, 0px) * .45 - 14px)) translateZ(64px) rotateX(-10deg); }
+  78% { transform: translate(var(--qq-fx, 0px), var(--qq-fy, 0px)) translateZ(26px); background: var(--c); color: var(--on-accent); border-color: var(--c); }
+  100% { transform: translate(var(--qq-fx, 0px), var(--qq-fy, 0px)) translateZ(6px) scaleX(1.14); background: var(--c); color: transparent; border-color: var(--c); box-shadow: 0 3px 0 rgba(0, 0, 0, .5), 0 0 22px rgba(255, 255, 255, .12); }
+}
+
+/* ---------- Errore: le tessere tremano e ricadono (poi tornano su, se restano scelte) ---------- */
+.qq-tile.is-wrong { animation: qq3-wrong .5s linear; }
+@keyframes qq3-wrong {
+  10% { transform: translate(-3px, -4px) translateZ(24px) rotateZ(-4deg); box-shadow: 0 0 0 2px var(--led-red), 0 16px 18px rgba(0, 0, 0, .55), 0 0 22px rgba(255, 75, 58, .55); }
+  20% { transform: translate(3px, -4px) translateZ(24px) rotateZ(4deg); }
+  30% { transform: translate(-2px, -4px) translateZ(22px) rotateZ(-3deg); }
+  40% { transform: translate(2px, -3px) translateZ(20px) rotateZ(2deg); box-shadow: 0 0 0 2px var(--led-red), 0 12px 14px rgba(0, 0, 0, .55), 0 0 18px rgba(255, 75, 58, .45); }
+  62% { transform: translateY(0) translateZ(2px); animation-timing-function: ease-out; box-shadow: 0 0 0 2px var(--led-red), 0 2px 0 #05070a, 0 3px 5px rgba(0, 0, 0, .5); }
+  74% { transform: translateY(-2px) translateZ(9px); animation-timing-function: ease-in; }
+  86% { transform: translateY(0) translateZ(3px); }
+}
+
+/* ---------- Il gettone degli errori ---------- */
+.qq-lives { perspective: 120px; }
+.qq-lives i {
+  position: relative; transform-style: preserve-3d;
+  background: radial-gradient(circle at 35% 30%, #c9ffe0 0 14%, var(--led-green) 46%, #1f8f53 100%);
+  box-shadow: 0 2px 0 #13562f, 0 3px 4px rgba(0, 0, 0, .6), 0 0 8px rgba(61, 220, 132, .5);
+}
+/* perso: resta l'incavo vuoto */
+.qq-lives i.is-off { background: radial-gradient(circle at 50% 60%, #1a0806 0 50%, #2a0f0c 100%); box-shadow: inset 0 2px 3px rgba(0, 0, 0, .8); }
+/* appena perso: il gettone salta fuori dall'incavo e cade girando */
+.qq-lives i.is-drop::before {
+  content: ""; position: absolute; inset: -1px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle at 35% 30%, #c9ffe0 0 14%, var(--led-green) 46%, #1f8f53 100%);
+  box-shadow: 0 2px 0 #13562f;
+  animation: qq3-coin .8s cubic-bezier(.4, 0, .9, .6) both;
+}
+@keyframes qq3-coin {
+  0% { transform: translateY(0) rotateX(0); }
+  25% { transform: translateY(-9px) translateZ(20px) rotateX(160deg); animation-timing-function: ease-in; }
+  100% { opacity: 0; transform: translateY(30px) translateZ(10px) rotateX(620deg); }
+}
+
+/* ---------- La striscia: una barra in rilievo che si gira ---------- */
+.qq-solved { perspective: 900px; }
+.qq-solved .qq-strip, .qq-sol .qq-strip {
+  position: relative;
+  box-shadow: inset 4px 0 0 var(--c), inset 0 1px 0 rgba(255, 255, 255, .1), 0 4px 0 rgba(var(--c-rgb), .32), 0 6px 0 #04060a, 0 14px 16px -6px rgba(0, 0, 0, .7);
+}
+/* il giro è diviso a metà: prima si vede la barra piena del colore del gruppo, poi il nome */
+.qq-solved .qq-strip { transform-origin: 50% 50%; animation: qq3-turn .56s linear both; }
+.qq-solved .qq-strip:not([style*="animation"])::before {
+  content: ""; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none; z-index: 1;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .28), rgba(255, 255, 255, 0) 45%), var(--c);
+  opacity: 0;
+  animation: qq3-face .56s linear both;
+}
+@keyframes qq3-turn {
+  0% { transform: rotateX(0deg); animation-timing-function: ease-in; }
+  50% { transform: translateZ(30px) rotateX(90deg); }
+  50.1% { transform: translateZ(30px) rotateX(-90deg); animation-timing-function: cubic-bezier(.2, .7, .35, 1.3); }
+  100% { transform: rotateX(0deg); }
+}
+@keyframes qq3-face { 0%, 50% { opacity: 1; } 50.1%, 100% { opacity: 0; } }
+
+/* fine partita: le barre si stringono in pila */
+.qq-solved { transition: gap .4s var(--ease-out); }
+.qq-solved.is-stack { gap: 3px; }
+
+/* il resoconto: le barre cadono una sull'altra, dalla più bassa (--i dal JS) */
+.qq-sol .stack { perspective: 900px; }
+.qq-sol .qq-strip { transform-origin: 50% 100%; animation: qq3-pile .5s cubic-bezier(.3, .7, .4, 1.25) backwards; animation-delay: calc(.2s + var(--i, 0) * .16s); }
+@keyframes qq3-pile {
+  0% { opacity: 0; transform: translateY(-70px) rotateX(40deg) scale(.96); }
+  55% { opacity: 1; }
+  100% { transform: translateY(0) rotateX(0deg) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .qq-tile, .qq-tile.is-bump, .qq-tile.is-out, .qq-tile.is-fly, .qq-tile.is-wrong, .qq-lives i.is-drop::before,
+  .qq-solved .qq-strip, .qq-solved .qq-strip::before, .qq-sol .qq-strip { animation: none !important; transition: none; }
+  .qq-lives i.is-drop::before { display: none; }
+  .qq-solved .qq-strip::before { opacity: 0; }
+  .qq-solved { transition: none; }
+  @media (hover: hover) { .qq-tile:hover { transform: translateZ(4px); } }
+}

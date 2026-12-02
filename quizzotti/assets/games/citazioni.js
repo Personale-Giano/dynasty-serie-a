@@ -140,6 +140,11 @@
     }, true);
 
     $('#start-btn').addEventListener('click', function () { start(); });
+    // a frase indovinata il biglietto si rigira col tocco: davanti la frase, dietro la figurina
+    $('#g-ticket').addEventListener('click', function () {
+        var t = $('#g-ticket');
+        if (S.phase === 'done' && t.classList.contains('is-turnable')) t.classList.toggle('is-flipped');
+    });
     $('#g-typeform').addEventListener('submit', function (e) { e.preventDefault(); submitTyped(); });
     $('#g-options').addEventListener('click', function () { if (S.phase === 'type') showOptions(); });
     $('#g-initials').addEventListener('click', useInitials);
@@ -228,6 +233,28 @@
         nm.innerHTML = '<span class="sr-only">nome da indovinare</span>';
         QZ.$$('.qz-stamp', $('#g-stamp')).forEach(function (s) { s.remove(); });
         $('#g-card').classList.remove('is-judged');
+        ticket3d('new');
+    }
+
+    /* ---------- Il biglietto in 3D (assets/citazioni3d.css) ----------
+       'new': il biglietto si apre con la frase nuova e dietro si prepara la figurina;
+       'ok': si gira e mostra la figurina; 'bad': perde un chiodo e resta appeso storto. */
+    var FIG_FROM = { panchina: 'Dalla panchina', campo: 'Dal campo', tribuna: 'Dalla tribuna' };
+    function ticket3d(state) {
+        var t = $('#g-ticket');
+        if (!t || !t.classList) return;
+        if (state === 'new') {
+            t.classList.remove('is-flipped', 'is-drop', 'is-turnable');
+            var ini = S.q.correct.split(/\s+/).map(function (w) { return w.replace(/[^\p{L}]/gu, '').charAt(0); }).join('').slice(0, 3).toUpperCase();
+            $('#g-fig').innerHTML = '<span class="ch-fig__badge">' + QZ.esc(ini) + '</span><span class="ch-fig__txt">' +
+                '<span class="ch-fig__no">N° ' + two(S.n) + ' · ' + (FIG_FROM[S.q.cat] || 'Dal calcio') + '</span>' +
+                '<b class="ch-fig__name">' + QZ.esc(S.q.correct) + '</b><span class="ch-fig__tap">Tocca per rivedere la frase</span></span>';
+            QZ.fx.replay(t);
+        } else if (state === 'ok') {
+            t.classList.add('is-flipped', 'is-turnable');
+        } else if (state === 'bad') {
+            t.classList.add('is-drop');
+        }
     }
 
     /** La didascalia: il nome si accende sotto la frase, poi la scritta dell'esito. */
@@ -400,6 +427,7 @@
         addScore(pts);
         S.log.push({ q: S.q, ok: true, how: how, pts: pts });
         if (how === 'options') { el.classList.add('is-correct'); lockOptions(); }
+        ticket3d('ok');
         QZ.sound.correct();
         QZ.vibrate(40);
         QZ.fx.floatText(el, '+' + pts);
@@ -426,7 +454,7 @@
             lockOptions();
         }
         if (how === 'skip') QZ.sound.whoosh();
-        else { QZ.sound.wrong(); QZ.vibrate([60, 40, 60]); QZ.fx.shake($('#g-card')); }
+        else { QZ.sound.wrong(); QZ.vibrate([60, 40, 60]); QZ.fx.shake($('#g-card')); ticket3d('bad'); }
         caption({ wrong: 'Fuorigioco', typed: 'Fuorigioco', skip: 'Passata', time: 'Tempo!' }[how], how === 'skip' ? 'ink' : 'bad',
             { wrong: 'Sbagliato', typed: 'Sbagliato', skip: 'Frase passata', time: 'Tempo scaduto' }[how] + '. L\'ha detto ' + S.q.correct + '.');
         var label = how === 'typed' ? 'Non è ' + S.guess : { wrong: 'Niente da fare', skip: 'Frase passata', time: 'Tempo scaduto' }[how];
@@ -536,5 +564,5 @@
     }
 
     // per i test automatici (node): il confronto dei nomi e' la parte delicata
-    if (typeof window !== 'undefined' && window.__QZ_TEST__) window.__QZ_TEST__.citazioni = { judge: judge, forms: forms, recMode: recMode };
+    if (typeof window !== 'undefined' && window.__QZ_TEST__) window.__QZ_TEST__.citazioni = { judge: judge, forms: forms, recMode: recMode, ticket3d: ticket3d };
 })();

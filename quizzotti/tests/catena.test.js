@@ -6,6 +6,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
+const fs = require('node:fs');
 
 const { chains } = require(path.join('..', 'assets', 'db-catena.js'));
 const C = require(path.join('..', 'assets', 'games', 'catena.js'));
@@ -205,4 +206,46 @@ test('partita salvata: vecchie partite a 3 o 5 catene e spareggi si riprendono',
     assert.equal(C.checkSave(goodSave({ n: 6, idx: 6, tb: 1 }), chains, now), chains[0]);
     assert.equal(C.checkSave(goodSave({ n: 6, idx: 6, tb: 9 }), chains, now), null);
     assert.equal(C.checkSave(goodSave({ tsec: 45 }), chains, now), null);
+});
+
+/* ---------------- La catena in 3D (assets/catena3d.css) ---------------- */
+
+const ROOT = path.join(__dirname, '..');
+
+test('3D: la maglia scoperta si aggancia sopra, sotto o da tutte e due le parti', () => {
+    assert.equal(C.hookFrom([true, false, false, false, false, false, false, true], 1), 'top');
+    assert.equal(C.hookFrom([true, false, false, false, false, false, false, true], 6), 'bottom');
+    assert.equal(C.hookFrom([true, true, true, false, true, true, true, true], 3), 'both');
+    assert.equal(C.hookFrom([true, true, false, false, false, true, true, true], 4), 'bottom');
+});
+
+test('3D: catena3d.css subito dopo lo </style>, il vecchio filo tolto dallo stile della pagina', () => {
+    const html = fs.readFileSync(path.join(ROOT, 'Catena.html'), 'utf8');
+    assert.match(html, /<\/style>\s*<link rel="stylesheet" href="assets\/catena3d\.css(\?v=[a-f0-9]+)?">\s*<\/head>/);
+    assert.doesNotMatch(html, /\.ct-row \+ \.ct-row::before \{/, 'le maglie stanno solo in catena3d.css');
+});
+
+test('3D: niente z negativi, riduci movimento rispettato, ogni classe del JS ha il suo stile', () => {
+    const css = fs.readFileSync(path.join(ROOT, 'assets', 'catena3d.css'), 'utf8');
+    assert.doesNotMatch(css, /translateZ\(\s*-/, 'translateZ negativo: finisce dietro lo sfondo');
+    assert.doesNotMatch(css, /\.ct-chain\s*\{[^}]*preserve-3d/, 'il fondo della catena non deve essere in preserve-3d');
+    assert.match(css, /@media \(prefers-reduced-motion: reduce\)\s*\{\s*#chain \.ct-t, #chain \.ct-row, #chain \.ct-row::before, #chain \.ct-row::after \{ animation: none; \}/);
+    ['top', 'bottom', 'both'].forEach((f) => assert.ok(css.includes(`.is-hook[data-from="${f}"]`), `manca l'aggancio "${f}"`));
+    ['.ct-row.is-shake', '.ct-chain.is-complete', '.ct-t:empty:not(.is-gap)', '.ct-t.is-on', 'var(--r, 0)',
+        '@keyframes ct3-swing', '@keyframes ct3-snap', '@keyframes ct3-tremble', '@keyframes ct3-wave', '@keyframes ct3-flip']
+        .forEach((c) => assert.ok(css.includes(c), `manca ${c}`));
+});
+
+test('3D: il JS aggancia la maglia giusta, accende la catena chiusa ed è protetto dai document finti', () => {
+    const js = fs.readFileSync(path.join(ROOT, 'assets', 'games', 'catena.js'), 'utf8');
+    assert.match(js, /function hook3d\(i, from\) \{\s*var row = rowEl\(i\);\s*if \(!row \|\| !row\.classList \|\| !row\.setAttribute\) return;/);
+    // da che parte si aggancia va letto PRIMA di segnare la parola come scoperta
+    assert.match(js, /var from = hookFrom\(G\.solved, i\);\s*G\.solved\[i\] = true;\s*t\.pts \+= v;/, 'Giusto');
+    assert.match(js, /var from = hookFrom\(G\.solved, i\);\s*G\.solved\[i\] = true;\s*G\.gave\[i\] = true;/, 'Svela');
+    // dopo paintRows: la riga puo' essere appena diventata un div nuovo
+    assert.equal((js.match(/paintRows\(\);\s*hook3d\(i, from\);/g) || []).length, 2);
+    assert.match(js, /row\.style\.setProperty\('--r', i\)/);
+    assert.match(js, /QZ\.fx\.replay\(\$\('#chain'\), 'is-complete'\)/);
+    assert.match(js, /\$\('#chain'\)\.classList\.toggle\('is-complete', G\.state === 'done'\)/);
+    assert.match(js, /QZ\.fx\.shake\(rowEl\(i\)\)/, 'l\'errore fa tremare la tessera');
 });

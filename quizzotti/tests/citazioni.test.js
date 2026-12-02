@@ -163,3 +163,34 @@ test('citazioni.js: record separati per lunghezza e per tempo', () => {
     assert.notEqual(G.recMode(15, 30), G.recMode(15, 0));
     assert.match(SRC, /QZ\.profile\.record\(GAME, \{[^}]*mode: recMode\(S\.len, S\.time\)/);
 });
+
+/* ---------- il 3D (assets/citazioni3d.css): agganci tra pagina, gioco e foglio di stile ---------- */
+const HTML = fs.readFileSync(path.join(__dirname, '..', 'Citazioni.html'), 'utf8');
+const CSS3D = fs.readFileSync(path.join(__dirname, '..', 'assets', 'citazioni3d.css'), 'utf8');
+
+test('Citazioni.html: il biglietto 3D ha fronte con la frase e retro con la figurina, e citazioni3d.css e\' collegato', () => {
+    assert.match(HTML, /<\/style>\r?\n<link rel="stylesheet" href="assets\/citazioni3d\.css(\?v=[0-9a-f]+)?">/);
+    assert.match(HTML, /id="g-ticket"[\s\S]*class="ch-ticket__front"[\s\S]*id="g-quote"[\s\S]*id="g-fig" aria-hidden="true"/);
+});
+
+test('citazioni.js: ticket3d mette le classi del 3D (apre, gira, appende storto) ed e\' protetto nei test', () => {
+    assert.equal(typeof G.ticket3d, 'function');
+    assert.doesNotThrow(() => G.ticket3d('ok'));
+    const body = SRC.slice(SRC.indexOf('function ticket3d'), SRC.indexOf('/** La didascalia'));
+    assert.match(body, /if \(!t \|\| !t\.classList\) return;/);
+    ['is-flipped', 'is-turnable', 'is-drop'].forEach((c) => assert.ok(body.includes("'" + c + "'"), c));
+    assert.match(body, /QZ\.fx\.replay\(t\)/, 'frase nuova: il biglietto si riapre');
+    assert.match(SRC, /function paintScreen[\s\S]*?ticket3d\('new'\);[\s\S]*?\n {4}\}/);
+    assert.match(SRC.slice(SRC.indexOf('function win('), SRC.indexOf('function lose(')), /ticket3d\('ok'\)/);
+    assert.match(SRC.slice(SRC.indexOf('function lose('), SRC.indexOf('function lockOptions')), /ticket3d\('bad'\)/);
+});
+
+test('citazioni3d.css: ogni classe del gioco ha il suo stile, niente translateZ negativi, riduci movimento', () => {
+    ['.ch-ticket.is-in', '.ch-ticket.is-flipped', '.ch-ticket.is-turnable', '.ch-ticket.is-drop', '.ch-fig__badge', '.ch-fig__name',
+        '#g-answers .answer.is-in', '#g-answers .answer.is-correct', '#g-answers .answer.is-wrong'].forEach((sel) => {
+        assert.ok(CSS3D.includes(sel), `manca ${sel}`);
+    });
+    assert.doesNotMatch(CSS3D, /translateZ\(\s*-/);
+    assert.match(CSS3D, /@media \(prefers-reduced-motion: reduce\)/);
+    assert.match(CSS3D, /backface-visibility: hidden/);
+});

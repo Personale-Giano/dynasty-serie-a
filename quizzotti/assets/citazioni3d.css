@@ -1,0 +1,153 @@
+/* ==========================================================================
+   QUIZZOTTI — Chi l'ha detto in 3D
+   Sul maxischermo la frase è un biglietto spesso appeso con due chiodini:
+   a ogni frase nuova si apre ribaltandosi giù dal bordo alto, con le
+   virgolette grandi in rilievo. Indovinata: il biglietto si gira e dietro
+   c'è la figurina di chi l'ha detta (iniziali, nome, da dove parla); col
+   tocco si rigira per rileggere la frase. Sbagliata o tempo scaduto: il
+   biglietto perde il chiodino di destra e resta appeso storto.
+   Le opzioni sono pannelli che si girano entrando; la giusta fa un giro
+   completo, la sbagliata cade all'indietro e resta inclinata.
+   assets/games/citazioni.js mette solo le classi con ticket3d()
+   (is-in, is-flipped, is-turnable, is-drop) e scrive la figurina.
+   Solo CSS 3D, solo transform e opacity nelle animazioni: leggero sulle TV.
+   Con "riduci movimento" restano il rilievo e le ombre, senza animazioni.
+   ========================================================================== */
+
+/* ---------- Il maxischermo, un po' inclinato sulla TV e sul computer ---------- */
+.ch-game { perspective: 1400px; }
+@media (min-width: 760px) {
+  .ch-screen { transform: rotateX(4deg); transform-origin: 50% 100%; box-shadow: 0 26px 46px -20px rgba(0, 0, 0, .85), 0 0 44px rgba(var(--accent-rgb), .07); }
+}
+.ch-screen__body { padding: 10px 0 24px; perspective: 1000px; perspective-origin: 50% 0; }
+
+/* ---------- Il biglietto: davanti la frase, dietro la figurina ---------- */
+.ch-ticket {
+  position: relative; transform-style: preserve-3d; transform-origin: 50% 0;
+}
+.ch-ticket__front {
+  position: relative; min-height: 132px; padding: 16px 18px 20px;
+  border: 1px solid #2c353d; border-top-color: #3e4853; border-radius: 14px;
+  background:
+    radial-gradient(110% 70% at 18% 0%, rgba(var(--accent-rgb), .1), transparent 60%),
+    linear-gradient(180deg, #171c22 0%, #0d1115 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .06),
+    0 1px 0 #2a3239, 0 2px 0 #1a1f25, 0 3px 0 #2a3239, 0 4px 0 #14181d, 0 5px 0 #0b0e11,
+    0 22px 30px -14px rgba(0, 0, 0, .9);
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  transform: translateZ(1px);
+}
+/* i due chiodini che tengono il biglietto */
+.ch-ticket__front::before, .ch-ticket__front::after {
+  content: ""; position: absolute; top: 8px; width: 9px; height: 9px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #f0f3f5 0 1.5px, #9aa4ac 2.5px, #48525a 5px);
+  box-shadow: 0 2px 2px rgba(0, 0, 0, .8);
+}
+.ch-ticket__front::before { left: 10px; }
+.ch-ticket__front::after { right: 10px; }
+
+/* le virgolette grandi in rilievo */
+.ch-ticket .ch-screen__mark {
+  margin-left: 0;
+  text-shadow: 0 1px 0 #8f6bd6, 0 2px 0 #7a58c0, 0 3px 0 #6546a6, 0 4px 0 #4f3584, 0 5px 0 #3a2663, 0 10px 14px rgba(0, 0, 0, .7);
+  transform: translateY(-3px) rotate(-4deg); transform-origin: 0 100%;
+}
+
+/* frase nuova: il biglietto si apre ribaltandosi giù dal bordo alto
+   (fill backwards: a fine animazione comanda di nuovo la transform del giro) */
+.ch-ticket.is-in { animation: ch3-open .55s cubic-bezier(.25, .8, .3, 1.12) backwards; }
+@keyframes ch3-open {
+  0% { opacity: 0; transform: rotateX(-88deg); }
+  35% { opacity: 1; }
+  100% { opacity: 1; transform: rotateX(0deg); }
+}
+
+/* indovinata: si gira e mostra la figurina; col tocco si rigira */
+.ch-ticket.is-flipped { transform: rotateY(180deg); }
+/* la transizione vale solo qui: alla frase nuova il biglietto torna dritto di colpo, senza giri a metà */
+.ch-ticket.is-turnable { cursor: pointer; transition: transform .7s cubic-bezier(.3, .7, .3, 1.15) .2s; }
+
+/* sbagliata: perde il chiodino di destra e resta appeso storto al sinistro */
+.ch-ticket.is-drop { transform-origin: 14px 12px; transform: rotateZ(2.5deg); animation: ch3-swing .9s ease-out both; }
+.ch-ticket.is-drop .ch-ticket__front::after { opacity: 0; transform: translateY(14px); transition: opacity .3s, transform .3s; }
+@keyframes ch3-swing {
+  0% { transform: rotateZ(0deg); }
+  30% { transform: rotateZ(7deg) rotateX(10deg); }
+  55% { transform: rotateZ(1deg); }
+  78% { transform: rotateZ(3.5deg); }
+  100% { transform: rotateZ(2.5deg); }
+}
+
+/* ---------- La figurina sul retro ---------- */
+.ch-fig {
+  position: absolute; inset: 0; display: flex; align-items: center; gap: 16px; padding: 14px 18px;
+  overflow: hidden; border-radius: 14px; border: 1px solid #5d4a8c; border-top-color: #8670c0;
+  background:
+    radial-gradient(90% 120% at 0% 50%, rgba(var(--accent-rgb), .28), transparent 62%),
+    linear-gradient(160deg, #2a2142 0%, #141024 100%);
+  box-shadow: inset 0 0 0 5px #0d0a18, inset 0 0 0 6px rgba(var(--accent-rgb), .55), 0 22px 30px -14px rgba(0, 0, 0, .9);
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  transform: rotateY(180deg) translateZ(1px);
+}
+/* il riflesso lucido della figurina */
+.ch-fig::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, .1) 42%, transparent 54%);
+}
+.ch-fig__badge {
+  flex: none; width: 72px; height: 72px; display: grid; place-items: center; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, var(--accent-2) 0%, var(--accent) 45%, #5b3fa0 100%);
+  box-shadow: inset 0 -4px 8px rgba(0, 0, 0, .35), 0 4px 0 #2a1d4d, 0 10px 16px rgba(0, 0, 0, .6);
+  font-family: var(--font-display); font-weight: 900; font-size: 28px; letter-spacing: -.02em; color: #120d1f;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .45);
+}
+.ch-fig__txt { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.ch-fig__no { font-size: 12px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--accent-2); }
+.ch-fig__name {
+  font-family: var(--font-display); font-weight: 900; font-size: clamp(22px, 5vw, 34px); line-height: 1.04; letter-spacing: -.02em;
+  text-transform: uppercase; color: #fff; overflow-wrap: anywhere;
+  text-shadow: 0 1px 0 #6546a6, 0 2px 0 #4f3584, 0 3px 0 #2c1d4f, 0 6px 10px rgba(0, 0, 0, .6);
+}
+.ch-fig__tap { font-size: 13px; color: #a99cc8; }
+@media (max-width: 479px) {
+  .ch-fig { gap: 12px; padding: 12px 14px; }
+  .ch-fig__badge { width: 56px; height: 56px; font-size: 22px; }
+}
+
+/* ---------- Le opzioni: pannelli in rilievo che si girano ---------- */
+#g-answers { perspective: 900px; }
+#g-answers .answer {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05), 0 4px 0 #05070a, 0 10px 16px -4px rgba(0, 0, 0, .55);
+  transform-origin: 50% 50%;
+}
+#g-answers .answer.is-in { animation: ch3-panel .42s cubic-bezier(.25, .8, .3, 1.15) backwards; animation-delay: calc(var(--i, 0) * 70ms); }
+@keyframes ch3-panel {
+  0% { opacity: 0; transform: rotateX(-90deg); }
+  40% { opacity: 1; }
+  100% { opacity: 1; transform: rotateX(0deg); }
+}
+/* la giusta fa un giro completo e si alza un po' */
+#g-answers .answer.is-correct { animation: ch3-spin .6s cubic-bezier(.3, .7, .3, 1.1) both; transform: translateY(-3px); }
+@keyframes ch3-spin {
+  0% { transform: rotateX(0deg); }
+  55% { transform: rotateX(200deg) scale(1.05); }
+  100% { transform: rotateX(360deg) translateY(-3px); }
+}
+/* la sbagliata cade all'indietro e resta inclinata */
+#g-answers .answer.is-wrong {
+  transform-origin: 50% 100%; transform: rotateX(46deg); opacity: .8;
+  animation: ch3-fall .7s cubic-bezier(.5, 0, .7, 1) both;
+}
+@keyframes ch3-fall {
+  0% { transform: rotateX(0deg); opacity: 1; }
+  55% { transform: rotateX(68deg); }
+  75% { transform: rotateX(40deg); }
+  100% { transform: rotateX(46deg); opacity: .8; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ch-ticket.is-turnable, .ch-ticket.is-drop .ch-ticket__front::after { transition: none; }
+  .ch-ticket.is-in, .ch-ticket.is-drop,
+  #g-answers .answer.is-in, #g-answers .answer.is-correct, #g-answers .answer.is-wrong { animation: none; }
+}

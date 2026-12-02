@@ -273,6 +273,7 @@
   .bg-detail .bg-rlist li:last-child { border-bottom: 0; }
   .bg-detail .bg-rval { min-width: 0; color: var(--led); text-shadow: var(--led-glow); font-size: 17px; }
 </style>
+<link rel="stylesheet" href="assets/budget3d.css?v=6e1ec264">
 </head>
 <body data-game="giocatoributget">
 <main id="app" class="qz-main" tabindex="-1">
@@ -348,9 +349,11 @@
         <div class="bg-ledger">
           <div class="board">
             <div class="board__cell"><span class="board__label">Budget</span><span class="led bg-ledger__budget" id="p-budget"></span></div>
-            <div class="board__cell board__cell--grow"><span class="board__label">Da prendere</span><span class="led bg-ledger__left" id="p-left"></span></div>
+            <div class="board__cell board__cell--grow"><span class="bg-cash" id="p-cash" aria-hidden="true"></span><span class="board__label">Da prendere</span><span class="led bg-ledger__left" id="p-left"></span></div>
           </div>
           <p class="bg-side__avg" id="p-avg"></p>
+          <!-- la rosa sul campo in 3D (assets/budget3d.css): solo decorazione, la distinta qui sotto resta quella vera -->
+          <div class="bg-pitch" id="p-pitch" aria-hidden="true"></div>
           <ol class="bg-slots" id="p-slots" aria-label="La tua rosa"></ol>
         </div>
       </aside>
@@ -381,6 +384,8 @@
         <p class="muted mt-1" id="r-sub"></p>
       </div>
       <div class="stack" style="--gap:22px" id="r-cards"></div>
+      <!-- il confronto in 3D: una colonna di milioni per squadra contro il ripiano del budget -->
+      <div class="bg-towers" id="r-towers" aria-hidden="true" hidden></div>
       <div class="row row--center">
         <button class="btn btn--ghost" type="button" id="r-skip" data-autofocus></button>
         <button class="btn btn--primary btn--lg" type="button" id="r-next" hidden></button>
@@ -425,6 +430,6 @@
 
 <script src="assets/qz.js?v=c72a6c27" defer></script>
 <script src="assets/db-giocatoributget.js?v=a7bd9d2e" defer></script>
-<script src="assets/games/giocatoributget.js?v=78de4c75" defer></script>
+<script src="assets/games/giocatoributget.js?v=fc00e9af" defer></script>
 </body>
 </html>

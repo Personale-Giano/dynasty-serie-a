@@ -1,0 +1,320 @@
+/* ==========================================================================
+   QUIZZOTTI — Sfida dei Budget in 3D
+   L'atmosfera del calciomercato. I calciatori del listone sono figurine in
+   rilievo (spessore, ombra, si inclinano sotto il mouse): quando la lista
+   esce si girano una dopo l'altra (#p-list.is-deal) e quella appena presa
+   fa un giro su se stessa (.bg-player.is-flip). Accanto a "Da prendere" c'è
+   un mazzetto di banconote, uno per calciatore: a ogni acquisto ne vola via
+   uno (i prezzi restano coperti, cala solo il numero) e il contatore gira
+   come un rullo (.is-roll). La rosa scelta scende su un campo in prospettiva,
+   una fila per ruolo, con le figurine in piedi (#p-pitch, .bg-fig.is-new).
+   Al passaggio del telefono la maglia arriva girandosi.
+   Alla resa dei conti la squadra di turno si alza dal tavolo, i prezzi
+   scattano come le palette di un tabellone e sotto alle schede una colonna
+   di milioni per squadra sale contro il ripiano del budget (#r-towers,
+   .bg-tower.is-over, .bg-tower.is-winner).
+   assets/games/giocatoributget.js mette solo le classi e le variabili
+   (pitch3d, cash3d, flip3d, towers3d, tower3d: --h, --mark).
+   Solo CSS 3D, z sempre positivi: leggero sulle TV e sui telefoni vecchi.
+   Con "riduci movimento" restano il rilievo e le ombre, senza animazioni.
+   ========================================================================== */
+
+/* ---------- Il listone: figurine in rilievo ---------- */
+.bg-list { perspective: 1100px; }
+.bg-player {
+  transform-origin: 50% 100%;
+  background:
+    radial-gradient(120% 90% at 0% 0%, rgba(var(--accent-rgb), .07), transparent 55%),
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, .016) 0 2px, transparent 2px 9px),
+    linear-gradient(180deg, #161d22 0%, #0c1013 100%);
+  border-top-color: #34404a;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .07),
+    0 1px 0 #262e35, 0 2px 0 #1a2026, 0 3px 0 #11161a,
+    0 10px 14px -8px rgba(0, 0, 0, .8);
+  transition: background .15s, border-color .15s, transform .15s ease-out, box-shadow .15s;
+}
+/* il ruolo e' la fascia colorata della figurina, con il suo spessore */
+.bg-player .bg-role { box-shadow: inset -1px 0 0 rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .35); text-shadow: 0 1px 0 rgba(255, 255, 255, .25); }
+.bg-player__state span { box-shadow: inset 0 2px 4px rgba(0, 0, 0, .8), 0 1px 0 rgba(255, 255, 255, .06); }
+@media (hover: hover) and (pointer: fine) {
+  .bg-player:hover:not(:disabled) {
+    transform: translateY(-2px) rotateX(7deg);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, .09),
+      0 1px 0 #2b343b, 0 2px 0 #20272d, 0 3px 0 #171c21, 0 4px 0 #0f1316,
+      0 16px 20px -10px rgba(0, 0, 0, .85);
+  }
+}
+.bg-player:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05), 0 1px 0 #1a2026, 0 4px 6px -4px rgba(0, 0, 0, .8);
+}
+/* presa: la figurina e' alzata, col bordo dorato a strati */
+.bg-player[aria-pressed="true"] {
+  transform: translateY(-1px);
+  box-shadow:
+    inset 4px 0 0 var(--accent),
+    inset 0 1px 0 rgba(255, 255, 255, .1),
+    0 1px 0 #8a6416, 0 2px 0 #5e440f, 0 3px 0 #3a2a09,
+    0 12px 18px -8px rgba(0, 0, 0, .85),
+    0 0 16px rgba(var(--accent-rgb), .14);
+}
+.bg-player[aria-pressed="true"] .bg-player__state span { box-shadow: 0 2px 0 #8a6416, 0 0 10px rgba(var(--accent-rgb), .35); }
+.bg-player:disabled { box-shadow: 0 1px 0 #1a2026; }
+
+/* la lista esce: le figurine si girano una dopo l'altra (solo le prime 12, per le TV) */
+.bg-list.is-deal .bg-player:nth-child(-n+12) { animation: bg3-deal .48s cubic-bezier(.2, .7, .3, 1.12) both; }
+.bg-list.is-deal .bg-player:nth-child(2) { animation-delay: .03s; }
+.bg-list.is-deal .bg-player:nth-child(3) { animation-delay: .06s; }
+.bg-list.is-deal .bg-player:nth-child(4) { animation-delay: .09s; }
+.bg-list.is-deal .bg-player:nth-child(5) { animation-delay: .12s; }
+.bg-list.is-deal .bg-player:nth-child(6) { animation-delay: .15s; }
+.bg-list.is-deal .bg-player:nth-child(7) { animation-delay: .18s; }
+.bg-list.is-deal .bg-player:nth-child(8) { animation-delay: .21s; }
+.bg-list.is-deal .bg-player:nth-child(9) { animation-delay: .24s; }
+.bg-list.is-deal .bg-player:nth-child(10) { animation-delay: .27s; }
+.bg-list.is-deal .bg-player:nth-child(11) { animation-delay: .3s; }
+.bg-list.is-deal .bg-player:nth-child(12) { animation-delay: .33s; }
+@keyframes bg3-deal {
+  0% { opacity: 0; transform: translateY(10px) rotateY(-90deg); }
+  55% { opacity: 1; }
+  100% { opacity: 1; transform: translateY(0) rotateY(0deg); }
+}
+/* presa o lasciata: un giro sul posto, alzandosi un poco */
+.bg-player.is-flip { animation: bg3-flip .5s cubic-bezier(.3, .7, .3, 1) both; }
+@keyframes bg3-flip {
+  0% { transform: translateY(0) rotateY(0deg); }
+  50% { transform: translateY(-6px) rotateY(180deg) scale(1.04); }
+  100% { transform: translateY(-1px) rotateY(360deg); }
+}
+
+/* ---------- Il mazzetto di banconote: uno per calciatore da prendere ---------- */
+.bg-ledger .board__cell--grow { position: relative; }
+.bg-cash { position: absolute; left: 12px; bottom: 8px; width: 40px; height: 52px; perspective: 260px; perspective-origin: 50% 0%; pointer-events: none; }
+.bg-cash i {
+  --r: 0deg;
+  position: absolute; left: 0; bottom: 0; width: 40px; height: 22px; border-radius: 2px;
+  transform-origin: 50% 100%;
+  transform: translateY(calc(var(--n, 0) * -3.5px)) rotateX(60deg) rotateZ(var(--r));
+  background:
+    linear-gradient(90deg, transparent 42%, #eadfb8 42% 58%, transparent 58%),
+    radial-gradient(circle at 50% 50%, rgba(255, 255, 255, .3) 0 4px, transparent 4.5px),
+    linear-gradient(90deg, #2b6e45 0 14%, #7fc390 14% 18%, #3b9160 18% 82%, #7fc390 82% 86%, #2b6e45 86%);
+  box-shadow: 0 1px 0 #1d4a2f, 0 2px 0 #f2ecd6, 0 3px 0 #1a3f29, 0 4px 5px rgba(0, 0, 0, .7);
+}
+.bg-cash i:nth-child(odd) { --r: -3deg; }
+.bg-cash i:nth-child(3n) { --r: 4deg; }
+.bg-cash i.is-gone { opacity: 0; }
+/* appena speso: il mazzetto vola via */
+.bg-cash i.is-out { animation: bg3-cash-out .55s cubic-bezier(.4, 0, .7, .5) both; }
+@keyframes bg3-cash-out {
+  0% { opacity: 1; transform: translateY(calc(var(--n, 0) * -3.5px)) rotateX(60deg) rotateZ(var(--r)); }
+  100% { opacity: 0; transform: translateY(calc(var(--n, 0) * -3.5px - 40px)) translateZ(30px) rotateX(20deg) rotateZ(28deg); }
+}
+/* tolto un calciatore: il mazzetto torna in cassa */
+.bg-cash i.is-back { animation: bg3-cash-back .34s cubic-bezier(.3, .7, .4, 1.25) both; }
+@keyframes bg3-cash-back {
+  from { opacity: 0; transform: translateY(calc(var(--n, 0) * -3.5px - 24px)) rotateX(25deg) rotateZ(-14deg); }
+}
+
+/* il contatore "da prendere" gira come un rullo */
+.bg-ledger__left { display: inline-block; transform-origin: 50% 50%; }
+.bg-ledger__left.is-roll { animation: bg3-roll .4s cubic-bezier(.3, .7, .3, 1.3) both; }
+@keyframes bg3-roll {
+  from { opacity: .2; transform: perspective(220px) rotateX(-95deg); }
+  to { opacity: 1; transform: perspective(220px) rotateX(0deg); }
+}
+
+/* ---------- La rosa sul campo in prospettiva ---------- */
+.bg-pitch { position: relative; height: 150px; margin-top: -2px; perspective: 560px; perspective-origin: 50% -30%; }
+.bg-pitch__field {
+  position: absolute; left: 7%; right: 7%; bottom: 4px; height: 200px;
+  transform-origin: 50% 100%; transform: rotateX(48deg); transform-style: preserve-3d;
+  border: 2px solid rgba(255, 255, 255, .38); border-radius: 4px;
+  background:
+    linear-gradient(rgba(255, 255, 255, .38), rgba(255, 255, 255, .38)) 50% 50% / 100% 2px no-repeat,
+    radial-gradient(circle at 50% 50%, transparent 0 19px, rgba(255, 255, 255, .38) 20px 21.5px, transparent 22.5px),
+    radial-gradient(circle at 50% 50%, rgba(255, 255, 255, .5) 0 2px, transparent 2.5px),
+    repeating-linear-gradient(180deg, #17432a 0 21px, #133a24 21px 42px);
+  box-shadow: 0 0 0 4px #0d2919, 0 18px 26px rgba(0, 0, 0, .7);
+}
+/* le due aree di rigore, appena sopra l'erba */
+.bg-pitch__field::before, .bg-pitch__field::after {
+  content: ""; position: absolute; left: 27%; right: 27%; height: 17%; border: 2px solid rgba(255, 255, 255, .38);
+  transform: translateZ(.5px); pointer-events: none;
+}
+.bg-pitch__field::before { top: -2px; border-top: 0; }
+.bg-pitch__field::after { bottom: -2px; border-bottom: 0; }
+
+/* la figurina in piedi sul prato: si raddrizza contro l'inclinazione del campo;
+   il nome sta in alto, cosi' la fila davanti non lo copre */
+.bg-fig {
+  position: absolute; width: 32px; height: 40px; border-radius: 3px; overflow: hidden;
+  transform-origin: 50% 100%;
+  transform: translate(-50%, -100%) translateZ(1px) rotateX(-48deg);
+  background:
+    radial-gradient(circle at 50% 56%, rgba(7, 9, 11, .5) 0 5px, transparent 5.5px),
+    radial-gradient(12px 8px at 50% 92%, rgba(7, 9, 11, .5) 0 98%, transparent 100%),
+    linear-gradient(180deg, rgba(255, 255, 255, .28), transparent 60%),
+    var(--rc, #84909a);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .3), 0 1px 0 #c9c1a8, 0 2px 0 #7d775f, 0 6px 8px rgba(0, 0, 0, .6);
+}
+.bg-fig b {
+  position: absolute; left: 0; right: 0; top: 0; height: 13px; padding: 0 2px;
+  background: #f4efe2; color: #07090b; font-size: 8px; font-weight: 800; line-height: 13px; letter-spacing: .02em;
+  text-align: center; text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.bg-fig.is-tight { width: 26px; height: 34px; }
+.bg-fig.is-tight b { font-size: 7px; height: 11px; line-height: 11px; padding: 0 1px; }
+/* l'acquisto nuovo scende in campo girandosi */
+.bg-fig.is-new { animation: bg3-fig .55s cubic-bezier(.25, .75, .35, 1.2) both; }
+@keyframes bg3-fig {
+  0% { opacity: 0; transform: translate(-50%, -100%) translateZ(70px) rotateX(-48deg) rotateY(-180deg); }
+  60% { opacity: 1; }
+  100% { opacity: 1; transform: translate(-50%, -100%) translateZ(1px) rotateX(-48deg) rotateY(0deg); }
+}
+@media (max-width: 979px) {
+  .bg-pitch { height: 136px; }
+  .bg-pitch__field { left: 12%; right: 12%; height: 184px; }
+}
+
+/* ---------- Passa il telefono: la maglia arriva girandosi ---------- */
+.bg-hand { perspective: 900px; }
+.bg-shirt {
+  animation: bg3-shirt .6s cubic-bezier(.2, .75, .3, 1.15) both;
+  box-shadow: 0 1px 0 #2b343b, 0 2px 0 #1b2026, 0 3px 0 #2b343b, 0 4px 0 #0d1013, 0 24px 34px -16px rgba(0, 0, 0, .9);
+}
+.bg-shirt__dot {
+  background: radial-gradient(circle at 34% 28%, rgba(255, 255, 255, .38), transparent 52%), radial-gradient(circle at 60% 80%, rgba(0, 0, 0, .3), transparent 60%), var(--c);
+  box-shadow: inset 0 -4px 8px rgba(0, 0, 0, .3), 0 3px 0 rgba(0, 0, 0, .5), 0 10px 16px rgba(0, 0, 0, .6);
+  text-shadow: 0 2px 0 rgba(0, 0, 0, .25);
+}
+@keyframes bg3-shirt {
+  0% { opacity: 0; transform: translateY(14px) rotateY(-90deg); }
+  50% { opacity: 1; }
+  100% { opacity: 1; transform: translateY(0) rotateY(0deg); }
+}
+
+/* ---------- La resa dei conti ---------- */
+#r-cards { perspective: 1400px; }
+.bg-rcard { transition: border-color .3s, background .3s, transform .35s var(--ease-out), box-shadow .35s; }
+/* la squadra di turno si alza dal tavolo */
+.bg-rcard.is-on { transform: translateZ(16px) rotateX(2deg); box-shadow: 0 26px 40px -18px rgba(0, 0, 0, .9), 0 0 0 1px var(--line-2); }
+
+/* i prezzi scattano come le palette del tabellone */
+.bg-rval {
+  position: relative; transform-origin: 50% 50%;
+  background: linear-gradient(180deg, #0c1013 0 50%, #000 50%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06), 0 2px 0 #05070a, 0 3px 4px rgba(0, 0, 0, .6);
+}
+.bg-rval::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: rgba(0, 0, 0, .9); pointer-events: none; }
+.bg-rval.is-shown { animation: bg3-flap .42s cubic-bezier(.3, .7, .35, 1.2) both, qz-led-on .35s linear both; }
+.bg-rval.is-shown.is-quiet { animation: none; }
+@keyframes bg3-flap {
+  from { transform: perspective(240px) rotateX(-100deg); }
+  to { transform: perspective(240px) rotateX(0deg); }
+}
+/* la barra della spesa scavata nel tabellone */
+.bg-meter { box-shadow: inset 0 3px 6px rgba(0, 0, 0, .9), 0 1px 0 rgba(255, 255, 255, .06); }
+
+/* ---------- Le colonne dei milioni contro il ripiano del budget ---------- */
+.bg-towers { --H: 160px; --W: 48px; --D: 18px; padding: 10px 0 0; perspective: 900px; perspective-origin: 50% -20%; }
+.bg-towers__stage {
+  position: relative; display: flex; justify-content: center; align-items: flex-end; gap: clamp(18px, 7vw, 56px);
+  max-width: 480px; height: calc(var(--H) + 92px); margin: 0 auto; padding: 0 12px 58px;
+  transform-style: preserve-3d; transform: rotateX(-8deg) rotateY(-10deg);
+}
+/* il pavimento sotto le colonne */
+.bg-towers__stage::before {
+  content: ""; position: absolute; left: 4%; right: 4%; bottom: 58px; height: calc(var(--D) + 22px);
+  transform-origin: 50% 100%; transform: rotateX(-90deg);
+  background: radial-gradient(closest-side, rgba(255, 255, 255, .08), rgba(255, 255, 255, .02) 70%, transparent);
+  border-radius: 50%;
+}
+.bg-tower { position: relative; flex: none; width: var(--W); transform-style: preserve-3d; }
+.bg-tower__col {
+  position: relative; width: var(--W); height: calc(var(--h, 0) * var(--H)); min-height: 2px;
+  transform-style: preserve-3d; transition: height .5s var(--ease-out);
+}
+.bg-tower__col > i { position: absolute; display: block; }
+/* la facciata: una pila di monete col colore della squadra */
+.bg-tower__front {
+  inset: 0; transform: translateZ(var(--D));
+  background:
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, .28) 0 1px, rgba(255, 255, 255, .14) 1px 2px, transparent 2px 7px),
+    linear-gradient(90deg, rgba(0, 0, 0, .25), rgba(255, 255, 255, .2) 38%, rgba(0, 0, 0, .18)),
+    var(--c);
+}
+/* il fianco destro, in ombra */
+.bg-tower__side {
+  top: 0; bottom: 0; left: 100%; width: var(--D);
+  transform-origin: 0 50%; transform: rotateY(-90deg);
+  background:
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, .3) 0 1px, transparent 1px 7px),
+    linear-gradient(rgba(0, 0, 0, .5), rgba(0, 0, 0, .5)),
+    var(--c);
+}
+/* la cima: l'ultima moneta, vista dall'alto */
+.bg-tower__top {
+  left: 0; right: 0; bottom: 100%; height: var(--D);
+  transform-origin: 50% 100%; transform: rotateX(-90deg);
+  background:
+    radial-gradient(closest-side, rgba(255, 255, 255, .35), transparent 70%),
+    linear-gradient(rgba(255, 255, 255, .16), rgba(255, 255, 255, .16)),
+    var(--c);
+}
+.bg-tower__val, .bg-tower__name {
+  position: absolute; left: 50%; top: 100%; transform: translateX(-50%) translateZ(calc(var(--D) + 24px));
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center;
+}
+.bg-tower__val {
+  margin-top: 8px; padding: 3px 6px 2px; background: #000; border: 1px solid var(--line); border-radius: var(--r-sm);
+  font-family: var(--font-led); font-size: 14px; line-height: 1; color: var(--led); text-shadow: var(--led-glow); font-variant-numeric: tabular-nums;
+}
+.bg-tower__name { margin-top: 32px; max-width: 84px; font-size: 13px; font-weight: 800; color: var(--text-2); }
+.bg-tower.is-over .bg-tower__val { color: var(--led-red); text-shadow: 0 0 6px rgba(255, 75, 58, .6); }
+/* chi vince: la colonna brilla e in cima spunta la stella */
+.bg-tower.is-winner .bg-tower__front { box-shadow: 0 0 22px var(--c), 0 0 0 1px rgba(255, 255, 255, .5); }
+.bg-tower.is-winner .bg-tower__name { color: var(--led); }
+.bg-tower.is-winner .bg-tower__col::after {
+  content: "\2605"; position: absolute; left: 50%; bottom: 100%; margin-bottom: 4px;
+  transform: translateX(-50%) translateZ(var(--D));
+  font-size: 24px; line-height: 1; color: var(--led); text-shadow: var(--led-glow);
+  animation: bg3-star .5s cubic-bezier(.3, .7, .35, 1.4) both;
+}
+@keyframes bg3-star {
+  from { opacity: 0; transform: translateX(-50%) translateZ(var(--D)) translateY(14px) rotateY(-180deg) scale(.4); }
+}
+
+/* il ripiano di vetro all'altezza del budget, con la sua linea davanti */
+.bg-towers__shelf {
+  position: absolute; left: 0; right: 0; bottom: calc(58px + var(--mark, .77) * var(--H)); height: 0;
+  transform-style: preserve-3d; pointer-events: none;
+}
+.bg-towers__shelf::before {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--D) + 20px);
+  transform-origin: 50% 100%; transform: rotateX(-90deg);
+  background: linear-gradient(180deg, rgba(255, 182, 39, .05), rgba(255, 182, 39, .16));
+  border: 1px solid rgba(255, 182, 39, .4);
+}
+.bg-towers__shelf span {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 0;
+  border-top: 2px dashed rgba(255, 182, 39, .85);
+  transform: translateZ(calc(var(--D) + 20px));
+  font-size: 10px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--led); white-space: nowrap;
+  line-height: 1; padding-top: 4px; text-shadow: 0 1px 2px #000;
+}
+
+@media (max-width: 559px) {
+  .bg-towers { --H: 120px; --W: 30px; --D: 12px; }
+  .bg-towers__stage { gap: 30px; padding-left: 4px; padding-right: 4px; transform: rotateX(-8deg) rotateY(-10deg); }
+  .bg-tower__name { max-width: 56px; font-size: 11px; }
+  .bg-tower__val { font-size: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bg-list.is-deal .bg-player:nth-child(-n+12), .bg-player.is-flip, .bg-cash i.is-out, .bg-cash i.is-back,
+  .bg-ledger__left.is-roll, .bg-fig.is-new, .bg-shirt, .bg-rval.is-shown, .bg-tower.is-winner .bg-tower__col::after { animation: none; }
+  .bg-player, .bg-rcard, .bg-tower__col { transition: none; }
+}

@@ -21,6 +21,9 @@
    riprende dopo una ricarica o il tasto Indietro: chiave qz.catena.partita),
    serie più lunga di ogni squadra, punti catena per catena e bilancio tra le
    due squadre su questo telefono (chiave qz.catena.albo).
+   Dicembre 2026: la catena in 3D (assets/catena3d.css). Qui solo le classi:
+   is-hook + data-from sulla maglia appena scoperta (hook3d), --r per l'onda
+   e is-complete sulla catena chiusa; il tremito dell'errore e' QZ.fx.shake.
    ========================================================================== */
 /* global chains */
 (function () {
@@ -97,6 +100,11 @@
         return { top: top, bottom: bottom };
     }
     function chainKey(c) { return c.words[0] + '>' + c.words[7]; }
+    /** Da che parte si aggancia la parola i appena scoperta: alla maglia sopra, a quella sotto o a tutte e due (3D) */
+    function hookFrom(solved, i) {
+        var up = !!solved[i - 1], down = !!solved[i + 1];
+        return up && down ? 'both' : down ? 'bottom' : 'top';
+    }
 
     /** Impostazioni: le vecchie 3 e 5 catene diventano 4 e 6, il cronometro e' spento se non e' uno dei valori ammessi */
     function sanitizeCfg(raw) {
@@ -165,7 +173,7 @@
     var core = {
         norm: norm, distance: distance, matches: matches, bare: bare, initialShown: initialShown,
         valueOf: valueOf, revealNext: revealNext, frontier: frontier, chainKey: chainKey,
-        checkSave: checkSave, pairKey: pairKey, alboAdd: alboAdd, SAVE_TTL: SAVE_TTL,
+        checkSave: checkSave, hookFrom: hookFrom, pairKey: pairKey, alboAdd: alboAdd, SAVE_TTL: SAVE_TTL,
         sanitizeCfg: sanitizeCfg, opener: opener, needTiebreak: needTiebreak, MAX_TB: MAX_TB
     };
     if (typeof module !== 'undefined' && module.exports) { module.exports = core; return; }
@@ -478,6 +486,8 @@
             html += '<div class="ct-row' + (end ? ' is-end' : '') + '" data-i="' + i + '"><span class="ct-row__n" aria-hidden="true">' + (i + 1) + '</span><span class="ct-word" aria-hidden="true">' + cells + '</span><span class="ct-row__tag" aria-hidden="true"></span></div>';
         });
         $('#chain').innerHTML = html;
+        // catena gia' chiusa (ripresa a riepilogo aperto): resta accesa, senza onda da capo
+        $('#chain').classList.toggle('is-complete', G.state === 'done');
         fit();
     }
 
@@ -500,6 +510,8 @@
                 if (wantBtn) neo.addEventListener('click', function () { var ff = frontier(G.solved); setDir(i === ff.top ? 'top' : 'bottom'); });
                 if (hadFocus) $('#ok').focus({ preventScroll: true });
             }
+            // posto nella catena: l'onda della catena chiusa parte dall'alto (assets/catena3d.css)
+            if (row.style && row.style.setProperty) row.style.setProperty('--r', i);
             row.classList.toggle('is-solved', G.solved[i] && i > 0 && i < 7 && !G.gave[i]);
             row.classList.toggle('is-gave', !!G.gave[i]);
             row.classList.toggle('is-target', playing() && i === G.target);
@@ -564,6 +576,15 @@
 
     /* ---------- Verdetti ---------- */
     function rowEl(i) { return $('#chain .ct-row[data-i="' + i + '"]'); }
+    /** 3D: la maglia appena scoperta si aggancia (sopra, sotto o tutte e due) e dondola */
+    function hook3d(i, from) {
+        var row = rowEl(i);
+        if (!row || !row.classList || !row.setAttribute) return;
+        // una sola maglia agganciata alla volta: l'onda finale non aspetta le tessere di prima
+        QZ.$$('#chain .ct-row.is-hook').forEach(function (r) { if (r !== row) r.classList.remove('is-hook'); });
+        row.setAttribute('data-from', from);
+        QZ.fx.replay(row, 'is-hook');
+    }
     function revealWord(i) {
         G.shown[i] = G.shown[i].map(function () { return true; });
         QZ.$$('.ct-t', rowEl(i)).forEach(function (cell) {
@@ -581,6 +602,7 @@
         if (!judging() || (!said && locked())) return;
         pushUndo();
         var i = G.target, t = team(), v = value(i);
+        var from = hookFrom(G.solved, i);
         G.solved[i] = true;
         t.pts += v;
         t.found++;
@@ -589,6 +611,7 @@
         G.cp[G.turn] += v;
         revealWord(i);
         paintRows();
+        hook3d(i, from);
         var pts = $('#t' + G.turn + ' [data-pts]');
         pts.textContent = t.pts;
         QZ.fx.pop(pts);
@@ -638,11 +661,14 @@
         if (!judging() || locked()) return;
         pushUndo();
         var i = G.target;
+        var from = hookFrom(G.solved, i);
         G.solved[i] = true;
         G.gave[i] = true;
         G.gaveTot++;
         team().run = 0;
         revealWord(i);
+        paintRows();
+        hook3d(i, from);
         QZ.sound.whoosh();
         G.turn = 1 - G.turn;
         setFeed('Svelata: era «' + word(i) + '». Nessun punto, palla a ' + team().name + ', telefono a ' + host().name + '.', 'bad');
@@ -686,6 +712,8 @@
         $('#phone-who').innerHTML = '';
         G.hist.push({ first: word(0), last: word(7), a: G.cp[0], b: G.cp[1], tb: tiebreak() });
         paintRows();
+        // 3D: tutta la catena si illumina in onda, dall'alto in basso
+        QZ.fx.replay($('#chain'), 'is-complete');
         paintUndo();
         [0, 1].forEach(function (i) { $('#t' + i).classList.remove('is-active'); });
         save();

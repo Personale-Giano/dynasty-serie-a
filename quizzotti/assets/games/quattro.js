@@ -517,6 +517,7 @@
         $('#qq-kbd').hidden = S.done;
         $('#qq-review').hidden = !S.done;
         solvedEl.innerHTML = '';
+        solvedEl.classList.remove('is-stack');
         QZ.$$('.qz-stamp', areaEl).forEach(function (x) { x.remove(); });
         if (S.done) {
             S.solved.forEach(function (gi) { addStrip(gi, false, true); });
@@ -698,6 +699,7 @@
         QZ.sound.wrong();
         QZ.vibrate(80);
         QZ.fx.shake(gridEl);
+        wrong3d();
         paintBoard();
         var left = MAX_ERR - S.mistakes;
         var leftTxt = left ? (left === 1 ? ' Ultimo errore a disposizione.' : ' Ne restano ' + left + '.') : '';
@@ -729,9 +731,7 @@
         save();
         paintActions();
         QZ.sound.correct();
-        QZ.$$('.qq-tile', gridEl).forEach(function (b) {
-            if (picked.indexOf(b.textContent) >= 0) b.classList.add('is-out');
-        });
+        fly3d(picked, g.d);
         QZ.say('Gruppo giusto, livello ' + LIVELLO[g.d] + ': ' + g.nome + '. ' + g.voci.join(', ') + '.');
         var leftG = 4 - S.solved.length;
         $('#qq-hint').textContent = leftG ? 'Gol! ' + (leftG === 1 ? 'Ne resta uno.' : 'Ne restano ' + leftG + '.') : 'Tutti e quattro.';
@@ -746,7 +746,28 @@
             paintActions();
             var t = $('.qq-tile', gridEl);
             if (t && matchMedia('(pointer: fine)').matches) t.focus({ preventScroll: true });
-        }, QZ.reducedMotion() ? 0 : 320);
+        }, QZ.reducedMotion() ? 0 : 560);
+    }
+
+    /* ---------- Il tavolo in 3D (assets/quattro3d.css) ----------
+       Gruppo giusto: le quattro tessere volano nella prima riga del tavolo (dove nasce la striscia),
+       prendono il colore del gruppo e si fondono; poi la striscia si gira mostrando il nome.
+       Errore: le tessere scelte tremano e ricadono sul tavolo. --qq-fx/--qq-fy: lo spostamento,
+       misurato con offsetLeft/offsetTop (non risentono dell'inclinazione del tavolo). */
+    function fly3d(picked, d) {
+        var all = QZ.$$('.qq-tile', gridEl);
+        var slots = all.slice(0, 4);
+        all.filter(function (b) { return picked.indexOf(b.textContent) >= 0; }).forEach(function (b, k) {
+            var t = slots[k];
+            if (!t || !b.style || !b.style.setProperty || typeof b.offsetLeft !== 'number') { b.classList.add('is-out'); return; }
+            b.style.setProperty('--qq-fx', (t.offsetLeft - b.offsetLeft) + 'px');
+            b.style.setProperty('--qq-fy', (t.offsetTop - b.offsetTop) + 'px');
+            b.style.setProperty('--k', k);
+            b.classList.add('is-fly', 'd' + d);
+        });
+    }
+    function wrong3d() {
+        QZ.$$('.qq-tile[aria-pressed="true"]', gridEl).forEach(function (b) { QZ.fx.replay(b, 'is-wrong'); });
     }
 
     function addStrip(gi, given, quiet) {
@@ -760,10 +781,13 @@
         solvedEl.appendChild(el);
     }
 
+    // il gettone appena perso cade dal tabellone (is-drop, assets/quattro3d.css); aprendo una scheda nessuno cade
+    var livesSeen = { s: null, m: 0 };
     function paintBoard() {
         $('#qq-groups').textContent = S.solved.length + '/4';
-        var lives = '';
-        for (var i = 0; i < MAX_ERR; i++) lives += '<i class="' + (i < S.mistakes ? 'is-off' : '') + '"></i>';
+        var lives = '', fresh = livesSeen.s === S ? livesSeen.m : S.mistakes;
+        for (var i = 0; i < MAX_ERR; i++) lives += '<i class="' + (i < S.mistakes ? 'is-off' + (i >= fresh ? ' is-drop' : '') : '') + '"></i>';
+        livesSeen = { s: S, m: S.mistakes };
         var el = $('#qq-lives');
         el.innerHTML = lives;
         el.classList.toggle('is-last', !S.done && MAX_ERR - S.mistakes === 1);
@@ -817,6 +841,7 @@
         var cur = S;
         commit(true);
         S.busy = true;
+        solvedEl.classList.add('is-stack');      // le barre si stringono in pila (quattro3d.css)
         $('#qq-actions').hidden = true;
         $('#qq-kbd').hidden = true;
         QZ.fx.stamp(areaEl, S.mistakes ? 'Gol!' : 'Perfetta!', 'ok', { size: 34, x: 50, y: 40, ms: 1400, say: 'Scheda chiusa.' });
@@ -827,6 +852,7 @@
         var cur = S;
         commit(false);
         S.busy = true;
+        solvedEl.classList.add('is-stack');
         S.sel = [];
         paintSel();
         $('#qq-actions').hidden = true;
@@ -889,7 +915,7 @@
             '<p class="sr-only">' + QZ.esc(plural(S.tries.length, 'tentativo', 'tentativi') + ', ' + plural(err, 'errore', 'errori') + '.') + '</p>' +
             '<div class="stack" style="--gap:8px">' + p.gruppi.map(function (g, gi) {
                 var mine = S.solved.indexOf(gi) >= 0;
-                return '<div class="qq-strip d' + g.d + (mine ? '' : ' is-given') + '" style="animation:none"><span class="qq-strip__name">' + QZ.esc(g.nome) + '</span>' +
+                return '<div class="qq-strip d' + g.d + (mine ? '' : ' is-given') + '" style="--i:' + (p.gruppi.length - 1 - gi) + '"><span class="qq-strip__name">' + QZ.esc(g.nome) + '</span>' +
                     '<span class="qq-strip__voci">' + QZ.esc(g.voci.join(' · ')) + (mine ? '' : ' (scoperto)') + '</span></div>';
             }).join('') + '</div></div>';
 

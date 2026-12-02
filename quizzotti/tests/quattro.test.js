@@ -207,3 +207,43 @@ test('lo script del gioco compila', () => {
     const src = fs.readFileSync(path.join(__dirname, '..', 'assets', 'games', 'quattro.js'), 'utf8');
     assert.doesNotThrow(() => new vm.Script(src, { filename: 'quattro.js' }));
 });
+
+/* ---------- Il tavolo in 3D (assets/quattro3d.css) ---------- */
+test('3D: quattro3d.css subito dopo lo </style>, niente z negativi, riduci movimento rispettato', () => {
+    const fs = require('node:fs');
+    const root = path.join(__dirname, '..');
+    const html = fs.readFileSync(path.join(root, 'QuattroPerQuattro.html'), 'utf8');
+    assert.match(html, /<\/style>\s*<link rel="stylesheet" href="assets\/quattro3d\.css(\?v=[a-f0-9]+)?">\s*<\/head>/);
+    const css = fs.readFileSync(path.join(root, 'assets', 'quattro3d.css'), 'utf8');
+    assert.match(css, /preserve-3d/);
+    assert.doesNotMatch(css, /translateZ\(\s*-/, 'translateZ negativo: finisce dietro il tavolo');
+    assert.doesNotMatch(css, /translate3d\([^)]*,[^,)]*,\s*-/, 'mai z negativo in translate3d');
+    assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
+    for (const c of ['.qq-tile[aria-pressed="true"]', '.qq-tile.is-fly', '.qq-tile.is-wrong', '.qq-tile.is-out', '.qq-tile.is-bump',
+        '.qq-lives i.is-drop::before', '.qq-solved.is-stack', '.qq-sol .qq-strip', '.qq-grid.is-shake']) {
+        assert.ok(css.includes(c), `manca ${c}`);
+    }
+    for (const v of ['--qq-fx', '--qq-fy']) assert.ok(css.includes(`var(${v}`), `${v} non usata`);
+    // le strisce "zitte" (riprese o in revisione) non mostrano la faccia colorata del giro
+    assert.match(css, /\.qq-solved \.qq-strip:not\(\[style\*="animation"\]\)::before/);
+});
+
+test('3D: il JS aggancia le classi (volo, errore, gettone, pila) ed è protetto dai DOM senza misure', () => {
+    const fs = require('node:fs');
+    const js = fs.readFileSync(path.join(__dirname, '..', 'assets', 'games', 'quattro.js'), 'utf8');
+    assert.match(js, /function fly3d\(picked, d\)/);
+    assert.match(js, /function wrong3d\(\)/);
+    assert.match(js, /if \(!t \|\| !b\.style \|\| !b\.style\.setProperty \|\| typeof b\.offsetLeft !== 'number'\) \{ b\.classList\.add\('is-out'\); return; \}/);
+    assert.match(js, /QZ\.sound\.correct\(\);\s*fly3d\(picked, g\.d\);/);
+    assert.match(js, /QZ\.fx\.shake\(gridEl\);\s*wrong3d\(\);/);
+    // le tessere fanno in tempo a volare prima che arrivi la striscia
+    assert.match(js, /\}, QZ\.reducedMotion\(\) \? 0 : 560\);/);
+    // il gettone cade solo per l'errore appena fatto, non aprendo una scheda gia' iniziata
+    assert.match(js, /fresh = livesSeen\.s === S \? livesSeen\.m : S\.mistakes/);
+    assert.match(js, /' is-drop'/);
+    // la pila: si stringe a fine partita e si azzera aprendo un'altra scheda
+    assert.equal((js.match(/solvedEl\.classList\.add\('is-stack'\)/g) || []).length, 2);
+    assert.match(js, /solvedEl\.innerHTML = '';\s*solvedEl\.classList\.remove\('is-stack'\);/);
+    // nel resoconto le barre cadono dalla piu' bassa
+    assert.match(js, /style="--i:' \+ \(p\.gruppi\.length - 1 - gi\) \+ '"/);
+});

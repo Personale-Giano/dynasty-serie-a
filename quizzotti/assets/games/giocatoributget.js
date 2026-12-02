@@ -20,6 +20,12 @@
    prezzi si accendono uno a uno, il totale corre e la barra della spesa
    sfida la linea del budget ("Centrato" / "Sforato"); il vincitore si
    illumina.
+   3D (assets/budget3d.css): i calciatori sono figurine in rilievo che si
+   girano quando escono (is-deal sulla lista) e quando le prendi (is-flip);
+   la rosa scelta sta sul campo in prospettiva (pitch3d), il mazzetto di
+   banconote cala a ogni acquisto (cash3d) e il contatore gira come un rullo;
+   alla resa dei conti i prezzi scattano come palette e una colonna di milioni
+   per squadra sale contro il ripiano del budget (towers3d / tower3d).
    ========================================================================== */
 (function () {
     'use strict';
@@ -163,6 +169,7 @@
     var set = cleanSettings(QZ.store.get('qz.budget.settings', {}));
     var G = null;
     var round = 0;                             // rivincite di fila: chi apre il mercato gira
+    var deal3d = false;                        // la prossima lista esce girando le figurine
 
     /* ---------- Helper ---------- */
     function money(v) { v = r1(v); return QZ.fmt(v, v % 1 ? 1 : 0) + ' M€'; }
@@ -445,6 +452,7 @@
         QZ.segmented($('#p-roles'), ROLE_OPTS, 'ALL', function (v) {
             G.role = v;
             G.shown = PAGE;
+            deal3d = true;
             renderList();
         });
         // il filtro acceso prende il colore del ruolo
@@ -459,6 +467,7 @@
         $('#p-budget').textContent = money(G.budget);
         $('#p-avg').textContent = 'In media ' + money(G.budget / G.perUser) + ' a calciatore · ' + MARKET_SHORT[G.market] + ' · ' + RULES[G.rule].toLowerCase();
         renderSquad();
+        deal3d = true;
         renderList();
         QZ.show('s-pick');
         // "Tocca a me" sparisce con la schermata: il fuoco va alla ricerca (tastiera)
@@ -494,7 +503,10 @@
         var full = me.picks.length >= G.perUser;
         var f = filtered();
         var list = f.list.slice(0, G.shown);
-        $('#p-list').innerHTML = list.length ? list.map(function (p) {
+        var box = $('#p-list');
+        if (box.classList) box.classList.toggle('is-deal', deal3d);
+        deal3d = false;
+        box.innerHTML = list.length ? list.map(function (p) {
             var mine = me.picks.indexOf(p) >= 0;
             var disabled = full && !mine;
             return '<button type="button" class="bg-player" data-id="' + p.id + '" aria-pressed="' + mine + '"' + (disabled ? ' disabled' : '') + '>' +
@@ -528,11 +540,57 @@
         var lf = $('#p-left');
         lf.innerHTML = left + '<small>/' + G.perUser + '</small>';
         lf.classList.toggle('is-full', left === 0);
+        // il contatore gira come un rullo quando cambia (non all'inizio del turno)
+        if (added !== undefined && lf.getAttribute('data-left') !== String(left)) QZ.fx.replay(lf, 'is-roll');
+        lf.setAttribute('data-left', String(left));
+        pitch3d(me, added);
+        cash3d(left, G.perUser, added !== undefined);
         var btn = $('#p-confirm');
         btn.disabled = left > 0;
         btn.innerHTML = left > 0
             ? (left === 1 ? 'Ne manca 1' : 'Ne mancano ' + left)
             : QZ.icon('check') + (G.turn < G.players.length - 1 ? 'Chiudo la lista e passo' : 'Chiudo il mercato');
+    }
+
+    /* ---------- 3D: il campo con la rosa, il mazzetto di banconote, la figurina che si gira ---------- */
+    var PITCH_Y = { ATT: 18, CEN: 43, DIF: 68, POR: 93 };
+    function surname(n) { var w = String(n).trim().split(/\s+/); return w[w.length - 1] || n; }
+    /** La rosa sul campo in prospettiva: una fila per ruolo, i portieri in basso. */
+    function pitch3d(me, added) {
+        var el = $('#p-pitch');
+        if (!el) return;
+        var rows = { ATT: [], CEN: [], DIF: [], POR: [] };
+        me.picks.forEach(function (p) { (rows[p.role] || rows.CEN).push(p); });
+        var figs = '';
+        Object.keys(rows).forEach(function (r) {
+            var line = rows[r];
+            line.forEach(function (p, k) {
+                var x = ((k + 1) / (line.length + 1)) * 100;
+                figs += '<i class="bg-fig' + (line.length > 4 ? ' is-tight' : '') + (p === added ? ' is-new' : '') + '" style="' + roleVars(p.role) +
+                    ';left:' + x.toFixed(1) + '%;top:' + PITCH_Y[r] + '%"><b>' + QZ.esc(surname(p.name)) + '</b></i>';
+            });
+        });
+        el.innerHTML = '<div class="bg-pitch__field">' + figs + '</div>';
+    }
+    /** Un mazzetto per calciatore da prendere: a ogni acquisto ne vola via uno (i prezzi restano coperti). */
+    function cash3d(left, total, moved) {
+        var el = $('#p-cash');
+        if (!el) return;
+        var before = moved ? Number(el.getAttribute('data-left')) : NaN;
+        var html = '';
+        for (var k = 0; k < total; k++) {
+            var cls = k < left ? '' : 'is-gone';
+            if (k === left && before === left + 1) cls += ' is-out';           // appena speso
+            if (k === left - 1 && before === left - 1) cls = 'is-back';        // tolto un calciatore: torna in cassa
+            html += '<i style="--n:' + k + '"' + (cls ? ' class="' + cls.trim() + '"' : '') + '></i>';
+        }
+        el.innerHTML = html;
+        el.setAttribute('data-left', String(left));
+    }
+    /** La figurina appena presa (o lasciata) si gira sul posto. */
+    function flip3d(id) {
+        var b = $('#p-list [data-id="' + id + '"]');
+        if (b && b.classList && !QZ.reducedMotion()) QZ.fx.replay(b, 'is-flip');
     }
 
     function toggle(id) {
@@ -562,6 +620,7 @@
         saveLive();
         renderSquad(added);
         renderList();
+        flip3d(id);
         var left = G.perUser - me.picks.length;
         QZ.say((added ? 'Preso ' : 'Tolto ') + p.name + '. ' + (left ? (left === 1 ? 'Ne manca 1.' : 'Ne mancano ' + left + '.') : 'Rosa completa.'));
         if (fromList) {
@@ -684,6 +743,7 @@
                 '<div class="bg-rfoot"><div><div class="bg-verdict"></div><p class="bg-line"></p></div>' +
                 '<span class="bg-rcard__stamp" aria-hidden="true"></span></div></div>';
         }).join('');
+        towers3d(mark);
         $('#r-skip').hidden = false;
         $('#r-next').hidden = true;
         QZ.show('s-reveal');
@@ -698,6 +758,31 @@
         var fill = c.querySelector('.bg-meter__fill');
         fill.style.width = Math.min(100, (value / G.scale) * 100) + '%';
         fill.classList.toggle('is-over', value > G.budget);
+        tower3d(c.getAttribute('data-p'), value);
+    }
+
+    /* ---------- 3D: le colonne dei milioni, una per squadra, contro il ripiano del budget ---------- */
+    function towers3d(mark) {
+        var box = $('#r-towers');
+        if (!box || !box.style) return;
+        box.style.setProperty('--mark', (mark / 100).toFixed(4));
+        box.innerHTML = '<div class="bg-towers__stage">' +
+            '<div class="bg-towers__shelf"><span>Budget ' + QZ.esc(money(G.budget)) + '</span></div>' +
+            G.players.map(function (p, pi) {
+                return '<div class="bg-tower" data-t="' + pi + '" style="--c:' + p.color + ';--h:0">' +
+                    '<div class="bg-tower__col"><i class="bg-tower__front"></i><i class="bg-tower__side"></i><i class="bg-tower__top"></i></div>' +
+                    '<span class="bg-tower__val">0 M€</span>' +
+                    '<span class="bg-tower__name">' + QZ.esc(G.players.length > 1 ? p.name : 'Tu') + '</span></div>';
+            }).join('') + '</div>';
+        box.hidden = false;
+    }
+    function tower3d(pi, value) {
+        var t = $('#r-towers [data-t="' + pi + '"]');
+        if (!t || !t.style) return;
+        t.style.setProperty('--h', Math.min(1, value / G.scale).toFixed(4));
+        t.classList.toggle('is-over', value > G.budget);
+        var v = t.querySelector('.bg-tower__val');
+        if (v) v.textContent = money(value);
     }
 
     function stampPrice(v, x, quiet) {
@@ -800,6 +885,8 @@
                 var b = wc.querySelector('.bg-rhead__win');
                 b.textContent = top.length > 1 ? 'PARI' : 'VINCE';
                 b.hidden = false;
+                var t = $('#r-towers [data-t="' + r.i + '"]');
+                if (t && t.classList) t.classList.add('is-winner');
             });
             if (!full) QZ.sound.levelUp();
         }
@@ -807,6 +894,9 @@
         var all = full ? G.players.map(function (p, pi) { return account(pi); }).join(' ') + ' ' : '';
         var who = top.length > 1 ? 'Pari merito tra ' + namesList(top.map(function (r) { return r.p.name; })) + '.' : 'Il più vicino al budget è ' + top[0].p.name + '.';
         QZ.say('Cartellini scoperti. ' + all + (G.players.length > 1 ? who : ''));
+        // le colonne a confronto stanno subito sopra "La classifica": si portano in vista
+        var tw = $('#r-towers');
+        if (tw && !tw.hidden && tw.scrollIntoView) tw.scrollIntoView({ behavior: full || QZ.reducedMotion() ? 'auto' : 'smooth', block: 'center' });
         $('#r-next').focus({ preventScroll: true });
         QZ.fx.pop($('#r-next'));
     }

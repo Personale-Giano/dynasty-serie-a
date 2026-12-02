@@ -260,6 +260,35 @@
         return S.pairs[n][S.turn];
     }
 
+    /**
+     * Il tavolo in 3D (assets/intruso3d.css), al verdetto: l'intruso (is-odd) salta
+     * fuori dalla fila, gli altri cinque (is-link) si stringono verso il suo posto
+     * (--ix-dx/--ix-dy, al massimo 14 px) e si accendono di verde.
+     */
+    function table3d(odd) {
+        if (!grid || !grid.classList) return;
+        var o = cells[odd];
+        var ox = o ? (Number(o.offsetLeft) || 0) + (Number(o.offsetWidth) || 0) / 2 : 0;
+        var oy = o ? (Number(o.offsetTop) || 0) + (Number(o.offsetHeight) || 0) / 2 : 0;
+        cells.forEach(function (el, k) {
+            if (!el.classList) return;
+            el.classList.add(k === odd ? 'is-odd' : 'is-link');
+            if (k === odd || !o || !(o.offsetWidth > 0) || !el.style || !el.style.setProperty) return;
+            var dx = ox - (el.offsetLeft + el.offsetWidth / 2), dy = oy - (el.offsetTop + el.offsetHeight / 2);
+            var d = Math.sqrt(dx * dx + dy * dy) || 1, f = Math.min(14, d * 0.1) / d;
+            el.style.setProperty('--ix-dx', Math.round(dx * f) + 'px');
+            el.style.setProperty('--ix-dy', Math.round(dy * f) + 'px');
+        });
+        grid.classList.add('is-reveal');
+    }
+    /** Round nuovo: il tavolo torna in ordine (le classi delle caselle le rifa' chi chiama). */
+    function untable3d() {
+        if (grid && grid.classList) grid.classList.remove('is-reveal');
+        cells.forEach(function (el) {
+            if (el.style && el.style.removeProperty) { el.style.removeProperty('--ix-dx'); el.style.removeProperty('--ix-dy'); }
+        });
+    }
+
     function paintLives(lost) {
         var p = cur();
         var box0 = $('#g-lives');
@@ -325,6 +354,7 @@
         $('#g-play').hidden = false;
         $('#g-cat').innerHTML = QZ.icon('eye') + 'Pronti';
         $('#g-question').textContent = 'Chi è l\'intruso?';
+        untable3d();
         cells.forEach(function (el) { el.className = 'answer ix-item'; el.disabled = true; el.querySelector('.answer__text').textContent = '…'; });
         $('#g-clock').textContent = S.pace;
         paintTop();
@@ -372,6 +402,7 @@
         var q = $('#g-question');
         q.textContent = 'Chi è l\'intruso?';
         QZ.fx.replay(q);
+        untable3d();
         cells.forEach(function (el, i) {
             el.className = 'answer ix-item';
             el.disabled = false;
@@ -403,6 +434,7 @@
         var oddIdx = S.order.indexOf(r.odd);
         var ok = i === oddIdx;
         var timeout = i < 0;
+        if (!timeout && cells[i].classList) cells[i].classList.add('is-chosen');   // si solleva dalla fila (intruso3d.css)
         // tempo di gioco vero: il timer si ferma con la scheda nascosta e con la conferma aperta
         var rt = timer.duration - timer.remaining;
         p.played++;
@@ -451,6 +483,7 @@
         $('#r-verdict').textContent = verdict;
         $('#r-rule').textContent = r.rule + '. L\'intruso è ' + r.odd + '.';
         $('#r-why').textContent = r.why;
+        table3d(S.order.indexOf(r.odd));
         var info;
         if (ok) info = '+' + pts + ' punti' + (p.streak >= 3 ? ' · serie di ' + p.streak : '');
         else if (S.daily) info = p.played < S.dayList.length ? 'Round ' + p.played + ' di ' + S.dayList.length : 'Cinque round su cinque';

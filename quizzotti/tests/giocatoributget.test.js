@@ -159,3 +159,47 @@ test('database: chiavi uniche (la partita salvata si ritrova), valori validi, ri
     const vals = new Set(playersDatabase.map((p) => p.value));
     assert.ok(vals.size >= 40, `valori diversi: ${vals.size}`);
 });
+
+/* ---------- Dicembre 2026: il calciomercato in 3D (assets/budget3d.css) ---------- */
+const read3d = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+
+test('3D: budget3d.css subito dopo lo </style>, campo, mazzetto e colonne nella pagina (solo decorazione)', () => {
+    const html = read3d('GiocatoriBudget.html');
+    assert.match(html, /<\/style>\r?\n<link rel="stylesheet" href="assets\/budget3d\.css(\?v=[a-f0-9]+)?">\r?\n<\/head>/);
+    assert.match(html, /<div class="bg-pitch" id="p-pitch" aria-hidden="true"><\/div>/);
+    assert.match(html, /<span class="bg-cash" id="p-cash" aria-hidden="true"><\/span>/);
+    assert.match(html, /<div class="bg-towers" id="r-towers" aria-hidden="true" hidden><\/div>/);
+    // il campo sta sopra la distinta vera, le colonne sotto le schede e prima di "La classifica"
+    assert.ok(html.indexOf('id="p-pitch"') < html.indexOf('id="p-slots"'));
+    assert.ok(html.indexOf('id="r-cards"') < html.indexOf('id="r-towers"') && html.indexOf('id="r-towers"') < html.indexOf('id="r-next"'));
+});
+
+test('3D: niente z negativi, riduci movimento rispettato, ogni classe del JS ha il suo stile', () => {
+    const css = read3d('assets/budget3d.css');
+    assert.match(css, /preserve-3d/);
+    assert.doesNotMatch(css, /translateZ\(\s*-/, 'translateZ negativo: finisce dietro lo sfondo');
+    assert.doesNotMatch(css, /translate3d\([^)]*,[^,)]*,\s*-/, 'mai z negativo in translate3d');
+    assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
+    for (const c of ['.bg-list.is-deal .bg-player', '.bg-player.is-flip', '.bg-cash i.is-gone', '.bg-cash i.is-out', '.bg-cash i.is-back',
+        '.bg-ledger__left.is-roll', '.bg-fig.is-new', '.bg-fig.is-tight', '.bg-rval.is-shown', '.bg-rval.is-shown.is-quiet',
+        '.bg-tower.is-over', '.bg-tower.is-winner', '.bg-towers__shelf']) {
+        assert.ok(css.includes(c), `manca ${c}`);
+    }
+    for (const v of ['var(--h', 'var(--mark', 'var(--n']) assert.ok(css.includes(v), `${v} non usata`);
+    // "riduci movimento": tutte le animazioni nuove si spengono
+    const reduced = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'));
+    for (const c of ['.bg-player.is-flip', '.bg-fig.is-new', '.bg-rval.is-shown', '.bg-ledger__left.is-roll', '.bg-cash i.is-out']) assert.ok(reduced.includes(c), `${c} anima anche con riduci movimento`);
+});
+
+test('3D: il JS aggancia le classi, protetto dai document finti', () => {
+    for (const fn of ['pitch3d', 'cash3d', 'flip3d', 'towers3d', 'tower3d']) assert.match(JS, new RegExp(`function ${fn}\\(`), `manca ${fn}()`);
+    assert.match(JS, /if \(box\.classList\) box\.classList\.toggle\('is-deal', deal3d\);\s*deal3d = false;/);
+    assert.match(JS, /renderSquad\(added\);\s*renderList\(\);\s*flip3d\(id\);/, 'la figurina presa si gira');
+    assert.match(JS, /pitch3d\(me, added\);\s*cash3d\(left, G\.perUser, added !== undefined\);/);
+    assert.match(JS, /towers3d\(mark\);/);
+    assert.match(JS, /tower3d\(c\.getAttribute\('data-p'\), value\);/, 'le colonne crescono insieme alla barra');
+    assert.match(JS, /if \(!box \|\| !box\.style\) return;/);
+    assert.match(JS, /if \(!t \|\| !t\.style\) return;/);
+    // la partita salvata non cambia formato: il 3D non scrive niente in memoria
+    assert.doesNotMatch(JS.slice(JS.indexOf('function pitch3d'), JS.indexOf('function toggle')), /localStorage|QZ\.store/);
+});

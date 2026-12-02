@@ -212,6 +212,7 @@
   .ch-review__row b { font-family: var(--font-display); font-weight: 800; font-size: 16px; }
   .ch-review__pts { font-family: var(--font-led); font-size: 18px; color: var(--led-green); margin-left: 8px; }
 </style>
+<link rel="stylesheet" href="assets/citazioni3d.css?v=6974cbcc">
 </head>
 <body data-game="citazioni">
 <main id="app" class="qz-main" tabindex="-1">
@@ -261,8 +262,14 @@
       <figure class="ch-screen" id="g-card">
         <div class="ch-screen__head"><span>Maxischermo</span><span class="led" id="g-num"></span></div>
         <div class="ch-screen__body">
-          <span class="ch-screen__mark" aria-hidden="true">&ldquo;</span>
-          <blockquote class="ch-quote" id="g-quote" aria-live="polite" tabindex="-1"></blockquote>
+          <!-- il biglietto in 3D (assets/citazioni3d.css): davanti la frase, dietro la figurina di chi l'ha detta -->
+          <div class="ch-ticket" id="g-ticket">
+            <div class="ch-ticket__front">
+              <span class="ch-screen__mark" aria-hidden="true">&ldquo;</span>
+              <blockquote class="ch-quote" id="g-quote" aria-live="polite" tabindex="-1"></blockquote>
+            </div>
+            <div class="ch-ticket__back ch-fig" id="g-fig" aria-hidden="true"></div>
+          </div>
         </div>
         <figcaption class="ch-cap"><span class="ch-cap__by">PAROLE DI</span><span class="ch-cap__name is-blank" id="g-name"></span></figcaption>
         <span class="ch-screen__stamp" id="g-stamp" aria-hidden="true"></span>
@@ -332,6 +339,6 @@
 
 <script src="assets/qz.js?v=c72a6c27" defer></script>
 <script src="assets/db-citazioni.js?v=cddc6699" defer></script>
-<script src="assets/games/citazioni.js?v=b89abaf3" defer></script>
+<script src="assets/games/citazioni.js?v=70f00f36" defer></script>
 </body>
 </html>

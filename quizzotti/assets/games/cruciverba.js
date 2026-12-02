@@ -316,6 +316,7 @@
         var p = S.p;
         gridEl.style.setProperty('--cols', p.w);
         gridEl.style.setProperty('--rows', p.h);
+        if (gridEl.classList) gridEl.classList.remove('is-party');
         var nums = {};
         p.words.forEach(function (w) { nums[w.cells[0]] = w.n; });
         var html = '';
@@ -790,8 +791,12 @@
             paintCell(ci);
         });
         // le parole tutte confermate si chiudono: si saltano scrivendo
+        var fresh = [];
         S.p.words.forEach(function (w, wi) {
-            if (!S.solved[wi] && w.cells.every(function (x) { return S.ok[x] || S.rev[x]; })) S.solved[wi] = w.cells.every(function (x) { return S.rev[x]; }) ? 2 : 1;
+            if (!S.solved[wi] && w.cells.every(function (x) { return S.ok[x] || S.rev[x]; })) {
+                S.solved[wi] = w.cells.every(function (x) { return S.rev[x]; }) ? 2 : 1;
+                if (S.solved[wi] === 1) fresh.push(wi);
+            }
         });
         var G = S;
         wrong.forEach(function (ci, k) {
@@ -815,9 +820,12 @@
                 el.classList.add('is-goal');
             });
             QZ.fx.stamp(gridEl, 'Perfetta!', 'ok', { size: 26, x: 50, y: 50, ms: 1500, say: 'Verifica: griglia tutta giusta.' });
-            finish('win');
+            party3d();
+            // il resoconto arriva dopo il giro di festa della tavoletta
+            finish('win', QZ.reducedMotion() ? 600 : 2400);
             return;
         }
+        flip3d(fresh);
         var parts = [];
         if (wrong.length) parts.push(wrong.length === 1 ? 'una lettera sbagliata' : wrong.length + ' lettere sbagliate');
         if (empty) parts.push(empty === 1 ? 'una casella vuota' : empty + ' caselle vuote');
@@ -833,6 +841,29 @@
             select(target, m[S.dir] != null ? S.dir : (m.a != null ? 'a' : 'd'), true);
             keepFocus();
         }
+    }
+
+    /* ---------- 3D (assets/cruciverba3d.css): solo classi ---------- */
+    /** Parole appena chiuse giuste: le tessere si girano in onda, una dopo l'altra, e diventano verdi. */
+    function flip3d(list) {
+        if (QZ.reducedMotion()) return;
+        list.forEach(function (wi) {
+            S.p.words[wi].cells.forEach(function (ci, k) {
+                var el = cellEls[ci];
+                if (!el || !el.classList || !el.style) return;
+                var d = Math.min(k * 60, 700);
+                el.style.setProperty('--xw-d', d + 'ms');
+                QZ.fx.replay(el, 'is-flip');
+                // finito il giro la tessera torna una tessera qualunque (niente 3D appeso sulla griglia)
+                clearTimeout(el.xwFlip);
+                el.xwFlip = setTimeout(function () { el.classList.remove('is-flip'); }, d + 600);
+            });
+        });
+    }
+    /** Schema finito: la tavoletta fa un giro di festa e torna piatta. */
+    function party3d() {
+        if (QZ.reducedMotion() || !gridEl.classList) return;
+        QZ.fx.replay(gridEl, 'is-party');
     }
 
     function aidLetter() {

@@ -139,9 +139,7 @@
   /* ---------- La catena: otto righe di celle a LED ---------- */
   .ct-chain { --tw: 30px; position: relative; display: grid; gap: 0; padding: 10px 8px; background: #000; border: 1px solid var(--line-2); border-radius: var(--r-lg); }
   .ct-row { position: relative; display: grid; grid-template-columns: 22px minmax(0, 1fr); align-items: center; gap: 6px; width: 100%; min-height: 44px; padding: 4px 6px; margin: 0; border: 1px solid transparent; border-radius: var(--r); background: none; color: inherit; font: inherit; text-align: left; }
-  /* il filo che lega una parola all'altra */
-  .ct-row + .ct-row::before { content: ""; position: absolute; left: 16px; top: -5px; width: 2px; height: 10px; background: #2a2216; }
-  .ct-row.is-solved + .ct-row.is-solved::before, .ct-row.is-end + .ct-row.is-solved::before, .ct-row.is-solved + .ct-row.is-end::before { background: var(--led-green); box-shadow: 0 0 4px rgba(61, 220, 132, .6); }
+  /* le maglie che legano una parola all'altra sono in assets/catena3d.css */
   .ct-row__n { font-family: var(--font-led); font-size: 15px; color: #6c767d; text-align: center; }
   .ct-word { display: flex; flex-wrap: nowrap; gap: 3px; min-width: 0; }
   .ct-t { flex: none; width: var(--tw); height: calc(var(--tw) * 1.12); display: grid; place-items: center; border-radius: var(--r-sm); background: radial-gradient(circle, #2a2216 1.1px, transparent 1.5px) 50% 50% / 5px 5px, #0b0906; font-family: var(--font-led); font-size: calc(var(--tw) * .78); line-height: 1; color: var(--led); text-shadow: var(--led-glow); }
@@ -222,11 +220,11 @@
     .ct-team__name { font-size: 14px; }
     .ct-chain { padding: 8px 4px; }
     .ct-row { grid-template-columns: 18px minmax(0, 1fr); gap: 4px; padding: 4px; }
-    .ct-row + .ct-row::before { left: 12px; }
     .ct-ref .btn { font-size: 17px; }
   }
   @media (min-width: 900px) { #s-start .intro { align-items: start; } #s-start .intro > .stack { position: sticky; top: calc(var(--header-h) + 32px); } }
 </style>
+<link rel="stylesheet" href="assets/catena3d.css?v=6cbc3a5a">
 </head>
 <body data-game="catena">
 <main id="app" class="qz-main" tabindex="-1">
@@ -392,6 +390,6 @@
 
 <script src="assets/qz.js?v=c72a6c27" defer></script>
 <script src="assets/db-catena.js?v=16533eaf" defer></script>
-<script src="assets/games/catena.js?v=40fa3f33" defer></script>
+<script src="assets/games/catena.js?v=93439d08" defer></script>
 </body>
 </html>

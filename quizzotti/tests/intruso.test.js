@@ -183,3 +183,35 @@ test('Intruso del giorno: quadratini e ritmo', () => {
     assert.equal(G.DAILY_PACE, 10);
     assert.equal(G.DAILY_PLAN.length, 5);
 });
+
+/* ---------- Il tavolo in 3D (assets/intruso3d.css) ---------- */
+const fs = require('node:fs');
+const ROOT = path.join(__dirname, '..');
+
+test('3D: intruso3d.css subito dopo lo </style>, le caselle stanno sul tavolo', () => {
+    const html = fs.readFileSync(path.join(ROOT, 'Intruso.html'), 'utf8');
+    assert.match(html, /<\/style>\s*<link rel="stylesheet" href="assets\/intruso3d\.css(\?v=[a-f0-9]+)?">\s*<\/head>/);
+    assert.match(html, /<div class="ix-grid ix-table mt-2" id="g-grid"/);
+});
+
+test('3D: niente z negativi, riduci movimento rispettato, ogni classe del JS ha il suo stile', () => {
+    const css = fs.readFileSync(path.join(ROOT, 'assets', 'intruso3d.css'), 'utf8');
+    assert.doesNotMatch(css, /translateZ\(\s*-/, 'translateZ negativo: finisce dietro il tavolo');
+    assert.doesNotMatch(css, /translate3d\([^)]*,[^,)]*,\s*-/, 'mai z negativo in translate3d');
+    assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
+    for (const c of ['.ix-table .answer.ix-item.is-in', '.ix-item.is-chosen', '.ix-item.is-wrong', '.ix-table.is-shake', '.ix-table.is-reveal .answer.ix-item.is-link', '.ix-table.is-reveal .answer.ix-item.is-odd']) {
+        assert.ok(css.includes(c), `manca ${c}`);
+    }
+    for (const v of ['--ix-dx', '--ix-dy']) assert.ok(css.includes(`var(${v})`), `${v} non usata`);
+});
+
+test('3D: il JS solleva la scelta, espelle l\'intruso al verdetto e rimette in ordine a ogni round', () => {
+    const js = fs.readFileSync(path.join(ROOT, 'assets', 'games', 'intruso.js'), 'utf8');
+    assert.match(js, /function table3d\(odd\)/);
+    assert.match(js, /function untable3d\(\)/);
+    assert.match(js, /if \(!grid \|\| !grid\.classList\) return;/, 'protetto dal document finto');
+    assert.match(js, /classList\.add\(k === odd \? 'is-odd' : 'is-link'\)/);
+    assert.match(js, /cells\[i\]\.classList\.add\('is-chosen'\)/);
+    assert.match(js, /table3d\(S\.order\.indexOf\(r\.odd\)\);/);
+    assert.equal((js.match(/untable3d\(\);/g) || []).length, 2, 'untable3d in start() e load()');
+});

@@ -85,3 +85,31 @@ test('sul telefono la parola corrente sta in una striscia sopra la tastiera, con
     assert.match(GAME, /function keepVisible\(\)/);
     assert.match(GAME, /document\.body\.appendChild\(dockEl\)/, 'la striscia va fuori dalla schermata animata, o "fixed" non tiene');
 });
+
+/* ---------- Dicembre 2026: la tavoletta in 3D ---------- */
+test('3D: cruciverba3d.css dopo lo </style>, tavoletta piatta mentre si gioca, classi agganciate da cruciverba.js', () => {
+    const html = fs.readFileSync(path.join(ROOT, 'Cruciverba.html'), 'utf8');
+    assert.match(html, /<\/style>\s*<link rel="stylesheet" href="assets\/cruciverba3d\.css(\?v=[a-f0-9]+)?">\s*<\/head>/, 'cruciverba3d.css subito dopo lo </style> della head');
+    const css = fs.readFileSync(path.join(ROOT, 'assets', 'cruciverba3d.css'), 'utf8');
+    assert.match(css, /preserve-3d/);
+    assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
+    assert.doesNotMatch(css, /translateZ\(\s*-/, 'mai translateZ negativo');
+    assert.doesNotMatch(css, /translate3d\([^)]*,[^,)]*,\s*-/, 'mai z negativo in translate3d');
+    for (const cls of ['is-word', 'is-cur', 'is-typed', 'is-flip', 'is-goal', 'is-party', 'xw-dcell']) assert.ok(css.includes('.' + cls), `manca lo stile di .${cls}`);
+    // durante il gioco niente inclinazioni: la griglia si legge e si tocca dritta
+    const rule = (sel) => (css.match(new RegExp(sel.replace(/\./g, '\\.') + '\\s*\\{([^}]*)\\}')) || [])[1] || '';
+    assert.ok(rule('.xw-grid'), 'manca la regola della tavoletta');
+    assert.doesNotMatch(rule('.xw-grid'), /rotate/, 'la tavoletta non va inclinata mentre si gioca');
+    assert.doesNotMatch(rule('.xw-cell.is-word') + rule('.xw-cell.is-cur'), /rotate|scale/, 'la parola selezionata si alza soltanto');
+    // le animazioni sulle tessere non restano appese: finite, torna il sollevamento della parola
+    assert.doesNotMatch(css, /xw3-(flip|stamp|party)[^;]*\bboth\b/, 'fill-mode both terrebbe ferma la trasformazione finale');
+    // agganci in cruciverba.js: protetti per i test (vm) e per "riduci movimento"
+    for (const fn of ['flip3d', 'party3d']) assert.match(GAME, new RegExp(`function ${fn}\\(`), `manca ${fn}()`);
+    assert.match(GAME, /if \(gridEl\.classList\) gridEl\.classList\.remove\('is-party'\)/, 'una scheda nuova riparte con la tavoletta ferma');
+    assert.match(GAME, /if \(!el \|\| !el\.classList \|\| !el\.style\) return;/);
+    assert.match(GAME, /if \(QZ\.reducedMotion\(\) \|\| !gridEl\.classList\) return;/);
+    // solo le parole chiuse da chi gioca (1), non quelle svelate dalla panchina (2)
+    assert.match(GAME, /if \(S\.solved\[wi\] === 1\) fresh\.push\(wi\)/);
+    assert.match(GAME, /flip3d\(fresh\)/);
+    assert.match(GAME, /party3d\(\);\s*\/\/[^\n]*\n\s*finish\('win', QZ\.reducedMotion\(\) \? 600 : 2400\)/);
+});
