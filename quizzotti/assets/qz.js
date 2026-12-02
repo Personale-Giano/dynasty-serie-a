@@ -333,8 +333,65 @@
         };
     })();
 
+    /* ---------------------------------------------------------------------
+       Effetti 3D: pieni o leggeri. Su TV e dispositivi deboli il 3D (rilievo e
+       ombre) resta, ma senza animazioni: html.qz-lite in qz.css le spegne e
+       QZ.reducedMotion() diventa vero, cosi' i giochi saltano voli e coriandoli.
+       Scelta in 'qz.fx': 'auto' (default), 'full' o 'lite'. In automatico si va
+       leggeri su smart TV, poca memoria / pochi core, risparmio dati, oppure se
+       la pagina gira sotto i 24 fotogrammi al secondo (misurato una volta, poi
+       ricordato per la sessione).
+       ------------------------------------------------------------------- */
+    QZ.effects = (function () {
+        var KEY = 'qz.fx', SLOW = 'qz.fx.slow';
+        var nav = typeof navigator !== 'undefined' ? navigator : {};
+        var TV = /SMART-TV|SmartTV|Tizen|Web0S|webOS|NetCast|HbbTV|BRAVIA|AFT[A-Z]|CrKey|GoogleTV|Android TV|Roku|VIDAA|Viera|Aquos|PhilipsTV/i;
+        function weak() {
+            var ua = nav.userAgent || '';
+            if (TV.test(ua)) return true;
+            if (nav.hardwareConcurrency && nav.hardwareConcurrency <= 2) return true;
+            if (nav.deviceMemory && nav.deviceMemory <= 2) return true;
+            if (nav.connection && nav.connection.saveData) return true;
+            try { if (global.sessionStorage && global.sessionStorage.getItem(SLOW) === '1') return true; } catch { /* niente sessione */ }
+            return false;
+        }
+        function mode() { var m = QZ.store.get(KEY, 'auto'); return m === 'full' || m === 'lite' ? m : 'auto'; }
+        function lite() { var m = mode(); return m === 'lite' || (m === 'auto' && weak()); }
+        function apply() {
+            var root = doc.documentElement;
+            if (root && root.classList) root.classList.toggle('qz-lite', lite());
+        }
+        function set(m) {
+            QZ.store.set(KEY, m === 'full' || m === 'lite' ? m : 'auto');
+            apply();
+            try { doc.dispatchEvent(new CustomEvent('qz:fx', { detail: { mode: mode(), lite: lite() } })); } catch { /* evento non supportato */ }
+        }
+        // misura dei fotogrammi: solo in automatico, a pagina visibile, dopo il caricamento
+        function probe() {
+            if (mode() !== 'auto' || lite() || doc.hidden || typeof global.requestAnimationFrame !== 'function') return;
+            var n = 0, t0 = 0;
+            function step(t) {
+                if (doc.hidden) return;   // scheda nascosta: la misura non vale
+                if (!t0) t0 = t;
+                n++;
+                if (t - t0 < 2000) { global.requestAnimationFrame(step); return; }
+                if (n / ((t - t0) / 1000) < 24) {
+                    try { global.sessionStorage.setItem(SLOW, '1'); } catch { /* niente sessione */ }
+                    apply();
+                }
+            }
+            global.requestAnimationFrame(step);
+        }
+        apply();
+        if (typeof global.addEventListener === 'function') {
+            global.addEventListener('load', function () { setTimeout(probe, 1200); });
+        }
+        return { mode: mode, lite: lite, set: set, apply: apply };
+    })();
+
     QZ.reducedMotion = function () {
-        return global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (QZ.effects.lite()) return true;
+        return !!(global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches);
     };
 
     QZ.vibrate = function (pattern) {
@@ -441,6 +498,15 @@
             whistle: function () { tone(2400, 0.18, 'sine', 0.12, 0, 2600); tone(2500, 0.5, 'sine', 0.12, 0.22, 2300); },
             thud: function () { tone(120, 0.12, 'sine', 0.22, 0, 60); noise(0.07, 0.16, 900); },
             reveal: function () { arp([440, 554.37, 659.25, 880], 0.05, 0.3, 'sine', 0.12); },
+            // rumori leggeri degli effetti 3D (vedi i suoni sulle animazioni in buildShell)
+            flip: function () { noise(0.07, 0.06, 2600, 0, 'highpass'); tone(820, 0.05, 'triangle', 0.03, 0.01, 560); },
+            swish: function () { noise(0.2, 0.08, 2200, 0, 'bandpass'); },
+            tap: function () { tone(320, 0.06, 'sine', 0.1, 0, 180); noise(0.03, 0.06, 1400); },
+            drop: function () { tone(150, 0.14, 'sine', 0.14, 0, 70); noise(0.08, 0.1, 700); },
+            coinSoft: function () { tone(1480, 0.06, 'square', 0.04); tone(1975, 0.12, 'square', 0.04, 0.05); },
+            tear: function () { noise(0.28, 0.12, 3200, 0, 'highpass'); noise(0.12, 0.06, 900, 0.08); },
+            rise: function () { tone(330, 0.16, 'sine', 0.06, 0, 620); },
+            rattle: function () { for (var i = 0; i < 5; i++) tone(1100 + (i % 2) * 300, 0.03, 'square', 0.03, i * 0.055); },
             tone: tone,
             noise: noise
         };
@@ -1586,6 +1652,10 @@
                     }).join('') + '</div>';
             }).join('') +
             '<a class="btn btn--ghost btn--block mt-2" href="Leghe.html">' + QZ.icon('users') + 'Leghe tra amici</a>' +
+            '<div class="qz-fxpick mt-2"><span class="qz-fxpick__label" id="qz-fx-l">Effetti 3D</span>' +
+            '<div class="segmented" role="group" aria-labelledby="qz-fx-l">' +
+            '<button type="button" data-fx="auto" data-silent>Automatici</button><button type="button" data-fx="full" data-silent>Pieni</button><button type="button" data-fx="lite" data-silent>Leggeri</button>' +
+            '</div></div>' +
             (isHome ? '' : '<a class="btn btn--ghost btn--block mt-2" href="./">' + QZ.icon('home') + 'Torna alla prima pagina</a>') +
             '</div></div>');
         body.appendChild(launcher);
@@ -1612,6 +1682,42 @@
         }
         sBtn.addEventListener('click', function () { var on = QZ.sound.toggle(); paintSound(); if (on) QZ.sound.pop(); });
         paintSound();
+
+        // Effetti 3D: Automatici / Pieni / Leggeri
+        var fxBtns = launcher.querySelectorAll('[data-fx]');
+        function paintFx() {
+            var m = QZ.effects.mode();
+            Array.prototype.forEach.call(fxBtns, function (b) { b.setAttribute('aria-pressed', String(b.dataset.fx === m)); });
+        }
+        Array.prototype.forEach.call(fxBtns, function (b) {
+            b.addEventListener('click', function () { QZ.effects.set(b.dataset.fx); paintFx(); QZ.sound.click(); });
+        });
+        paintFx();
+
+        // Suoni sugli effetti 3D: ogni animazione dei file <gioco>3d.css ha un nome
+        // (jp3-flip, tb3-tear...): qui si sceglie il rumore giusto, senza toccare
+        // i giochi. Un rumore per tipo ogni 60 ms, cosi' le onde di tessere fanno
+        // un tic-tic e non un muro di suono.
+        var SFX3D = {
+            flip: 'jp3-flip gd3-flip gd3-reveal ct3-flip xw3-flip iv3-flip bg3-turn bg3-flip qq3-turn qq3-face de3-turn tv3-face-on ch3-open ch3-spin',
+            swish: 'jp3-deal tb3-deal tb3-to-pile tb3-to-deck tb3-back iv3-slide mw3-away mw3-pass mw3-lift bg3-deal tv3-q-in tv3-opt-in cv3-panel cv3-swing ch3-panel au3-sign qq3-fly de3-board iv3-board tb3-board de3-swing ix3-in cl3-q cl3-panel au3-advance bg3-cash-out bg3-cash-back bg3-shirt bg3-fig',
+            drop: 'cv3-drop iv3-drop tb3-fall ch3-fall au3-fall cl3-fall sos3-fall gd3-card-sad mw3-slump ix3-out tv3-opt-down qq3-out',
+            tap: 'bg3-drop xw3-stamp iv3-hit tv3-land tv3-cube-land tb3-land au3-step-in ct3-snap',
+            coinSoft: 'au3-coin mw3-coin qq3-coin tv3-coin',
+            tear: 'tb3-tear',
+            rise: 'tv3-step-up bg3-lift iv3-up au3-hop mw3-hop de3-jump bg3-jump cv3-climb cv3-climb-3d tv3-opt-up',
+            rattle: 'iv3-roll tv3-roll bg3-roll bg3-spin bg3-flap'
+        };
+        var sfxOf = {}, sfxLast = {};
+        Object.keys(SFX3D).forEach(function (k) { SFX3D[k].split(' ').forEach(function (n) { sfxOf[n] = k; }); });
+        doc.addEventListener('animationstart', function (e) {
+            var k = sfxOf[e.animationName];
+            if (!k || !QZ.sound[k]) return;
+            var now = Date.now();
+            if (now - (sfxLast[k] || 0) < 60) return;
+            sfxLast[k] = now;
+            QZ.sound[k]();
+        }, true);
 
         // Launcher
         var openBtn = doc.querySelector('[data-launcher]');

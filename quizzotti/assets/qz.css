@@ -409,6 +409,19 @@ h2[tabindex="-1"]:focus { outline: none; }
 
 @keyframes qz-screen-out { to { opacity: 0; transform: translateX(-12px); } }
 
+/* le schermate entrano scorrendo di lato: durante l'entrata non devono allargare la pagina sul telefono */
+#app { overflow-x: clip; }
+
+/* Effetti 3D leggeri (TV e dispositivi deboli, o scelti nel menu Giochi): resta il rilievo, spariscono le animazioni */
+html.qz-lite *, html.qz-lite *::before, html.qz-lite *::after {
+  animation-duration: 1ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important;
+  transition-duration: 1ms !important; transition-delay: 0s !important;
+}
+html.qz-lite .qz-bg__light, html.qz-lite .cv-studio__beam { display: none; }
+html.qz-lite .qz-launcher__scrim, html.qz-lite .qz-header { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.qz-fxpick { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
+.qz-fxpick__label { font-size: 13px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--text-2); }
+
 [data-stagger] > * { animation: qz-rise 0.4s var(--ease-out) both; }
 [data-stagger] > *:nth-child(2) { animation-delay: 0.05s; }
 [data-stagger] > *:nth-child(3) { animation-delay: 0.1s; }
