@@ -149,6 +149,18 @@
   72% { transform: translate3d(0, 12px, 22px) rotateX(calc(var(--ix-lean) - 12deg)) rotateZ(-8deg); }
   100% { transform: translate3d(0, 8px, 26px) rotateX(calc(var(--ix-lean) - 10deg)) rotateZ(-6deg); }
 }
+/* intruso indovinato: salta fuori lo stesso, ma verde */
+.ix-table.is-reveal .answer.ix-item.is-odd.is-correct {
+  border-color: var(--led-green);
+  background: linear-gradient(180deg, #123524 0%, #0b2216 60%, #08190f 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .08),
+    inset 0 -3px 6px rgba(0, 0, 0, .4),
+    0 5px 0 #04140b,
+    0 22px 24px rgba(0, 0, 0, .65),
+    0 0 26px rgba(61, 220, 132, .5);
+}
+.ix-table.is-reveal .ix-item.is-odd.is-correct .answer__key { color: var(--led-green); text-shadow: 0 0 6px rgba(61, 220, 132, .6); }
 /* il cartellino rosso, appoggiato di sbieco sull'angolo */
 .ix-table.is-reveal .ix-item.is-odd::after {
   content: ""; position: absolute; top: -8px; right: 10px; width: 16px; height: 22px; border-radius: 3px;
