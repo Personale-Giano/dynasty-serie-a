@@ -51,6 +51,17 @@
     var deck = new QZ.Deck(GID, pool, function (q) { return q.text; });
     var SF = QZ.sfida || null;
     var CH = SF ? SF.read(GID, pool.length) : null;   // la sfida arrivata col link
+    /* Il link della sfida ricorda le domande come posizioni nel mazzo (db-cvem e poi QUIZ_DB).
+       Il 2 dicembre 2026 db-cvem e' passato da 281 domande a di piu': quelle di QUIZ_DB sono
+       scivolate in avanti. I link di prima (REGOLE vuote) si rimappano sul mazzo nuovo;
+       quelli nuovi portano «2». Solo il Milionario Calcio: il normale ha il suo mazzo. */
+    var POOL_V = NORMAL ? '' : '2';
+    var OLD_CVEM = 281;
+    function legacyList(list, opt, n) {
+        if (NORMAL || opt !== '' || n <= OLD_CVEM) return list;
+        return list.map(function (i) { return i >= OLD_CVEM ? i + (n - OLD_CVEM) : i; });
+    }
+    if (CH && CH.list && !NORMAL) CH.list = legacyList(CH.list, CH.opt, questions.length).filter(function (i) { return i < pool.length; });
     var GNAME = NORMAL ? 'Milionario' : 'Milionario Calcio';
 
     /* ---------- Stato ---------- */
@@ -552,7 +563,7 @@
         });
         if (SF && S.src && S.log.length) {
             SF.offer($('#end-host'), {
-                game: GID, title: GNAME, seed: S.seed, opt: '', src: S.src, score: prize,
+                game: GID, title: GNAME, seed: S.seed, opt: POOL_V, src: S.src, score: prize,
                 text: function (name, url) {
                     return (ch ? 'Rilancio la sfida' : 'Ti sfido') + ' a Chi Vuol Essere ' + GNAME + ': ' + money(prize) + ' vinti, livello ' + reached + '/15. ' +
                         'Le stesse domande per te, nello stesso ordine: riesci a battermi?\n' + url;
@@ -572,5 +583,5 @@
         });
     }
 
-    if (typeof window !== 'undefined' && window.__cvemTest) window.__cvemTest({ phoneTone: phoneTone, phase: phase, FINAL_FROM: FINAL_FROM });
+    if (typeof window !== 'undefined' && window.__cvemTest) window.__cvemTest({ phoneTone: phoneTone, phase: phase, FINAL_FROM: FINAL_FROM, legacyList: legacyList, POOL_V: POOL_V });
 })();

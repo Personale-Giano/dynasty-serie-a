@@ -76,7 +76,7 @@ function with_league($code, callable $fn, $now) {
     $path = league_path($code);
     if (!is_file($path)) return [null, ['err' => 'Lega non trovata: controlla il codice', 'gone' => 1]];
     $fh = @fopen($path, 'c+');
-    if (!$fh) return [null, ['err' => 'Lega non disponibile, riprova']];
+    if (!$fh) return [null, ['err' => 'Lega non disponibile, riprova', 'retry' => 1]];
     flock($fh, LOCK_EX);
     $L = json_decode(stream_get_contents($fh) ?: '', true);
     if (!is_array($L) || !isset($L['members'])) { flock($fh, LOCK_UN); fclose($fh); return [null, ['err' => 'Lega non trovata', 'gone' => 1]]; }
@@ -194,6 +194,9 @@ if ($a === 'submit') {
             if (isset($r['ok'])) $r['_dirty'] = 1;
             return $r;
         }, $now);
+        // file della lega non apribile in questo momento: niente risposta per quella lega,
+        // cosi' il telefono (QZ.leagues.flush) la tiene in sospeso e riprova
+        if (!empty($res['retry'])) continue;
         $per[$code] = $res;
     }
     out(['ok' => 1, 'res' => $per]);

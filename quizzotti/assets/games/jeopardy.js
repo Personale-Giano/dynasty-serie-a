@@ -875,9 +875,11 @@
                 focusFreeCell(k);
                 QZ.sound.tock();
                 lock();
+                // si salva prima di chiudere il tempo: una ricarica durante «Secondo tempo» non
+                // deve ridare l'ultima casella ne' togliere i suoi punti (resume() va a endRound)
+                save();
                 if (!remaining()) { S.phase = 'between'; setTimeout(endRound, 900); return; }
                 S.phase = 'board';
-                save();
             }, QZ.reducedMotion() ? 30 : 320);
         }, delay);
     }

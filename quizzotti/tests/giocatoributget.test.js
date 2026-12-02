@@ -35,6 +35,20 @@ test('nome + squadra identificano un calciatore solo (serve a riprendere la part
     assert.deepEqual(dup, []);
 });
 
+test('una nazionale, un nome solo (il Calciatore del Giorno confronta le nazionali per nome)', () => {
+    // prima c'erano "Olanda" accanto a "Paesi Bassi", tre modi di scrivere il Congo e due la Bosnia:
+    // Depay e de Vrij risultavano di un'altra nazionale rispetto agli altri olandesi
+    const alias = ['Olanda', 'Bosnia-Erzegovina', 'RD del Congo', 'Repubblica Democratica del Congo', 'USA', 'Cechia', 'Corea'];
+    const bad = playersDatabase.filter((p) => alias.includes(p.nation)).map((p) => p.name + ': ' + p.nation);
+    assert.deepEqual(bad, []);
+    const byNorm = {};
+    playersDatabase.forEach((p) => {
+        const k = p.nation.toLowerCase().normalize('NFD').replace(/[^a-z]/g, '');
+        (byNorm[k] = byNorm[k] || new Set()).add(p.nation);
+    });
+    Object.values(byNorm).forEach((s) => assert.equal(s.size, 1, [...s].join(' / ')));
+});
+
 test('classifica: vince il piu vicino, a pari distanza chi e rimasto sotto', () => {
     const rows = G.rank([205, 195, 230], 200, 'near');
     assert.deepEqual(rows.map((r) => r.i), [1, 0, 2]);

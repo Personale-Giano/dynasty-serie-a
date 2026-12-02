@@ -102,3 +102,13 @@ test('api/nomicose-core.php: regole della stanza (con PHP)', (t) => {
         assert.equal(l.status, 0, l.stdout + l.stderr);
     }
 });
+
+test('nomicose: lo Stop! aspetta il salvataggio in viaggio e salva le ultime risposte prima di fermare', () => {
+    const js = fs.readFileSync(path.join(root, 'assets', 'games', 'nomicose.js'), 'utf8');
+    /* prima save(true) tornava subito se un salvataggio era gia' partito, e lo
+       stop arrivava al server con le risposte vecchie («riempi tutte le caselle») */
+    assert.match(js, /if \(sending\) return force \? saveFlight\.then\(function \(\) \{ return save\(true\); \}\) : Promise\.resolve\(\);/);
+    assert.match(js, /saveFlight = window\.fetch\(API, \{ method: 'POST'[^\n]*a: 'answer'/);
+    assert.match(js, /return saveFlight;\s*\}/);
+    assert.match(js, /save\(true\)\.then\(function \(\) \{ api\(\{ a: 'stop' \}\); \}\);/);
+});

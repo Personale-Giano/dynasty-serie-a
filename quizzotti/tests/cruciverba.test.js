@@ -113,3 +113,11 @@ test('3D: cruciverba3d.css dopo lo </style>, tavoletta piatta mentre si gioca, c
     assert.match(GAME, /flip3d\(fresh\)/);
     assert.match(GAME, /party3d\(\);\s*\/\/[^\n]*\n\s*finish\('win', QZ\.reducedMotion\(\) \? 600 : 2400\)/);
 });
+
+test('errata dicembre 2026: DAZN trasmette la Serie A dal 2018, tutta dal 2021 (la definizione lo dice giusto)', () => {
+    assert.match(cruciverbaErrata.DAZN, /tutta la Serie A dal 2021/);
+    assert.equal(cruciverba.find((x) => x.answer === 'DAZN').clue, cruciverbaErrata.DAZN);
+    // le schede 1-20 restano senza correzioni nuove: solo KOSTIC e WANDA, gia' pubblicate
+    const early = new Set(cruciverbaSchede.slice(0, 20).flatMap((p) => p.words.map((w) => w.answer)));
+    assert.deepEqual(Object.keys(cruciverbaErrata).filter((a) => early.has(a)).sort(), ['KOSTIC', 'WANDA']);
+});

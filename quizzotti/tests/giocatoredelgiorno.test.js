@@ -187,6 +187,20 @@ test('confronto delle caselle', () => {
     assert.equal(Core.compare(fr, it, 2026)[0].state, 'near'); // Francia/Italia: stesso continente
 });
 
+test('campionato «Altro»: verde solo nella stessa squadra, ambra se la squadra e\' diversa', () => {
+    const leag = (g, s) => Core.compare(g, s, 2026).find((x) => x.key === 'league').state;
+    const altro = playersDatabase.filter((p) => p.league === 'Altro');
+    const a = altro[0];
+    const mate = altro.find((p) => p !== a && p.team === a.team);
+    const other = altro.find((p) => p.team !== a.team);
+    assert.ok(mate && other, 'servono due "Altro" della stessa squadra e uno di un\'altra');
+    assert.equal(leag(mate, a), 'hit');
+    assert.equal(leag(other, a), 'near'); // es. Wolfsburg e Panathinaikos non sono lo stesso campionato
+    assert.equal(leag(find('Nicolò Barella'), a), 'miss');
+    // i campionati veri restano verdi anche con squadre diverse
+    assert.equal(leag(find('Lautaro Martínez'), find('Mike Maignan')), 'hit'); // Inter e Milan
+});
+
 test('ricerca per cognome e senza accenti, testo da condividere', () => {
     assert.equal(Core.search(playersDatabase, 'mbappe')[0].name, 'Kylian Mbappé');
     assert.equal(Core.search(playersDatabase, 'odegaard')[0].name, 'Martin Ødegaard');

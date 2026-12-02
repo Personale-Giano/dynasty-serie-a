@@ -699,7 +699,7 @@ var quattroSchede = [
         n: 76, tema: 'curiosita', titolo: 'Scritte sul petto',
         gruppi: [
             { d: 1, nome: 'Sponsor di maglia della Juventus', voci: ['Ariston', 'Upim', 'Sony', 'Jeep'] },
-            { d: 2, nome: 'Sponsor di maglia del Milan', voci: ['Ennedue', 'Mediolanum', 'Opel', 'Emirates'] },
+            { d: 2, nome: 'Sponsor di maglia del Milan', voci: ['Hitachi', 'Mediolanum', 'Opel', 'Emirates'] },
             { d: 3, nome: 'Sponsor di maglia dell\'Inter', voci: ['FitGar', 'Pirelli', 'Paramount+', 'Betsson'] },
             { d: 4, nome: 'Sponsor di maglia del Napoli', voci: ['Buitoni', 'Mars', 'Voiello', 'Lete'] }
         ]
@@ -898,7 +898,7 @@ var quattroSchede = [
         gruppi: [
             { d: 1, nome: 'Club della Ruhr', voci: ['Dortmund', 'Schalke', 'Bochum', 'Duisburg'] },
             { d: 2, nome: 'Club bavaresi', voci: ['Bayern', 'Norimberga', 'Augusta', 'Greuther Fürth'] },
-            { d: 3, nome: 'Club del Nord sul mare', voci: ['Amburgo', 'Werder Brema', 'St. Pauli', 'Holstein Kiel'] },
+            { d: 3, nome: 'Club del Nord dell\'ex Germania Ovest', voci: ['Amburgo', 'Werder Brema', 'St. Pauli', 'Holstein Kiel'] },
             { d: 4, nome: 'Club dell\'ex Germania Est', voci: ['RB Lipsia', 'Dynamo Dresda', 'Hansa Rostock', 'Energie Cottbus'] }
         ]
     },

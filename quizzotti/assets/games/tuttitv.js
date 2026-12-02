@@ -53,7 +53,7 @@
     var S = null;          // ultimo stato dal server
     var ver = -1;
     var offset = 0;        // secondi da aggiungere all'orologio locale per avere quello del server
-    var pollT = 0, failures = 0, stopped = false, polling = false;
+    var pollT = 0, failures = 0, stopped = false, polling = false, pollReq = null;
     var lastKey = '';      // fase + domanda: cambia quando c'e' da cambiare schermata
     var screenNow = '';
 
@@ -72,7 +72,7 @@
     function api(body) {
         body.code = code;
         body.tok = tok;
-        return window.fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), cache: 'no-store' })
+        return fetchT(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), cache: 'no-store' })
             .then(function (r) { return r.json().catch(function () { return { err: 'Risposta del server non valida' }; }); })
             .then(function (d) {
                 if (d.err) { QZ.toast(d.err, { icon: 'info', type: 'bad' }); return d; }
@@ -82,11 +82,25 @@
             .catch(function () { QZ.toast('Connessione assente: riprovo', { icon: 'wifi', type: 'bad' }); return { err: 'rete' }; });
     }
 
+    /**
+     * fetch con un tetto di attesa: sul telefono che passa dal wifi ai dati una
+     * richiesta puo' restare appesa per minuti, e con lei il polling (polling = true).
+     */
+    function fetchT(url, o, ms) {
+        if (typeof window.AbortController !== 'function') return window.fetch(url, o);
+        var ctl = new window.AbortController();
+        var t = setTimeout(function () { ctl.abort(); }, ms || 8000);
+        o.signal = ctl.signal;
+        o.abort = function () { ctl.abort(); };
+        return window.fetch(url, o).then(function (r) { clearTimeout(t); return r; }, function (e) { clearTimeout(t); throw e; });
+    }
+
     function poll() {
         clearTimeout(pollT);
         if (stopped || mode === 'start' || code.length !== 4 || polling) return;
         polling = true;
-        window.fetch(API + '?code=' + code + '&tok=' + encodeURIComponent(tok) + '&v=' + ver, { cache: 'no-store' })
+        pollReq = { cache: 'no-store' };
+        fetchT(API + '?code=' + code + '&tok=' + encodeURIComponent(tok) + '&v=' + ver, pollReq)
             .then(function (r) { return r.json(); })
             .then(function (d) {
                 failures = 0;
@@ -104,6 +118,12 @@
             });
     }
     document.addEventListener('visibilitychange', function () { if (!document.hidden) poll(); });
+    // la rete torna: si chiede subito lo stato, senza aspettare i 4 secondi dei tentativi falliti
+    // (una richiesta rimasta appesa sulla rete vecchia si butta: il giro dopo parte subito)
+    window.addEventListener('online', function () {
+        failures = 0;
+        if (polling && pollReq && pollReq.abort) pollReq.abort(); else poll();
+    });
 
     function gone(msg) {
         QZ.modal({ title: 'Stanza non trovata', text: (msg || 'La stanza non esiste più') + '. Ne creiamo una nuova?', actions: [{ label: 'Torna all\'inizio', primary: true, icon: 'arrow', onClick: function () { location.href = PAGE; } }] });
@@ -607,9 +627,19 @@
         QZ.sound.click();
         renderPad();
         $('#p-sent').textContent = 'Invio…';
+        send(n, c, 0);
+    }
+    /**
+     * Manda la risposta. Senza rete riprova da solo finche' la domanda e' aperta
+     * (se era arrivata e si era persa solo la conferma, il server dice «Hai gia'
+     * risposto» e la scelta resta quella).
+     */
+    function send(n, c, tries) {
         api({ a: 'answer', n: n, c: c }).then(function (d) {
+            var open = S && S.phase === 'ask' && S.q && S.q.n === n && now() < S.deadline;
+            if (d.err === 'rete' && open && tries < 4) { setTimeout(function () { send(n, c, tries + 1); }, 700); return; }
             sending = false;
-            // rifiutata perche' troppo presto: si puo' riprovare; altrimenti la scelta resta
+            // rifiutata perche' troppo presto o persa per strada: si puo' riprovare; altrimenti la scelta resta
             if (d.err && /attimo|rete/.test(d.err)) delete chosen[n];
             if (S && S.phase === 'ask') renderPad();
         });
@@ -723,8 +753,11 @@
             show('p-final');
             if (changed) {
                 if (pos === 1) { QZ.sound.win(); QZ.fx.confetti(); }
-                if (recorded !== S.games) {
+                // una volta per partita, anche se il telefono ricarica la pagina sul podio
+                var recKey = code + '|' + S.games + '|' + p.id;
+                if (recorded !== S.games && QZ.store.get('qz.tt.rec', '') !== recKey) {
                     recorded = S.games;
+                    QZ.store.set('qz.tt.rec', recKey);
                     QZ.profile.record('tuttitv', { xp: Math.min(120, Math.round(p.score / 150)) + (pos === 1 ? 20 : 0), label: pts(p.score) + ' punti · ' + pos + 'º su ' + r.length, score: p.score });
                 }
             }

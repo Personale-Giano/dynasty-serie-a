@@ -213,7 +213,30 @@ const chains = [
     { words: ["GROSSO", "PEZZO", "FORTE", "PUNTO", "CAPO", "STAZIONE", "SPAZIALE", "NAVICELLA"],
       links: ["Il pezzo grosso (e Fabio Grosso, l'ultimo rigore di Berlino 2006)", "Il pezzo forte", "Il punto forte", "Punto e a capo", "Il capostazione", "La stazione spaziale", "La navicella spaziale"] },
     { words: ["RIGORE", "PARATA", "MILITARE", "LEVA", "CAMBIO", "GUARDIA", "COSTIERA", "AMALFITANA"],
-      links: ["La parata sul rigore", "La parata militare del 2 giugno", "La leva militare", "La leva del cambio", "Il cambio della guardia", "La Guardia Costiera", "La Costiera Amalfitana"] }
+      links: ["La parata sul rigore", "La parata militare del 2 giugno", "La leva militare", "La leva del cambio", "Il cambio della guardia", "La Guardia Costiera", "La Costiera Amalfitana"] },
+    /* --- dicembre 2026: catene nuove --- */
+    { words: ["SCARPA", "ORO", "ZECCHINO", "BOLOGNA", "SPAGHETTI", "WESTERN", "FILM", "MUTO"],
+      links: ["La Scarpa d'Oro, premio al miglior bomber d'Europa", "Lo Zecchino d'Oro", "Lo Zecchino d'Oro si canta a Bologna, all'Antoniano", "Gli spaghetti alla bolognese", "Lo spaghetti western", "Il film western", "Il film muto"] },
+    { words: ["ALLENATORE", "PANCHINA", "LUNGA", "VITA", "PRIVATA", "SCUOLA", "ELEMENTARE", "WATSON"],
+      links: ["L'allenatore siede in panchina", "La panchina lunga, piena di riserve buone", "Lunga vita al re!", "La vita privata", "La scuola privata", "La scuola elementare", "Elementare, Watson!"] },
+    { words: ["MANI", "RIMESSA", "LATERALE", "PENSIERO", "DEBOLE", "PUNTO", "CROCE", "DELIZIA"],
+      links: ["La rimessa laterale si batte con le mani", "La rimessa laterale", "Il pensiero laterale", "Il pensiero debole", "Il punto debole", "Il punto croce", "Croce e delizia"] },
+    { words: ["STORICO", "CALCIO", "MERCATO", "COPERTO", "CIELO", "TERRA", "PROMESSA", "MARINAIO"],
+      links: ["Il calcio storico fiorentino", "Il calciomercato", "Il mercato coperto", "Il cielo coperto", "Tra cielo e terra", "La Terra Promessa", "Una promessa da marinaio"] },
+    { words: ["DERBY", "CAPITALE", "SOCIALE", "SICUREZZA", "CINTURA", "NERA", "MAGLIA", "RITIRATA"],
+      links: ["Il derby della Capitale, Roma-Lazio", "Il capitale sociale", "La sicurezza sociale", "La cintura di sicurezza", "La cintura nera del judo", "La maglia nera, all'ultimo in classifica", "La maglia ritirata, che nessuno indosserà più"] },
+    { words: ["CURVA", "PERICOLOSA", "RELAZIONI", "PUBBLICHE", "OPERE", "ARTE", "FIGLIO", "UNICO"],
+      links: ["La curva pericolosa", "Le relazioni pericolose", "Le relazioni pubbliche", "Le opere pubbliche", "Le opere d'arte", "Figlio d'arte, come Federico Chiesa", "Il figlio unico"] },
+    { words: ["ZONA", "ROSSA", "STELLA", "MARINA", "MILITARE", "SERVIZIO", "ORDINE", "GIORNO"],
+      links: ["La zona rossa", "La Stella Rossa di Belgrado", "La stella marina", "La Marina Militare", "Il servizio militare", "Il servizio d'ordine allo stadio", "L'ordine del giorno"] },
+    { words: ["TIFO", "ORGANIZZATO", "VIAGGIO", "TEMPO", "DENARO", "SPORCO", "LAVORO", "MAGLIA"],
+      links: ["Il tifo organizzato", "Il viaggio organizzato", "Il viaggio nel tempo", "Il tempo è denaro", "Il denaro sporco", "Il lavoro sporco del mediano", "Il lavoro a maglia"] },
+    { words: ["SALITA", "PEDALARE", "PALLA", "LUNGA", "DISTANZA", "TIRO", "ARCO", "TRIONFO"],
+      links: ["Pedalare in salita", "Palla lunga e pedalare", "La palla lunga, il lancio senza fronzoli", "A lunga distanza", "Il tiro dalla distanza", "Il tiro con l'arco", "L'arco di trionfo"] },
+    { words: ["CHIAVE", "PORTA", "APERTA", "LETTERA", "AMORE", "VISTA", "LAGO", "COMO"],
+      links: ["La chiave della porta", "A porte aperte", "La lettera aperta", "La lettera d'amore", "L'amore a prima vista", "La casa vista lago", "Il lago di Como, e il Como di Fàbregas"] },
+    { words: ["TRASFERTA", "VIETATA", "SOSTA", "AREA", "RIGORE", "INVERNO", "MERCATO", "ITTICO"],
+      links: ["La trasferta vietata ai tifosi ospiti", "La sosta vietata", "L'area di sosta", "L'area di rigore", "Il rigore dell'inverno, cioè il gran freddo", "Il mercato d'inverno, quello di riparazione", "Il mercato ittico"] }
 ];
 
 if (typeof module !== "undefined" && module.exports) { module.exports = { chains }; }

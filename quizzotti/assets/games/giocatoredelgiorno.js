@@ -97,6 +97,8 @@
         }
 
         var ROLE = { POR: 'Portiere', DIF: 'Difensore', CEN: 'Centrocampista', ATT: 'Attaccante' };
+        /** Il "campionato" del database che raccoglie tutti gli altri (db-giocatoributget.js). */
+        var LEAGUE_MIX = 'Altro';
         function age(p, year) { return year - p.born; }
         function fmtValue(v) {
             var s = String(Math.round(v * 10) / 10).replace('.', ',');
@@ -113,7 +115,10 @@
             var cells = [];
             cells.push({ key: 'nation', label: 'Nazionale', text: g.nation,
                 state: g.nation === s.nation ? 'hit' : g.continent === s.continent ? 'near' : 'miss', arrow: null });
-            cells.push({ key: 'league', label: 'Campionato', text: g.league, state: g.league === s.league ? 'hit' : 'miss', arrow: null });
+            // "Altro" mette insieme campionati diversi (Grecia, Serbia, 2. Bundesliga, svincolati...):
+            // due "Altro" di squadre diverse non sono lo stesso campionato, quindi ambra e non verde
+            cells.push({ key: 'league', label: 'Campionato', text: g.league,
+                state: g.league !== s.league ? 'miss' : g.league === LEAGUE_MIX && g.team !== s.team ? 'near' : 'hit', arrow: null });
             cells.push({ key: 'team', label: 'Squadra', text: g.team, state: g.team === s.team ? 'hit' : 'miss', arrow: null });
             cells.push({ key: 'role', label: 'Ruolo', text: ROLE[g.role] || g.role, state: g.role === s.role ? 'hit' : 'miss', arrow: null });
             cells.push({ key: 'age', label: 'Età', text: ga + ' anni',
@@ -332,7 +337,7 @@
     $('#g-quit').innerHTML = QZ.icon('flag') + 'Mi arrendo';
     $('#rules').innerHTML = [
         ['Scrivi un nome.', 'Basta il cognome, anche senza accenti: i suggerimenti fanno il resto.'],
-        ['Guarda le caselle.', 'Mostrano i dati del nome che hai provato. Verde: uguale al segreto. Ambra: vicino (stesso continente, al massimo due anni di differenza, valore entro il 25%).'],
+        ['Guarda le caselle.', 'Mostrano i dati del nome che hai provato. Verde: uguale al segreto. Ambra: vicino (stesso continente, al massimo due anni di differenza, valore entro il 25%; nel campionato «Altro», squadra diversa).'],
         ['Segui le frecce.', 'Su età e valore dicono da che parte sta il segreto: ↑ più vecchio o più caro, ↓ più giovane o meno caro.'],
         ['Sei tentativi.', 'Dopo il terzo errore puoi chiedere l\'iniziale del cognome, dopo il quarto la nazionale (o la squadra, se la nazionale l\'hai già trovata). Nel risultato si vede. Domani se ne gioca un altro.']
     ].map(function (r, i) {

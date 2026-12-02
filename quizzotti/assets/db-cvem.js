@@ -1,7 +1,9 @@
 /* ==========================================================================
    QUIZZOTTI — Database: Chi Vuol Essere Milionario (domande per livello 1-15)
    Estratto da CVEM.html per separare i dati dalla logica di gioco.
-   281 domande, almeno 18 per livello, dal livello 1 (banale) al 15 (molto difficile).
+   297 domande, almeno 18 per livello, dal livello 1 (banale) al 15 (molto difficile).
+   Revisione del 2 dicembre 2026: +8 domande al livello 1 e +8 al 15 (i due livelli più poveri),
+   aggiunte in fondo: cvem.js rimappa i link di sfida creati prima (posizioni nel mazzo).
    Revisione del 16 novembre 2026 (stagione 2025-26 e Mondiale 2026 compresi): fatti e record ancorati a un anno
    ("fino al 2026") quando possono cambiare; nessun doppione con questions-data.js.
    ========================================================================== */
@@ -74,7 +76,7 @@ const questions = [
             { level: 4, question: "Qual è lo stadio con la capienza maggiore in Italia?", options: { A: "San Siro", B: "Stadio Olimpico", C: "Allianz Stadium", D: "Stadio Maradona" }, correctAnswer: "A" },
             { level: 4, question: "Quanti Mondiali ha vinto la Germania, Germania Ovest compresa (fino al 2026)?", options: { A: "2", B: "3", C: "4", D: "5" }, correctAnswer: "C" },
             { level: 4, question: "Quale portiere italiano è stato votato miglior giocatore di Euro 2020?", options: { A: "Salvatore Sirigu", B: "Gianluigi Donnarumma", C: "Alex Meret", D: "Gianluigi Buffon" }, correctAnswer: "B" },
-            { level: 4, question: "Chi è il miglior marcatore della storia dei Mondiali (fino al 2026)?", options: { A: "Lionel Messi", B: "Miroslav Klose", C: "Pelé", D: "Kylian Mbappé" }, correctAnswer: "D" },
+            { level: 4, question: "Chi è il miglior marcatore della storia degli Europei (fino al 2024)?", options: { A: "Michel Platini", B: "Cristiano Ronaldo", C: "Antoine Griezmann", D: "Alan Shearer" }, correctAnswer: "B" },
             { level: 4, question: "In quale stadio l'Italia vinse la finale dei Mondiali 2006?", options: { A: "Allianz Arena di Monaco", B: "Westfalenstadion di Dortmund", C: "Olympiastadion di Berlino", D: "Volksparkstadion di Amburgo" }, correctAnswer: "C" },
             { level: 4, question: "Quale nazionale vinse la Copa América 2021 battendo il Brasile al Maracanã?", options: { A: "Uruguay", B: "Argentina", C: "Colombia", D: "Cile" }, correctAnswer: "B" },
             { level: 4, question: "Quale squadra ha vinto l'Europa League 2024 battendo in finale il Bayer Leverkusen?", options: { A: "Atalanta", B: "Roma", C: "Siviglia", D: "West Ham" }, correctAnswer: "A" },
@@ -213,7 +215,7 @@ const questions = [
             { level: 11, question: "In quale stadio si giocò la partita decisiva del Mondiale 1950, il 'Maracanazo'?", options: { A: "Maracanã", B: "Mineirão", C: "Pacaembu", D: "Morumbi" }, correctAnswer: "A" },
             { level: 11, question: "Chi era il CT della Danimarca campione d'Europa nel 1992?", options: { A: "Morten Olsen", B: "Richard Møller Nielsen", C: "Sepp Piontek", D: "Michael Laudrup" }, correctAnswer: "B" },
             { level: 11, question: "Quale squadra brasiliana vinse il Mondiale per club 2012 battendo il Chelsea?", options: { A: "Corinthians", B: "Santos", C: "San Paolo", D: "Internacional" }, correctAnswer: "A" },
-            { level: 11, question: "Quale nazionale eliminò l'Italia negli spareggi per il Mondiale 2018?", options: { A: "Macedonia del Nord", B: "Svizzera", C: "Irlanda del Nord", D: "Svezia" }, correctAnswer: "D" },
+            { level: 8, question: "Quale nazionale eliminò l'Italia negli spareggi per il Mondiale 2018?", options: { A: "Macedonia del Nord", B: "Svizzera", C: "Irlanda del Nord", D: "Svezia" }, correctAnswer: "D" },
             { level: 11, question: "Quanti gol ha segnato Silvio Piola in Serie A, record assoluto?", options: { A: "225", B: "251", C: "274", D: "290" }, correctAnswer: "C" },
             { level: 11, question: "Quale squadra italiana vinse la Coppa UEFA 1989 battendo lo Stoccarda?", options: { A: "Juventus", B: "Inter", C: "Napoli", D: "Fiorentina" }, correctAnswer: "C" },
             { level: 11, question: "Chi era il CT dell'Italia vicecampione del mondo nel 1994?", options: { A: "Azeglio Vicini", B: "Arrigo Sacchi", C: "Cesare Maldini", D: "Dino Zoff" }, correctAnswer: "B" },
@@ -295,13 +297,29 @@ const questions = [
             { level: 15, question: "Quale club vinse la Coppa Intercontinentale 1969 battendo l'Estudiantes?", options: { A: "Inter", B: "Juventus", C: "Milan", D: "Ajax" }, correctAnswer: "C" },
             { level: 15, question: "Chi segnò il gol decisivo della finale del Mondiale 1954, vinta 3-2 dalla Germania Ovest?", options: { A: "Helmut Rahn", B: "Max Morlock", C: "Fritz Walter", D: "Hans Schäfer" }, correctAnswer: "A" },
             { level: 15, question: "Quale squadra vinse cinque scudetti consecutivi dal 1930-31 al 1934-35?", options: { A: "Bologna", B: "Juventus", C: "Ambrosiana-Inter", D: "Torino" }, correctAnswer: "B" },
-            { level: 15, question: "Quale portiere è l'unico ad aver vinto il Pallone d'Oro (fino al 2026)?", options: { A: "Dino Zoff", B: "Gordon Banks", C: "Lev Yashin", D: "Gianluigi Buffon" }, correctAnswer: "C" },
+            { level: 15, question: "Quale portiere della Germania Ovest fu battuto dal rigore 'a cucchiaio' di Panenka nella finale dell'Europeo 1976?", options: { A: "Sepp Maier", B: "Toni Schumacher", C: "Wolfgang Kleff", D: "Bodo Illgner" }, correctAnswer: "A" },
             { level: 15, question: "Chi fu il capocannoniere della prima Coppa dei Campioni, nel 1955-56?", options: { A: "Alfredo Di Stéfano", B: "Raymond Kopa", C: "Miloš Milutinović", D: "Péter Palotás" }, correctAnswer: "C" },
             { level: 15, question: "Chi era il CT della Germania Ovest campione del mondo nel 1954, l'anno del 'Miracolo di Berna'?", options: { A: "Helmut Schön", B: "Otto Nerz", C: "Fritz Walter", D: "Sepp Herberger" }, correctAnswer: "D" },
             { level: 15, question: "Chi fu il capocannoniere del Mondiale 1934?", options: { A: "Giuseppe Meazza", B: "Angelo Schiavio", C: "Oldřich Nejedlý", D: "Edmund Conen" }, correctAnswer: "C" },
             { level: 15, question: "Chi fu il capocannoniere del Mondiale 1938?", options: { A: "Leônidas", B: "Silvio Piola", C: "György Sárosi", D: "Gino Colaussi" }, correctAnswer: "A" },
             { level: 15, question: "Quale squadra italiana vinse la Coppa Mitropa nel 1932?", options: { A: "Juventus", B: "Ambrosiana-Inter", C: "Genoa", D: "Bologna" }, correctAnswer: "D" },
             { level: 15, question: "Quale squadra vinse lo scudetto 1924-25, il primo della sua storia?", options: { A: "Genoa", B: "Bologna", C: "Pro Vercelli", D: "Torino" }, correctAnswer: "B" },
+            { level: 1, question: "Quanti tempi regolamentari ha una partita di calcio?", options: { A: "1", B: "2", C: "3", D: "4" }, correctAnswer: "B" },
+            { level: 1, question: "Da dove si batte il calcio d'inizio?", options: { A: "Dal centro del campo", B: "Dal dischetto del rigore", C: "Dalla bandierina", D: "Dall'area piccola" }, correctAnswer: "A" },
+            { level: 1, question: "Come si chiama il massimo campionato di calcio italiano?", options: { A: "Serie A", B: "Serie B", C: "Premier League", D: "Liga" }, correctAnswer: "A" },
+            { level: 1, question: "Quale squadra gioca con la maglia a strisce nerazzurre e ha sede a Milano?", options: { A: "Inter", B: "Milan", C: "Juventus", D: "Roma" }, correctAnswer: "A" },
+            { level: 1, question: "Cosa succede se una partita a eliminazione diretta è ancora in parità dopo i tempi supplementari?", options: { A: "Si tirano i calci di rigore", B: "Si rigioca il giorno dopo", C: "Vince la squadra di casa", D: "Si lancia una moneta" }, correctAnswer: "A" },
+            { level: 1, question: "Di che colore è la maglia di casa della Nazionale italiana?", options: { A: "Azzurra", B: "Rossa", C: "Verde", D: "Bianca" }, correctAnswer: "A" },
+            { level: 1, question: "Quanti portieri per squadra possono stare in campo nello stesso momento?", options: { A: "Nessuno", B: "1", C: "2", D: "3" }, correctAnswer: "B" },
+            { level: 1, question: "Come si chiama il gol che un giocatore segna nella propria porta?", options: { A: "Autogol", B: "Golden gol", C: "Gol olimpico", D: "Rigore" }, correctAnswer: "A" },
+            { level: 15, question: "Chi fu il capocannoniere del primo Mondiale della storia, nel 1930?", options: { A: "Guillermo Stábile", B: "Pedro Cea", C: "Héctor Castro", D: "Bert Patenaude" }, correctAnswer: "A" },
+            { level: 15, question: "Chi era il CT dell'Uruguay campione del mondo nel 1930?", options: { A: "Juan López", B: "Alberto Suppici", C: "Francisco Olazar", D: "Juan José Tramutola" }, correctAnswer: "B" },
+            { level: 15, question: "Chi era il CT dell'Uruguay campione del mondo nel 1950?", options: { A: "Alberto Suppici", B: "Ondino Viera", C: "Juan López", D: "Obdulio Varela" }, correctAnswer: "C" },
+            { level: 15, question: "Chi fu il capocannoniere del Mondiale 1950?", options: { A: "Óscar Míguez", B: "Ademir", C: "Zizinho", D: "Alcides Ghiggia" }, correctAnswer: "B" },
+            { level: 15, question: "Chi segnò ai supplementari il gol che diede all'Italia il Mondiale 1934, nella finale contro la Cecoslovacchia?", options: { A: "Raimundo Orsi", B: "Giuseppe Meazza", C: "Angelo Schiavio", D: "Attilio Ferraris" }, correctAnswer: "C" },
+            { level: 15, question: "Quale allenatore vinse per primo la Coppa dei Campioni con due club diversi, il Feyenoord nel 1970 e l'Amburgo nel 1983?", options: { A: "Rinus Michels", B: "Ernst Happel", C: "Béla Guttmann", D: "Udo Lattek" }, correctAnswer: "B" },
+            { level: 15, question: "In quale anno nacque a Torino la Federazione Italiana del Football, l'attuale FIGC?", options: { A: "1893", B: "1898", C: "1905", D: "1910" }, correctAnswer: "B" },
+            { level: 15, question: "Contro quale nazionale l'Italia giocò la sua prima partita ufficiale, nel 1910 a Milano?", options: { A: "Svizzera", B: "Ungheria", C: "Francia", D: "Belgio" }, correctAnswer: "C" },
         ];
 
 if (typeof module !== "undefined" && module.exports) { module.exports = { questions }; }

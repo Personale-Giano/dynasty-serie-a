@@ -228,3 +228,25 @@ test('db-jeopardy.js: risposte varie (Milan, Real Madrid e Inter al massimo 8 vo
     const top = [...count.entries()].sort((x, y) => y[1] - x[1])[0];
     assert.ok(top[1] <= 12, `risposta troppo frequente: ${top[0]} (${top[1]})`);
 });
+
+/* ---------- Revisione del 2 dicembre 2026 ---------- */
+test('games/jeopardy.js: l\'ultima casella del tempo si salva prima della pausa (ricarica durante «Secondo tempo»)', () => {
+    const d = fnSrc('done');
+    // prima si salva, poi si guarda se il tabellone e' finito: resume() con zero caselle va a endRound
+    assert.match(d, /darkCell\(k, true\);[\s\S]*save\(\);\s*if \(!remaining\(\)\) \{ S\.phase = 'between'/);
+    assert.match(fnSrc('resume'), /if \(!remaining\(\)\) \{ S\.phase = 'between'; setTimeout\(endRound/);
+});
+
+test('db-jeopardy.js: lo stesso fatto non torna in due categorie (doppioni tolti il 2 dicembre 2026)', () => {
+    const qs = jeopardyData.flatMap((c) => c.questions.map((q) => q.question));
+    const count = (re) => qs.filter((q) => re.test(q)).length;
+    assert.equal(count(/miglior marcatore (di sempre|di tutti i tempi).*Serie A|Serie A.*274 gol/), 1, 'Piola');
+    assert.equal(count(/Nazionale italiana.*35 gol|miglior marcatore (nella storia|della storia) della Nazionale/), 1, 'Riva');
+    assert.equal(count(/13 gol|Fontaine/), 1, 'Fontaine');
+    assert.equal(count(/presenze (nella storia della|in) Serie A/), 1, 'Buffon 657');
+    assert.equal(count(/Ogni quanti anni si (gioca|disputa) il Mondiale/), 1);
+    assert.equal(count(/VAR.*Serie A/), 1);
+    assert.equal(count(/Maracanazo|Maracanaço/), 1);
+    assert.equal(count(/Guttmann/), 1);
+    assert.equal(count(/Miracolo di Berna/), 1);
+});

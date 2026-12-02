@@ -170,7 +170,13 @@
         return { albo: albo, rec: r };
     }
 
+    /** Testo dopo "Svela la parola": se la catena resta aperta la palla passa, se era l'ultima parola si chiude e basta */
+    function giveUpText(w, open, next, nextHost) {
+        return 'Svelata: era «' + w + '». Nessun punto' + (open ? ', palla a ' + next + ', telefono a ' + nextHost + '.' : ': catena chiusa.');
+    }
+
     var core = {
+        giveUpText: giveUpText,
         norm: norm, distance: distance, matches: matches, bare: bare, initialShown: initialShown,
         valueOf: valueOf, revealNext: revealNext, frontier: frontier, chainKey: chainKey,
         checkSave: checkSave, hookFrom: hookFrom, pairKey: pairKey, alboAdd: alboAdd, SAVE_TTL: SAVE_TTL,
@@ -671,8 +677,10 @@
         hook3d(i, from);
         QZ.sound.whoosh();
         G.turn = 1 - G.turn;
-        setFeed('Svelata: era «' + word(i) + '». Nessun punto, palla a ' + team().name + ', telefono a ' + host().name + '.', 'bad');
-        if (frontier(G.solved).top >= 0) needPass();
+        // l'ultima parola svelata chiude la catena: niente "palla a..." per una catena finita
+        var open = frontier(G.solved).top >= 0;
+        setFeed(giveUpText(word(i), open, team().name, host().name), 'bad');
+        if (open) needPass();
         afterMove(true);
     }
 

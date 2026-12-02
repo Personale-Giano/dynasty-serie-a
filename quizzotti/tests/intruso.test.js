@@ -177,6 +177,21 @@ test('Intruso del giorno: un round aggiunto al database cambia al massimo i gior
     assert.ok(changed <= 6, `cambiati ${changed} giorni su 60`);
 });
 
+test('Intruso del giorno: i giorni gia\' giocati restano uguali (revisioni del database comprese)', () => {
+    // fotografia presa il 2 dicembre 2026: chi li ha giocati deve ritrovare gli stessi round
+    const giocati = {
+        '2026-11-27': ['Totti', 'Klopp', 'Platini', 'Servette', 'Tevez'],
+        '2026-11-28': ['Boban', 'Anderlecht', 'Allegri', 'Nesta', 'Osimhen'],
+        '2026-11-29': ['Totti', 'Recoba', 'Spalletti', 'Bentegodi', 'Altafini'],
+        '2026-11-30': ['Benzema', 'Kroos', 'Ancelotti', 'Juventus', 'Van Nistelrooy'],
+        '2026-12-01': ['Pirlo', 'Michael Laudrup', 'Allegri', 'Balotelli', 'Chiellini'],
+        '2026-12-02': ['Reus', 'Guardiola', 'Džeko', 'Ribéry', 'Il 10 della Juventus']
+    };
+    for (const [ymd, odds] of Object.entries(giocati)) {
+        assert.deepEqual(G.dailyRounds(intrusoRounds, ymd).map((r) => r.odd), odds, ymd);
+    }
+});
+
 test('Intruso del giorno: quadratini e ritmo', () => {
     assert.equal(G.dailyGrid(['ok', 'bad', 'time', 'ok']), '🟩🟥⬛🟩⬛', 'i round non giocati sono neri');
     assert.equal(G.dailyGrid([]), '⬛⬛⬛⬛⬛');

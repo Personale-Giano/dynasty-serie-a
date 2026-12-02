@@ -117,7 +117,7 @@ const playersDatabase = [
   { name: "Alberto Dossena", role: "DIF", team: "Como", value: 5, nation: "Italia", continent: "Europa", league: "Serie A", born: 1998 },
   { name: "Ivan Smolčić", role: "DIF", team: "Como", value: 4, nation: "Croazia", continent: "Europa", league: "Serie A", born: 2000 },
   { name: "Marc-Oliver Kempf", role: "DIF", team: "Como", value: 4, nation: "Germania", continent: "Europa", league: "Serie A", born: 1995 },
-  { name: "Willy Kambwala", role: "DIF", team: "Como", value: 3, nation: "RD del Congo", continent: "Africa", league: "Serie A", born: 2004 },
+  { name: "Willy Kambwala", role: "DIF", team: "Como", value: 3, nation: "RD Congo", continent: "Africa", league: "Serie A", born: 2004 },
   { name: "Edoardo Goldaniga", role: "DIF", team: "Como", value: 2, nation: "Italia", continent: "Europa", league: "Serie A", born: 1993 },
   { name: "Mauro Vigorito", role: "POR", team: "Como", value: 0.5, nation: "Italia", continent: "Europa", league: "Serie A", born: 1990 },
   // Fiorentina
@@ -1041,7 +1041,7 @@ const playersDatabase = [
   { name: "Steven Benda", role: "POR", team: "Nottingham Forest", value: 1, nation: "Germania", continent: "Europa", league: "Premier League", born: 1998 },
   // Sunderland
   { name: "Brian Brobbey", role: "ATT", team: "Sunderland", value: 50, nation: "Paesi Bassi", continent: "Europa", league: "Premier League", born: 2002 },
-  { name: "Noah Sadiki", role: "CEN", team: "Sunderland", value: 40, nation: "RD del Congo", continent: "Africa", league: "Premier League", born: 2004 },
+  { name: "Noah Sadiki", role: "CEN", team: "Sunderland", value: 40, nation: "RD Congo", continent: "Africa", league: "Premier League", born: 2004 },
   { name: "Habib Diarra", role: "CEN", team: "Sunderland", value: 35, nation: "Senegal", continent: "Africa", league: "Premier League", born: 2004 },
   { name: "Enzo Le Fée", role: "CEN", team: "Sunderland", value: 30, nation: "Francia", continent: "Europa", league: "Premier League", born: 2000 },
   { name: "Malick Fofana", role: "ATT", team: "Sunderland", value: 30, nation: "Belgio", continent: "Europa", league: "Premier League", born: 2005 },
@@ -1057,7 +1057,7 @@ const playersDatabase = [
   { name: "Wilson Isidor", role: "ATT", team: "Sunderland", value: 18, nation: "Haiti", continent: "Nordamerica", league: "Premier League", born: 2000 },
   { name: "Omar Alderete", role: "DIF", team: "Sunderland", value: 10, nation: "Paraguay", continent: "Sudamerica", league: "Premier League", born: 1996 },
   { name: "Granit Xhaka", role: "CEN", team: "Sunderland", value: 8, nation: "Svizzera", continent: "Europa", league: "Premier League", born: 1992 },
-  { name: "Jules Ahoka", role: "CEN", team: "Sunderland", value: 7, nation: "RD del Congo", continent: "Africa", league: "Premier League", born: 2006 },
+  { name: "Jules Ahoka", role: "CEN", team: "Sunderland", value: 7, nation: "RD Congo", continent: "Africa", league: "Premier League", born: 2006 },
   { name: "Romaine Mundle", role: "ATT", team: "Sunderland", value: 5, nation: "Inghilterra", continent: "Europa", league: "Premier League", born: 2003 },
   { name: "Reinildo", role: "DIF", team: "Sunderland", value: 4, nation: "Mozambico", continent: "Africa", league: "Premier League", born: 1994 },
   { name: "Jocelin Ta Bi", role: "ATT", team: "Sunderland", value: 3, nation: "Costa d'Avorio", continent: "Africa", league: "Premier League", born: 2005 },
@@ -1909,7 +1909,7 @@ const playersDatabase = [
   { name: "Dominik Kohr", role: "DIF", team: "Mainz", value: 2, nation: "Germania", continent: "Europa", league: "Bundesliga", born: 1994 },
   { name: "Lee Jae-sung", role: "CEN", team: "Mainz", value: 2, nation: "Corea del Sud", continent: "Asia", league: "Bundesliga", born: 1992 },
   { name: "Sheraldo Becker", role: "ATT", team: "Mainz", value: 2, nation: "Suriname", continent: "Nordamerica", league: "Bundesliga", born: 1995 },
-  { name: "Silas", role: "ATT", team: "Mainz", value: 2, nation: "Repubblica Democratica del Congo", continent: "Africa", league: "Bundesliga", born: 1998 },
+  { name: "Silas", role: "ATT", team: "Mainz", value: 2, nation: "RD Congo", continent: "Africa", league: "Bundesliga", born: 1998 },
   { name: "Sota Kawasaki", role: "CEN", team: "Mainz", value: 2, nation: "Giappone", continent: "Asia", league: "Bundesliga", born: 2001 },
   { name: "Phillipp Mwene", role: "DIF", team: "Mainz", value: 1.5, nation: "Austria", continent: "Europa", league: "Bundesliga", born: 1994 },
   { name: "Danny da Costa", role: "DIF", team: "Mainz", value: 1, nation: "Germania", continent: "Europa", league: "Bundesliga", born: 1993 },
@@ -2639,7 +2639,7 @@ const playersDatabase = [
   { name: "Tolu Arokodare", role: "ATT", team: "Ajax", value: 22, nation: "Nigeria", continent: "Africa", league: "Eredivisie", born: 2000 },
   { name: "Marcos Leonardo", role: "ATT", team: "Ajax", value: 16, nation: "Brasile", continent: "Sudamerica", league: "Eredivisie", born: 2003 },
   { name: "Youri Baas", role: "DIF", team: "Ajax", value: 16, nation: "Paesi Bassi", continent: "Europa", league: "Eredivisie", born: 2003 },
-  { name: "Jorthy Mokio", role: "CEN", team: "Ajax", value: 15, nation: "Repubblica Democratica del Congo", continent: "Africa", league: "Eredivisie", born: 2008 },
+  { name: "Jorthy Mokio", role: "CEN", team: "Ajax", value: 15, nation: "RD Congo", continent: "Africa", league: "Eredivisie", born: 2008 },
   { name: "Viktor Tsygankov", role: "ATT", team: "Ajax", value: 15, nation: "Ucraina", continent: "Europa", league: "Eredivisie", born: 1997 },
   { name: "Oscar Gloukh", role: "CEN", team: "Ajax", value: 13, nation: "Israele", continent: "Europa", league: "Eredivisie", born: 2004 },
   { name: "Julian Brandt", role: "CEN", team: "Ajax", value: 12, nation: "Germania", continent: "Europa", league: "Eredivisie", born: 1996 },
@@ -2709,9 +2709,9 @@ const playersDatabase = [
   { name: "Bart Nieuwkoop", role: "DIF", team: "Feyenoord", value: 1.5, nation: "Paesi Bassi", continent: "Europa", league: "Eredivisie", born: 1996 },
   // Groningen
   { name: "Jacob Ondrejka", role: "ATT", team: "Groningen", value: 6, nation: "Svezia", continent: "Europa", league: "Eredivisie", born: 2002 },
-  { name: "Hans Hateboer", role: "DIF", team: "Groningen", value: 1.5, nation: "Olanda", continent: "Europa", league: "Eredivisie", born: 1994 },
+  { name: "Hans Hateboer", role: "DIF", team: "Groningen", value: 1.5, nation: "Paesi Bassi", continent: "Europa", league: "Eredivisie", born: 1994 },
   // NEC Nijmegen
-  { name: "Perr Schuurs", role: "DIF", team: "NEC Nijmegen", value: 1, nation: "Olanda", continent: "Europa", league: "Eredivisie", born: 1999 },
+  { name: "Perr Schuurs", role: "DIF", team: "NEC Nijmegen", value: 1, nation: "Paesi Bassi", continent: "Europa", league: "Eredivisie", born: 1999 },
   // PSV
   { name: "Ricardo Pepi", role: "ATT", team: "PSV", value: 30, nation: "Stati Uniti", continent: "Nordamerica", league: "Eredivisie", born: 2003 },
   { name: "Paul Wanner", role: "CEN", team: "PSV", value: 22, nation: "Austria", continent: "Europa", league: "Eredivisie", born: 2005 },
@@ -2831,7 +2831,7 @@ const playersDatabase = [
   { name: "Ayumu Yokoyama", role: "ATT", team: "Genk", value: 3, nation: "Giappone", continent: "Asia", league: "Pro League", born: 2003 },
   { name: "Christiaan Ravych", role: "DIF", team: "Genk", value: 3, nation: "Belgio", continent: "Europa", league: "Pro League", born: 2002 },
   { name: "Junya Ito", role: "ATT", team: "Genk", value: 3, nation: "Giappone", continent: "Asia", league: "Pro League", born: 1993 },
-  { name: "Joris Kayembe", role: "DIF", team: "Genk", value: 2, nation: "Repubblica Democratica del Congo", continent: "Africa", league: "Pro League", born: 1994 },
+  { name: "Joris Kayembe", role: "DIF", team: "Genk", value: 2, nation: "RD Congo", continent: "Africa", league: "Pro League", born: 1994 },
   { name: "Nikolas Sattlberger", role: "CEN", team: "Genk", value: 2, nation: "Austria", continent: "Europa", league: "Pro League", born: 2004 },
   { name: "Tobias Lawal", role: "POR", team: "Genk", value: 1.5, nation: "Austria", continent: "Europa", league: "Pro League", born: 2000 },
   { name: "Hendrik Van Crombrugge", role: "POR", team: "Genk", value: 0.5, nation: "Belgio", continent: "Europa", league: "Pro League", born: 1993 },
@@ -3001,7 +3001,7 @@ const playersDatabase = [
   // Gençlerbirliği
   { name: "Cheikh Niasse", role: "CEN", team: "Gençlerbirliği", value: 2, nation: "Senegal", continent: "Africa", league: "Süper Lig", born: 2000 },
   // Konyaspor
-  { name: "Arthur Masuaku", role: "DIF", team: "Konyaspor", value: 1.5, nation: "RD del Congo", continent: "Africa", league: "Süper Lig", born: 1993 },
+  { name: "Arthur Masuaku", role: "DIF", team: "Konyaspor", value: 1.5, nation: "RD Congo", continent: "Africa", league: "Süper Lig", born: 1993 },
   { name: "Jean-Luc Dompé", role: "ATT", team: "Konyaspor", value: 1.5, nation: "Francia", continent: "Europa", league: "Süper Lig", born: 1995 },
   // Trabzonspor
   { name: "Franculino", role: "ATT", team: "Trabzonspor", value: 22, nation: "Guinea-Bissau", continent: "Africa", league: "Süper Lig", born: 2004 },
@@ -3419,7 +3419,7 @@ const playersDatabase = [
   { name: "Rodrigo Garro", role: "CEN", team: "Corinthians", value: 12, nation: "Argentina", continent: "Sudamerica", league: "Brasileirão", born: 1998 },
   { name: "Matheuzinho", role: "DIF", team: "Corinthians", value: 10, nation: "Brasile", continent: "Sudamerica", league: "Brasileirão", born: 2000 },
   { name: "Matheus Bidu", role: "DIF", team: "Corinthians", value: 8, nation: "Brasile", continent: "Sudamerica", league: "Brasileirão", born: 1999 },
-  { name: "Memphis Depay", role: "ATT", team: "Corinthians", value: 6, nation: "Olanda", continent: "Europa", league: "Brasileirão", born: 1994 },
+  { name: "Memphis Depay", role: "ATT", team: "Corinthians", value: 6, nation: "Paesi Bassi", continent: "Europa", league: "Brasileirão", born: 1994 },
   { name: "Kaio César", role: "ATT", team: "Corinthians", value: 5, nation: "Brasile", continent: "Sudamerica", league: "Brasileirão", born: 2004 },
   { name: "Raniele", role: "CEN", team: "Corinthians", value: 4, nation: "Brasile", continent: "Sudamerica", league: "Brasileirão", born: 1996 },
   { name: "Jesse Lingard", role: "CEN", team: "Corinthians", value: 1.5, nation: "Inghilterra", continent: "Europa", league: "Brasileirão", born: 1992 },
@@ -3756,7 +3756,7 @@ const playersDatabase = [
   { name: "Federico Ravaglia", role: "POR", team: "Watford", value: 5, nation: "Italia", continent: "Europa", league: "Championship", born: 1999 },
   { name: "Jordan Zemura", role: "DIF", team: "Watford", value: 5, nation: "Zimbabwe", continent: "Africa", league: "Championship", born: 1999 },
   { name: "Martin Payero", role: "CEN", team: "Watford", value: 5, nation: "Argentina", continent: "Sudamerica", league: "Championship", born: 1998 },
-  { name: "Stephy Mavididi", role: "ATT", team: "Watford", value: 5, nation: "RD del Congo", continent: "Africa", league: "Championship", born: 1998 },
+  { name: "Stephy Mavididi", role: "ATT", team: "Watford", value: 5, nation: "RD Congo", continent: "Africa", league: "Championship", born: 1998 },
   { name: "Iker Bravo", role: "ATT", team: "Watford", value: 4, nation: "Spagna", continent: "Europa", league: "Championship", born: 2005 },
   // West Ham
   { name: "Jarrod Bowen", role: "ATT", team: "West Ham", value: 30, nation: "Inghilterra", continent: "Europa", league: "Championship", born: 1996 },
@@ -3773,7 +3773,7 @@ const playersDatabase = [
   { name: "Manor Solomon", role: "ATT", team: "West Ham", value: 10, nation: "Israele", continent: "Europa", league: "Championship", born: 1999 },
   { name: "Tomáš Souček", role: "CEN", team: "West Ham", value: 6, nation: "Repubblica Ceca", continent: "Europa", league: "Championship", born: 1995 },
   { name: "Alphonse Areola", role: "POR", team: "West Ham", value: 3, nation: "Francia", continent: "Europa", league: "Championship", born: 1993 },
-  { name: "Joël Veltman", role: "DIF", team: "West Ham", value: 1, nation: "Olanda", continent: "Europa", league: "Championship", born: 1992 },
+  { name: "Joël Veltman", role: "DIF", team: "West Ham", value: 1, nation: "Paesi Bassi", continent: "Europa", league: "Championship", born: 1992 },
   { name: "Maxwel Cornet", role: "ATT", team: "West Ham", value: 1, nation: "Costa d'Avorio", continent: "Africa", league: "Championship", born: 1996 },
   // Wolverhampton
   { name: "André", role: "CEN", team: "Wolverhampton", value: 25, nation: "Brasile", continent: "Sudamerica", league: "Championship", born: 2001 },
@@ -3852,7 +3852,7 @@ const playersDatabase = [
   { name: "Facundo Pellistri", role: "ATT", team: "Panathinaikos", value: 5, nation: "Uruguay", continent: "Sudamerica", league: "Altro", born: 2001 },
   { name: "Iñaki Peña", role: "POR", team: "Panathinaikos", value: 4, nation: "Spagna", continent: "Europa", league: "Altro", born: 1999 },
   { name: "Cyriel Dessers", role: "ATT", team: "Panathinaikos", value: 3, nation: "Nigeria", continent: "Africa", league: "Altro", born: 1994 },
-  { name: "Stefan de Vrij", role: "DIF", team: "Panathinaikos", value: 3, nation: "Olanda", continent: "Europa", league: "Altro", born: 1992 },
+  { name: "Stefan de Vrij", role: "DIF", team: "Panathinaikos", value: 3, nation: "Paesi Bassi", continent: "Europa", league: "Altro", born: 1992 },
   // PAOK
   { name: "Kristijan Jakić", role: "CEN", team: "PAOK", value: 5, nation: "Croazia", continent: "Europa", league: "Altro", born: 1997 },
   { name: "Dimitrios Giannoulis", role: "DIF", team: "PAOK", value: 4, nation: "Grecia", continent: "Europa", league: "Altro", born: 1995 },
@@ -3860,7 +3860,7 @@ const playersDatabase = [
   // Peñarol
   { name: "Germán Pezzella", role: "DIF", team: "Peñarol", value: 0.5, nation: "Argentina", continent: "Sudamerica", league: "Altro", born: 1991 },
   // Salisburgo
-  { name: "Haris Tabaković", role: "ATT", team: "Salisburgo", value: 4, nation: "Bosnia-Erzegovina", continent: "Europa", league: "Altro", born: 1994 },
+  { name: "Haris Tabaković", role: "ATT", team: "Salisburgo", value: 4, nation: "Bosnia ed Erzegovina", continent: "Europa", league: "Altro", born: 1994 },
   // Shabab Al Ahli
   { name: "Wout Faes", role: "DIF", team: "Shabab Al Ahli", value: 10, nation: "Belgio", continent: "Europa", league: "Altro", born: 1998 },
   // Shakhtar Donetsk

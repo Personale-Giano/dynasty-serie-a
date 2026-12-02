@@ -305,11 +305,11 @@ V['Americhe'] = {
 };
 
 V['Scritte sul petto'] = {
-    // Juventus: Ariston 1981-89, Upim 1989-92, Sony 1995-98, Jeep dal 2012; Milan: Ennedue 1982-84, Mediolanum anni '80-'90,
+    // Juventus: Ariston 1981-89, Upim 1989-92, Sony 1995-98, Jeep dal 2012; Milan: Hitachi 1982-83, Mediolanum anni '80-'90,
     // Opel 1994-2006, Emirates dal 2010; Inter: FitGar 1991-92, Pirelli 1995-2021, Paramount+ 2023-24, Betsson dal 2024;
     // Napoli: Buitoni 1985-88, Mars 1988-91, Voiello anni '90, Lete 2004-22
     g: ['JUV', 'MIL', 'INT', 'NAP'],
-    a: { Ariston: 'JUV', Upim: 'JUV', Sony: 'JUV', Jeep: 'JUV', Ennedue: 'MIL', Mediolanum: 'MIL', Opel: 'MIL', Emirates: 'MIL',
+    a: { Ariston: 'JUV', Upim: 'JUV', Sony: 'JUV', Jeep: 'JUV', Hitachi: 'MIL', Mediolanum: 'MIL', Opel: 'MIL', Emirates: 'MIL',
         FitGar: 'INT', Pirelli: 'INT', 'Paramount+': 'INT', Betsson: 'INT', Buitoni: 'NAP', Mars: 'NAP', Voiello: 'NAP', Lete: 'NAP' },
     t: [{ nome: 'Marchi di automobili', membri: ['Jeep', 'Opel'] }]
 };

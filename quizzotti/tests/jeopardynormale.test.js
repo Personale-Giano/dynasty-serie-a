@@ -100,3 +100,18 @@ test('db-jeopardynormale.js: niente domande a scelta tra due (acida o basica, pr
         }
     }
 });
+
+test('db-jeopardynormale.js: nella stessa categoria nessuna risposta ripetuta sullo stesso fatto', () => {
+    // stessa risposta e stesso anno nella stessa categoria = la stessa domanda detta in due modi
+    const norm = (s) => s.replace(/\s*\(.*?\)\s*/g, ' ').trim().toLowerCase();
+    for (const cat of jeopardyNormaleData) {
+        const seen = new Map();
+        for (const q of cat.questions) {
+            for (const y of q.question.match(/\b(?:1[89]|20)\d\d\b/g) || []) {
+                const k = norm(q.answer) + '|' + y;
+                assert.ok(!seen.has(k), `${cat.category}: «${seen.get(k)}» e «${q.question}»`);
+                seen.set(k, q.question);
+            }
+        }
+    }
+});

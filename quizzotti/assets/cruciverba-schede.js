@@ -1487,6 +1487,7 @@ const cruciverbaSchede = [
 ];
 
 const cruciverbaErrata = {
+  DAZN: "La piattaforma streaming con tutta la Serie A dal 2021",
   KOSTIC: "Filip, esterno serbo dell'Eintracht campione di Europa League 2022",
   WANDA: "Nara, procuratrice di Icardi ai tempi dell'Inter"
 };

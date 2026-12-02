@@ -653,6 +653,7 @@
        TELEFONO
        ================================================================== */
     var sheetKey = '', saveT = 0, dirty = false, sending = false, finalSent = false, recorded = false;
+    var saveFlight = Promise.resolve();
 
     function letterOk(txt, L) {
         var s = String(txt).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
@@ -730,15 +731,20 @@
             dirty = false;
             return Promise.resolve();
         }
-        if ((!dirty && !force) || sending) return Promise.resolve();
+        /* con force (Stop!) si aspetta il salvataggio in viaggio e poi si salva
+         * di nuovo: altrimenti lo stop partiva prima delle ultime risposte e il
+         * server diceva che le caselle non erano tutte piene. */
+        if (sending) return force ? saveFlight.then(function () { return save(true); }) : Promise.resolve();
+        if (!dirty && !force) return Promise.resolve();
         sending = true;
         dirty = false;
         $('#p-saved').textContent = 'Salvo…';
-        return window.fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ a: 'answer', code: code, tok: tok, answers: answersNow() }) })
+        saveFlight = window.fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ a: 'answer', code: code, tok: tok, answers: answersNow() }) })
             .then(function (r) { return r.json(); })
             .then(function (d) { $('#p-saved').textContent = d.err ? d.err : 'Risposte salvate ✓'; })
             .catch(function () { dirty = true; $('#p-saved').textContent = 'Connessione assente: riprovo'; })
             .then(function () { sending = false; if (dirty) { clearTimeout(saveT); saveT = setTimeout(function () { save(false); }, 800); } });
+        return saveFlight;
     }
 
     function markField(input) {

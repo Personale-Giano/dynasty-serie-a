@@ -398,11 +398,25 @@
         });
     });
 
+    /**
+     * Risultati rimasti in sospeso (partita finita senza rete): si mandano e,
+     * se ne arriva almeno uno, la classifica si ridisegna con i punti nuovi.
+     */
+    function flushPending() {
+        if (!LG.pending().length) { refresh(); return; }
+        LG.flush().then(function (r) {
+            refresh();
+            if (r && r.sent) QZ.toast('Risultato in sospeso arrivato in classifica', { icon: 'check' });
+        });
+    }
     // tornando sulla pagina (dopo aver giocato in un'altra scheda) la classifica si aggiorna
-    document.addEventListener('visibilitychange', function () { if (!document.hidden) refresh(); });
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) flushPending(); });
+    // torna la rete: parte subito quello che era rimasto indietro
+    window.addEventListener('online', flushPending);
 
     /* ---------- Avvio ---------- */
     paintMine();
     if (code) openLeague(code);
+    if (LG.pending().length) flushPending();
     else if (params.get('c')) { $('#g-badge').innerHTML = QZ.icon('x'); QZ.show('s-gone'); }
 })();

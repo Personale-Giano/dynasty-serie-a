@@ -249,3 +249,20 @@ test('3D: il JS aggancia la maglia giusta, accende la catena chiusa ed è protet
     assert.match(js, /\$\('#chain'\)\.classList\.toggle\('is-complete', G\.state === 'done'\)/);
     assert.match(js, /QZ\.fx\.shake\(rowEl\(i\)\)/, 'l\'errore fa tremare la tessera');
 });
+
+/* ---------------- Dicembre 2026 ---------------- */
+
+test('svelare l\'ultima parola chiude la catena: niente "palla a..." in un messaggio di catena finita', () => {
+    const open = C.giveUpText('ORO', true, 'Casa', 'Ospiti');
+    assert.match(open, /^Svelata: era «ORO»\. Nessun punto, palla a Casa, telefono a Ospiti\.$/);
+    const closed = C.giveUpText('ORO', false, 'Casa', 'Ospiti');
+    assert.match(closed, /catena chiusa\.$/);
+    assert.doesNotMatch(closed, /palla a|telefono a/);
+});
+
+test('db-catena.js: le catene nuove in fondo non riusano coppie di prima e ultima parola delle vecchie', () => {
+    assert.ok(chains.length >= 113, `catene: ${chains.length}`);
+    const tail = chains.slice(102).map((c) => c.words[0] + '>' + c.words[7]);
+    const head = new Set(chains.slice(0, 102).map((c) => c.words[0] + '>' + c.words[7]));
+    tail.forEach((k) => assert.ok(!head.has(k), k));
+});

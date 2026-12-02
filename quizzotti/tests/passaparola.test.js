@@ -100,3 +100,16 @@ test('Passaparola.html: carica motore, database e gioco, ha la ruota e i tasti',
     assert.match(html, /assets\/games\/passaparola\.js/);
     for (const id of ['ring', 'clue', 'ok-btn', 'ko-btn', 'pass-btn', 'guess', 'go-btn', 'end-host']) assert.match(html, new RegExp(`id="${id}"`), id);
 });
+
+/* Dicembre 2026: casi limite del turno (controllati sul sorgente: la parte col DOM non gira in Node). */
+test('passaparola.js: tempo scaduto durante la pausa della giusta, partita ripresa col tempo vero', () => {
+    const js = fs.readFileSync(path.join(root, 'assets', 'games', 'passaparola.js'), 'utf8');
+    // dopo «Tempo!» la lettera dopo non deve riapparire, ne' si puo' giudicare per chi ha finito
+    assert.match(js, /S\.phase === 'wait' && cur\(\) === p && !p\.done\) \{ S\.phase = 'play'; showLetter\(\);/);
+    assert.match(js, /function judge\(kind\) \{\s*if \(S\.phase !== 'play' \|\| cur\(\)\.done\) return;/);
+    // il salvataggio dopo ogni risposta (e a scheda nascosta) porta il tempo del cronometro
+    assert.match(js, /syncTime\(\);\s*save\(\);/);
+    assert.match(js, /addEventListener\('pagehide', saveNow\)/);
+    // chiusa a mano mentre il turno passava: niente schermata del turno sopra la classifica
+    assert.match(js, /if \(S\.phase === 'done'\) return;\s*\/\/ chiusa a mano/);
+});

@@ -60,13 +60,25 @@ test('le schede pubblicate non sono cambiate (impronta sha256)', () => {
     const PUBBLICATE = [
         { fino: 42, sha256: '38c50cf59d8bda38279c1d411d61701939a453f7ff02c6da49c29a0cbc296799' },
         { fino: 52, sha256: '0c96ae9554c58740932b454db6595fd080d3ebccab542164c30516ad7197dcf0' },
-        { fino: 100, sha256: '5839d9dbf3cc10f5ffab904cf3636bbad24a9eed410c1995f95bbfbf4a556c48' }
+        // 2 dicembre 2026: N° 98, l'etichetta «Club del Nord sul mare» valeva anche per l'Hansa Rostock (sul Baltico):
+        // ora e' «Club del Nord dell'ex Germania Ovest». Solo testo dell'etichetta, nomi e ordine identici.
+        // 2 dicembre 2026: N° 76, «Ennedue» non e' mai stato sponsor di maglia del Milan (era Hitachi nel 1982-83).
+        { fino: 100, sha256: 'f9bcb3587c8e0bc3b9ba6e19875abf95a1bcf619b157b5e129646508ed0222d6' }
     ];
     for (const { fino, sha256 } of PUBBLICATE) {
         assert.ok(quattroSchede.length >= fino, `mancano schede: erano ${fino}`);
         const got = crypto.createHash('sha256').update(JSON.stringify(quattroSchede.slice(0, fino))).digest('hex');
         assert.equal(got, sha256, `le schede N° 1-${fino} sono cambiate rispetto a quelle pubblicate`);
     }
+});
+
+test('N° 98: l\'Hansa Rostock (sul Baltico, ex DDR) non soddisfa l\'etichetta del gruppo di Amburgo e Brema', () => {
+    const p = quattroSchede[97];
+    const nord = p.gruppi.find((g) => g.voci.includes('Amburgo'));
+    const est = p.gruppi.find((g) => g.voci.includes('Hansa Rostock'));
+    assert.match(nord.nome, /Ovest/);
+    assert.doesNotMatch(nord.nome, /mare/i);
+    assert.match(est.nome, /Est/);
 });
 
 test('ogni tema ha almeno cinque schede', () => {

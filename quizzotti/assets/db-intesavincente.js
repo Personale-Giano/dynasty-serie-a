@@ -244,7 +244,7 @@ const wordDecks = {
     "Batti e ribatti", "Scavetto", "Sforbiciata", "Girata", "Spizzata", "Sponda",
     "Velo", "Uno-due", "Sovrapposizione", "Diagonale", "Raddoppio", "Chiusura",
     "Baricentro", "Zona mista", "Ammonizione", "Fallo di reazione", "Trattenuta", "Sgambetto",
-    "Gamba tesa", "Perdita di tempo", "Monitor a bordo campo", "Designatore", "Lissone", "Fluidificante",
+    "Gamba tesa", "Perdita di tempo", "Monitor a bordo campo", "Designatore", "Fluidificante",
     "Incontrista", "Tornante", "Prima punta", "Jolly", "Secondo portiere", "Dodicesimo uomo",
     "Uomo partita", "4-2-3-1", "3-4-3", "5-3-2", "Mister", "Rimonta",
     "Goleada", "Cappotto", "Manita", "Corto muso", "Fattore campo", "Bestia nera",

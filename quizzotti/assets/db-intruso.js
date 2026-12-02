@@ -7,6 +7,8 @@
    niente risultati della stagione in corso, niente notizie di mercato.
    Revisione contenuti: novembre 2026. Il 26 novembre 2026 aggiunti 136 round
    (90 difficili e 46 medi), con intrusi variati: tra i nuovi nessuno compare piu' di due volte.
+   Revisione del 2 dicembre 2026: +34 round (soprattutto facili, la fascia piu' povera),
+   tre etichette di difficolta' corrette, fatti del 2026 verificati. Totale: 461 round.
    ========================================================================== */
 
 const intrusoRounds = [
@@ -27,7 +29,7 @@ const intrusoRounds = [
     { cat: "Club", diff: 1, items: ["Thomas Müller", "Lahm", "Robben", "Ribéry", "Lewandowski", "Reus"], odd: "Reus", rule: "Hanno giocato tutti nel Bayern Monaco", why: "Reus è il simbolo del Borussia Dortmund: col Bayern solo da avversario." },
     { cat: "Club", diff: 2, items: ["Cruijff", "Van Basten", "Bergkamp", "Kluivert", "Seedorf", "Gullit"], odd: "Gullit", rule: "Hanno giocato tutti nell'Ajax", why: "Gullit in Olanda ha giocato con Haarlem, Feyenoord e PSV: l'Ajax mai." },
     { cat: "Club", diff: 2, items: ["Zidane", "Figo", "Ronaldo il Fenomeno", "Beckham", "Raúl", "Rivaldo"], odd: "Rivaldo", rule: "Hanno giocato tutti nel Real Madrid", why: "Rivaldo in Spagna è stato del Barcellona (e prima del Deportivo)." },
-    { cat: "Club", diff: 3, items: ["Figo", "Ronaldo il Fenomeno", "Michael Laudrup", "Luis Enrique", "Schuster", "Xavi"], odd: "Xavi", rule: "Hanno giocato sia nel Barcellona sia nel Real Madrid", why: "Xavi è stato blaugrana e basta, prima di chiudere in Qatar." },
+    { cat: "Club", diff: 2, items: ["Figo", "Ronaldo il Fenomeno", "Michael Laudrup", "Luis Enrique", "Schuster", "Xavi"], odd: "Xavi", rule: "Hanno giocato sia nel Barcellona sia nel Real Madrid", why: "Xavi è stato blaugrana e basta, prima di chiudere in Qatar." },
     { cat: "Club", diff: 2, items: ["Buffon", "Cannavaro", "Thuram", "Crespo", "Verón", "Batistuta"], odd: "Batistuta", rule: "Hanno giocato tutti nel Parma", why: "Batistuta da Firenze passò alla Roma: il Parma l'ha visto solo da avversario." },
     { cat: "Club", diff: 2, items: ["Vialli", "Mancini", "Vierchowod", "Pagliuca", "Gullit", "Roberto Baggio"], odd: "Roberto Baggio", rule: "Hanno giocato tutti nella Sampdoria", why: "Baggio ha girato mezza Serie A, ma a Genova non è mai passato." },
     { cat: "Club", diff: 2, items: ["Pulici", "Graziani", "Lentini", "Belotti", "Valentino Mazzola", "Del Piero"], odd: "Del Piero", rule: "Hanno giocato tutti nel Torino", why: "Del Piero a Torino sì, ma sull'altra sponda del derby." },
@@ -56,7 +58,7 @@ const intrusoRounds = [
     { cat: "Club", diff: 1, items: ["Messi", "Ronaldinho", "Xavi", "Iniesta", "Neymar", "Cristiano Ronaldo"], odd: "Cristiano Ronaldo", rule: "Hanno giocato tutti nel Barcellona", why: "Cristiano al Camp Nou ci andava solo per i Clásico, col Real." },
 
     /* ---------- Squadre di una carriera ---------- */
-    { cat: "Carriere", diff: 2, items: ["Sporting Lisbona", "Manchester United", "Real Madrid", "Juventus", "Al-Nassr", "Barcellona"], odd: "Barcellona", rule: "Squadre in cui ha giocato Cristiano Ronaldo", why: "Il Barcellona era l'avversario di sempre di Cristiano, mai la sua squadra." },
+    { cat: "Carriere", diff: 1, items: ["Sporting Lisbona", "Manchester United", "Real Madrid", "Juventus", "Al-Nassr", "Barcellona"], odd: "Barcellona", rule: "Squadre in cui ha giocato Cristiano Ronaldo", why: "Il Barcellona era l'avversario di sempre di Cristiano, mai la sua squadra." },
     { cat: "Carriere", diff: 2, items: ["Cruzeiro", "PSV", "Barcellona", "Inter", "Real Madrid", "Juventus"], odd: "Juventus", rule: "Squadre in cui ha giocato Ronaldo il Fenomeno", why: "Il Fenomeno in Italia ha giocato con Inter e Milan, la Juve no." },
     { cat: "Carriere", diff: 2, items: ["Vicenza", "Fiorentina", "Juventus", "Milan", "Bologna", "Roma"], odd: "Roma", rule: "Squadre in cui ha giocato Roberto Baggio", why: "Baggio ha fatto anche Inter e Brescia, ma alla Roma non ci è mai arrivato." },
     { cat: "Carriere", diff: 2, items: ["Torino", "Atalanta", "Juventus", "Atlético Madrid", "Lazio", "Real Madrid"], odd: "Real Madrid", rule: "Squadre in cui ha giocato Christian Vieri", why: "A Madrid Vieri ci ha giocato, ma con l'Atlético: un anno da capocannoniere della Liga." },
@@ -138,7 +140,7 @@ const intrusoRounds = [
     { cat: "Mondiali", diff: 1, items: ["Brasile", "Germania", "Italia", "Argentina", "Uruguay", "Olanda"], odd: "Olanda", rule: "Hanno vinto almeno un Mondiale", why: "L'Olanda ha perso tre finali: 1974, 1978 e 2010." },
     { cat: "Mondiali", diff: 2, items: ["Olanda", "Ungheria", "Cecoslovacchia", "Svezia", "Croazia", "Spagna"], odd: "Spagna", rule: "Hanno perso una finale mondiale senza mai vincerne una", why: "La Spagna le sue finali le ha vinte tutte e due, nel 2010 e nel 2026." },
     { cat: "Mondiali", diff: 1, items: ["Italia", "Messico", "Francia", "Germania", "Brasile", "Portogallo"], odd: "Portogallo", rule: "Hanno ospitato un Mondiale", why: "Il Portogallo ha ospitato l'Europeo 2004; il Mondiale ancora mai (toccherà nel 2030, con Spagna e Marocco)." },
-    { cat: "Mondiali", diff: 2, items: ["Messico", "Italia", "Francia", "Germania", "Brasile", "Argentina"], odd: "Argentina", rule: "Hanno ospitato il Mondiale almeno due volte", why: "L'Argentina l'ha ospitato una volta sola, nel 1978 (e l'ha vinto)." },
+    { cat: "Mondiali", diff: 2, items: ["Messico", "Italia", "Francia", "Germania", "Brasile", "Argentina"], odd: "Argentina", rule: "Hanno ospitato il Mondiale almeno due volte", why: "L'Argentina finora l'ha ospitato una volta sola, nel 1978 (e l'ha vinto); nel 2030 avrà solo una partita del centenario." },
     { cat: "Mondiali", diff: 2, items: ["Danimarca", "Grecia", "Cecoslovacchia", "Portogallo", "Spagna", "Inghilterra"], odd: "Inghilterra", rule: "Hanno vinto un Europeo maschile", why: "L'Inghilterra all'Europeo è arrivata in finale, ma la coppa non l'ha mai alzata." },
     { cat: "Mondiali", diff: 2, items: ["Cannavaro", "Pirlo", "Totti", "Buffon", "Grosso", "Vieri"], odd: "Vieri", rule: "Campioni del mondo nel 2006", why: "Vieri saltò il Mondiale tedesco per un infortunio al ginocchio." },
     { cat: "Mondiali", diff: 3, items: ["Zoff", "Gentile", "Scirea", "Tardelli", "Bruno Conti", "Bettega"], odd: "Bettega", rule: "Campioni del mondo nel 1982", why: "Bettega si ruppe il ginocchio a fine 1981 e perse il Mundial." },
@@ -172,7 +174,7 @@ const intrusoRounds = [
 
     /* ---------- Trofei dei club ---------- */
     { cat: "Trofei", diff: 1, items: ["Milan", "Inter", "Juventus", "Porto", "Celtic", "Arsenal"], odd: "Arsenal", rule: "Hanno vinto la Coppa dei Campioni/Champions League", why: "L'Arsenal ci è andato vicino due volte, nel 2006 e nel 2026: due finali, due sconfitte." },
-    { cat: "Trofei", diff: 2, items: ["Verona", "Sampdoria", "Cagliari", "Lazio", "Napoli", "Atalanta"], odd: "Atalanta", rule: "Hanno vinto almeno uno scudetto", why: "L'Atalanta ha vinto un'Europa League, ma lo scudetto ancora no." },
+    { cat: "Trofei", diff: 1, items: ["Verona", "Sampdoria", "Cagliari", "Lazio", "Napoli", "Atalanta"], odd: "Atalanta", rule: "Hanno vinto almeno uno scudetto", why: "L'Atalanta ha vinto un'Europa League, ma lo scudetto ancora no." },
     { cat: "Trofei", diff: 2, items: ["Parma", "Sampdoria", "Fiorentina", "Lazio", "Napoli", "Torino"], odd: "Torino", rule: "Hanno vinto almeno una coppa europea", why: "Il Torino la finale UEFA l'ha persa nel 1992 con l'Ajax, senza perdere una partita." },
     { cat: "Trofei", diff: 2, items: ["Manchester United", "Manchester City", "Chelsea", "Arsenal", "Leicester", "Tottenham"], odd: "Tottenham", rule: "Hanno vinto la Premier League (dal 1992)", why: "Gli Spurs hanno titoli inglesi, ma degli anni '50 e '60: la Premier mai." },
     { cat: "Trofei", diff: 2, items: ["Real Madrid", "Barcellona", "Atlético Madrid", "Valencia", "Deportivo La Coruña", "Villarreal"], odd: "Villarreal", rule: "Hanno vinto la Liga", why: "Il Villarreal ha vinto un'Europa League, ma la Liga mai." },
@@ -261,7 +263,8 @@ const intrusoRounds = [
     /* ---------- Curiosità ---------- */
     { cat: "Curiosità", diff: 2, items: ["Totti", "De Rossi", "Nesta", "Florenzi", "Di Canio", "Pirlo"], odd: "Pirlo", rule: "Sono nati a Roma", why: "Pirlo è bresciano, di Flero." },
     { cat: "Curiosità", diff: 2, items: ["De Boer", "Inzaghi", "Baresi", "Milito", "Laudrup", "Weah"], odd: "Weah", rule: "Cognomi di due fratelli calciatori famosi", why: "George e Timothy Weah sono padre e figlio, non fratelli." },
-    { cat: "Curiosità", diff: 2, items: ["Maldini", "Chiesa", "Weah", "Simeone", "Cruijff", "Inzaghi"], odd: "Inzaghi", rule: "Cognomi di padre e figlio calciatori famosi", why: "Pippo e Simone Inzaghi sono fratelli." },
+    { cat: "Curiosità", diff: 2, items: ["Maldini", "Chiesa", "Weah", "Simeone", "Cruijff", "Inzaghi"], odd: "Inzaghi", rule: "Cognomi di padre e figlio calciatori famosi", why: "Pippo e Simone Inzaghi sono fratelli." }
+,
 
     /* ======================================================================
        Aggiunte di novembre 2026 (stagione 2026-27). Stesse regole di sopra:
@@ -504,7 +507,43 @@ const intrusoRounds = [
     { cat: "Soprannomi", diff: 3, items: ["Die Roten", "Die Werkself", "Die Knappen", "Die Fohlen", "Die Geißböcke", "I Lancieri"], odd: "I Lancieri", rule: "Soprannomi di squadre tedesche", why: "I Lancieri sono gli olandesi dell'Ajax." },
     { cat: "Soprannomi", diff: 2, items: ["Leoni Indomabili", "Super Eagles", "Black Stars", "Faraoni", "Leoni della Teranga", "Socceroos"], odd: "Socceroos", rule: "Soprannomi di nazionali africane", why: "I Socceroos sono gli australiani." },
     { cat: "Soprannomi", diff: 2, items: ["Les Bleus", "Oranje", "Furie Rosse", "Diavoli Rossi", "Tre Leoni", "La Celeste"], odd: "La Celeste", rule: "Soprannomi di nazionali europee", why: "La Celeste è l'Uruguay." },
-    { cat: "Curiosità", diff: 3, items: ["Boateng", "Xhaka", "Williams", "Pogba", "Alcántara", "Lukaku"], odd: "Lukaku", rule: "Cognomi di fratelli che hanno giocato per nazionali diverse", why: "Romelu e Jordan Lukaku hanno giocato entrambi per il Belgio." }
+    { cat: "Curiosità", diff: 3, items: ["Boateng", "Xhaka", "Williams", "Pogba", "Alcántara", "Lukaku"], odd: "Lukaku", rule: "Cognomi di fratelli che hanno giocato per nazionali diverse", why: "Romelu e Jordan Lukaku hanno giocato entrambi per il Belgio." },
+
+    /* ---------- Revisione del 2 dicembre 2026: +34 round (24 facili, 5 medi, 5 difficili) ---------- */
+    { cat: "Club", diff: 1, items: ["Chiellini", "Bonucci", "Dybala", "Pogba", "Vidal", "Džeko"], odd: "Džeko", rule: "Hanno giocato tutti nella Juventus", why: "Džeko in Italia ha giocato con Roma, Inter e Fiorentina: in bianconero mai." },
+    { cat: "Club", diff: 1, items: ["Pirlo", "Gattuso", "Nesta", "Filippo Inzaghi", "Ronaldinho", "Zanetti"], odd: "Zanetti", rule: "Hanno giocato tutti nel Milan", why: "Zanetti in Italia ha avuto una sola maglia, quella dell'Inter." },
+    { cat: "Club", diff: 1, items: ["Materazzi", "Cambiasso", "Lautaro Martínez", "Barella", "Lukaku", "Gattuso"], odd: "Gattuso", rule: "Hanno giocato tutti nell'Inter", why: "Gattuso a Milano è stato il mediano del Milan, mai dell'Inter." },
+    { cat: "Club", diff: 1, items: ["Totti", "De Rossi", "Dybala", "Džeko", "Salah", "Klose"], odd: "Klose", rule: "Hanno giocato tutti nella Roma", why: "Klose a Roma ha giocato cinque stagioni, ma con la Lazio." },
+    { cat: "Club", diff: 1, items: ["Insigne", "Mertens", "Osimhen", "Kvaratskhelia", "Koulibaly", "Vlahović"], odd: "Vlahović", rule: "Hanno giocato tutti nel Napoli", why: "Vlahović in Italia ha giocato con Fiorentina e Juventus." },
+    { cat: "Club", diff: 1, items: ["Casillas", "Sergio Ramos", "Modrić", "Benzema", "Bale", "Messi"], odd: "Messi", rule: "Hanno giocato tutti nel Real Madrid", why: "Messi in Spagna ha giocato solo col Barcellona: al Bernabéu da avversario." },
+    { cat: "Club", diff: 1, items: ["Terry", "Drogba", "Lampard", "Hazard", "Čech", "Rooney"], odd: "Rooney", rule: "Hanno giocato tutti nel Chelsea", why: "Rooney in Premier ha giocato con Everton e Manchester United." },
+    { cat: "Nazionalità", diff: 1, items: ["Totti", "Del Piero", "Buffon", "Pirlo", "Cannavaro", "Higuaín"], odd: "Higuaín", rule: "Sono tutti italiani", why: "Higuaín è nato in Francia, a Brest, ma ha giocato per l'Argentina." },
+    { cat: "Nazionalità", diff: 1, items: ["Neuer", "Thomas Müller", "Lahm", "Klose", "Schweinsteiger", "Robben"], odd: "Robben", rule: "Sono tutti tedeschi", why: "Robben al Bayern era di casa, ma è olandese." },
+    { cat: "Nazionalità", diff: 1, items: ["Messi", "Maradona", "Di María", "Dybala", "Lautaro Martínez", "Cavani"], odd: "Cavani", rule: "Sono tutti argentini", why: "Cavani è uruguaiano: l'altra sponda del Río de la Plata." },
+    { cat: "Nazionalità", diff: 1, items: ["Pelé", "Neymar", "Vinícius Júnior", "Ronaldinho", "Kakà", "Di María"], odd: "Di María", rule: "Sono tutti brasiliani", why: "Di María è argentino di Rosario, come Messi." },
+    { cat: "Ruoli", diff: 1, items: ["Donnarumma", "Neuer", "Casillas", "Courtois", "Čech", "Puyol"], odd: "Puyol", rule: "Sono tutti portieri", why: "Puyol era un difensore centrale, capitano del Barcellona." },
+    { cat: "Ruoli", diff: 1, items: ["Haaland", "Lewandowski", "Kane", "Immobile", "Lukaku", "Busquets"], odd: "Busquets", rule: "Sono tutti centravanti", why: "Busquets era il mediano del Barcellona: i gol li lasciava agli altri." },
+    { cat: "Stadi", diff: 1, items: ["San Siro", "Olimpico di Roma", "Stadio Maradona", "Artemio Franchi", "Allianz Stadium", "Camp Nou"], odd: "Camp Nou", rule: "Stadi italiani", why: "Il Camp Nou è lo stadio del Barcellona." },
+    { cat: "Allenatori", diff: 1, items: ["Ancelotti", "Conte", "Allegri", "Spalletti", "Mancini", "Mourinho"], odd: "Mourinho", rule: "Allenatori italiani", why: "Mourinho è portoghese di Setúbal." },
+    { cat: "Allenatori", diff: 1, items: ["Guardiola", "Luis Enrique", "Xabi Alonso", "Del Bosque", "Arteta", "Klopp"], odd: "Klopp", rule: "Allenatori spagnoli", why: "Klopp è tedesco: Dortmund e Liverpool le sue squadre." },
+    { cat: "Allenatori", diff: 1, items: ["Ferguson", "Mourinho", "Van Gaal", "Ten Hag", "Amorim", "Wenger"], odd: "Wenger", rule: "Hanno allenato il Manchester United", why: "Wenger per 22 anni è stato l'allenatore dell'Arsenal, il rivale." },
+    { cat: "Trofei", diff: 1, items: ["Juventus", "Inter", "Milan", "Napoli", "Roma", "Udinese"], odd: "Udinese", rule: "Hanno vinto almeno uno scudetto", why: "L'Udinese il suo miglior campionato l'ha chiuso al terzo posto: lo scudetto mai." },
+    { cat: "Geografia", diff: 1, items: ["Juventus", "Lazio", "Fiorentina", "Torino", "Sampdoria", "Marsiglia"], odd: "Marsiglia", rule: "Squadre italiane", why: "Il Marsiglia è francese." },
+    { cat: "Geografia", diff: 1, items: ["Liverpool", "Arsenal", "Chelsea", "Tottenham", "Manchester City", "Celtic"], odd: "Celtic", rule: "Squadre inglesi", why: "Il Celtic è di Glasgow e gioca nel campionato scozzese." },
+    { cat: "Mondiali", diff: 1, items: ["Italia", "Francia", "Spagna", "Germania", "Portogallo", "Uruguay"], odd: "Uruguay", rule: "Nazionali europee", why: "L'Uruguay è sudamericano: ha vinto il primo Mondiale, in casa, nel 1930." },
+    { cat: "Maglie", diff: 1, items: ["Liverpool", "Manchester United", "Arsenal", "Bayern Monaco", "Benfica", "Chelsea"], odd: "Chelsea", rule: "Giocano in casa con la maglia rossa", why: "Il Chelsea gioca in blu: sono i Blues." },
+    { cat: "Maglie", diff: 1, items: ["Napoli", "Chelsea", "Manchester City", "Everton", "Schalke 04", "Liverpool"], odd: "Liverpool", rule: "Giocano in casa con la maglia azzurra o blu", why: "Il Liverpool gioca in rosso: sono i Reds." },
+    { cat: "Mondiali", diff: 1, items: ["Buffon", "Cannavaro", "Pirlo", "Totti", "Del Piero", "Maldini"], odd: "Maldini", rule: "Campioni del mondo con l'Italia nel 2006", why: "Maldini aveva lasciato la Nazionale dopo il Mondiale del 2002." },
+    { cat: "Club", diff: 3, items: ["Manolas", "Mário Rui", "Juan Jesus", "Spinazzola", "Carnevale", "Insigne"], odd: "Insigne", rule: "Hanno giocato sia nel Napoli sia nella Roma", why: "Insigne in Serie A ha giocato solo col Napoli (prima, in prestito, Foggia, Pescara e Cavese)." },
+    { cat: "Carriere", diff: 2, items: ["Manchester United", "Real Madrid", "LA Galaxy", "Milan", "Paris Saint-Germain", "Inter Miami"], odd: "Inter Miami", rule: "Squadre in cui ha giocato David Beckham", why: "L'Inter Miami Beckham l'ha fondato da proprietario: da calciatore chiuse al PSG nel 2013." },
+    { cat: "Storia", diff: 2, items: ["Kakà", "Pirlo", "Seedorf", "Filippo Inzaghi", "Gattuso", "Shevchenko"], odd: "Shevchenko", rule: "Campioni d'Europa con il Milan nel 2007", why: "Nel 2007 Shevchenko giocava nel Chelsea: al Milan tornò solo nel 2008." },
+    { cat: "Storia", diff: 3, items: ["Neuer", "Lahm", "Schweinsteiger", "Robben", "Ribéry", "Lewandowski"], odd: "Lewandowski", rule: "Campioni d'Europa con il Bayern nel 2013", why: "Nel 2013 Lewandowski la finale di Wembley la perse col Dortmund: al Bayern arrivò nel 2014." },
+    { cat: "Storia", diff: 3, items: ["Alisson", "Van Dijk", "Salah", "Sadio Mané", "Henderson", "Luis Díaz"], odd: "Luis Díaz", rule: "Campioni d'Europa con il Liverpool nel 2019", why: "Luis Díaz arrivò al Liverpool dal Porto nel gennaio 2022." },
+    { cat: "Storia", diff: 2, items: ["Vinícius Júnior", "Bellingham", "Kroos", "Carvajal", "Valverde", "Mbappé"], odd: "Mbappé", rule: "Campioni d'Europa con il Real Madrid nel 2024", why: "Mbappé arrivò al Real dal PSG nell'estate 2024, a coppa già vinta." },
+    { cat: "Mondiali", diff: 2, items: ["Rodri", "Unai Simón", "Cubarsí", "Ferran Torres", "Nico Williams", "Busquets"], odd: "Busquets", rule: "Campioni del mondo con la Spagna nel 2026", why: "Busquets aveva lasciato la Nazionale dopo il Mondiale 2022: il suo titolo mondiale è quello del 2010." },
+    { cat: "Allenatori", diff: 3, items: ["Bobby Robson", "Benítez", "Mourinho", "Postecoglou", "Emery", "Arteta"], odd: "Arteta", rule: "Hanno vinto la Coppa UEFA/Europa League con un club inglese", why: "Arteta con l'Arsenal ha vinto la Premier 2026, ma l'Europa League no." },
+    { cat: "Numeri", diff: 3, items: ["1989", "2010", "2021", "2024", "2026", "2022"], odd: "2022", rule: "Anni di uno scudetto dell'Inter", why: "Nel 2022 lo scudetto lo vinse il Milan di Pioli, due punti sopra l'Inter." },
+    { cat: "Trofei", diff: 2, items: ["Siviglia", "Villarreal", "Eintracht Francoforte", "Atalanta", "Tottenham", "Manchester United"], odd: "Manchester United", rule: "Hanno vinto l'Europa League dal 2020 in poi", why: "Lo United in quegli anni ha perso due finali: nel 2021 col Villarreal e nel 2025 col Tottenham." }
 ];
 
 if (typeof module !== "undefined" && module.exports) { module.exports = { intrusoRounds }; }

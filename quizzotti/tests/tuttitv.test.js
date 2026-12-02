@@ -132,3 +132,17 @@ test('api/tuttitv-core.php: regole della stanza (con PHP)', (t) => {
         assert.equal(l.status, 0, l.stdout + l.stderr);
     }
 });
+
+test('games/tuttitv.js: telefoni che perdono la rete e la ritrovano', () => {
+    const js = read('assets/games/tuttitv.js');
+    // una richiesta appesa (wifi -> dati) non blocca il polling per sempre
+    assert.match(js, /function fetchT\(url, o, ms\)/);
+    assert.match(js, /AbortController/);
+    assert.match(js, /fetchT\(API \+ '\?code=/, 'il polling ha il tetto di attesa');
+    assert.match(js, /return fetchT\(API, \{ method: 'POST'/, 'anche le azioni');
+    assert.match(js, /addEventListener\('online'/, 'torna la rete: si chiede subito lo stato');
+    // la risposta persa per strada si rimanda da sola finche' la domanda e' aperta
+    assert.match(js, /d\.err === 'rete' && open && tries < 4/);
+    // il podio rivisto dopo una ricarica non registra la partita due volte
+    assert.match(js, /QZ\.store\.get\('qz\.tt\.rec', ''\) !== recKey/);
+});

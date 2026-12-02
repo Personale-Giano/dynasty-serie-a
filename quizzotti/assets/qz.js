@@ -1528,7 +1528,15 @@
 
         function post(body) {
             body.tok = tok();
-            return global.fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), cache: 'no-store', keepalive: true })
+            // tetto di attesa: una richiesta appesa (cambio wifi/dati) non deve bloccare gli invii fino alla ricarica
+            var ctl = typeof global.AbortController === 'function' ? new global.AbortController() : null;
+            var timer = null;
+            var req = global.fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), cache: 'no-store', keepalive: true, signal: ctl ? ctl.signal : undefined });
+            var cap = new Promise(function (_, reject) {
+                timer = setTimeout(function () { if (ctl) ctl.abort(); reject(new Error('timeout')); }, 10000);
+            });
+            return Promise.race([req, cap])
+                .then(function (r) { clearTimeout(timer); return r; }, function (e) { clearTimeout(timer); throw e; })
                 .then(function (r) {
                     return r.json().catch(function () { return { err: 'Risposta del server non valida' }; })
                         .then(function (d) { if (r.status >= 500 && !d.err) d.err = 'Server non disponibile'; d.status = r.status; return d; });
@@ -1744,6 +1752,8 @@
 
         // risultati dei giochi del giorno rimasti senza rete: si riprova con calma
         if (QZ.leagues.pending().length) setTimeout(function () { QZ.leagues.flush(); }, 2500);
+        // e di nuovo quando torna la rete
+        global.addEventListener('online', function () { if (QZ.leagues.pending().length) QZ.leagues.flush(); });
 
         // Anelli timer gia' presenti nel markup
         QZ.$$('.timer-ring').forEach(QZ.ring);

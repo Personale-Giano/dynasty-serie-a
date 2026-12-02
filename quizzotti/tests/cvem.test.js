@@ -166,8 +166,44 @@ test('db-cvem.js: le domande facili stanno in basso, i fatti sui Mondiali arriva
         assert.ok(l >= 3 && l <= 6, `"${f}" al livello ${l}`);
     });
     assert.deepEqual(questions.filter((q) => /fino al 2022|dopo l'edizione 2022/.test(q.question)).map((q) => q.question), []);
-    const top = questions.find((q) => /miglior marcatore della storia dei Mondiali/.test(q.question));
-    assert.equal(top.options[top.correctAnswer], 'Kylian Mbappé'); // 22 gol dopo il 2026, Messi 21
+    // il fatto sta una volta sola, in questions-data (rec-026): 22 gol dopo il 2026, Messi 21
+    assert.equal(questions.filter((q) => /miglior marcatore della storia dei Mondiali/.test(q.question)).length, 0, 'doppione di rec-026');
+    const top = QUIZ_DB.find((q) => q.id === 'rec-026');
+    assert.equal(top.opzioni[top.risposta], 'Kylian Mbappé');
+});
+
+/* ---------- Revisione del 2 dicembre 2026 ---------- */
+test('i link di sfida creati prima del 2 dicembre ritrovano le stesse domande', () => {
+    const h = loadHooks('cvem');
+    assert.equal(h.POOL_V, '2', 'i link nuovi devono dire con quale mazzo sono stati fatti');
+    const grow = questions.length - 281;
+    assert.ok(grow > 0);
+    // vecchio link (REGOLE vuote): le posizioni di QUIZ_DB (da 281 in su) scivolano avanti
+    assert.deepEqual(Array.from(h.legacyList([0, 280, 281, 300], '', questions.length)), [0, 280, 281 + grow, 300 + grow]);
+    // link nuovo: nulla cambia
+    assert.deepEqual(Array.from(h.legacyList([0, 281, 300], '2', questions.length)), [0, 281, 300]);
+    // il Milionario normale ha il suo mazzo: mai rimappato
+    const n = loadHooks('milionario');
+    assert.equal(n.POOL_V, '');
+    assert.deepEqual(Array.from(n.legacyList([281, 300], '', 999)), [281, 300]);
+    // le prime 281 domande di db-cvem non si spostano: le nuove stanno in fondo
+    assert.match(questions[280].question, /scudetto 1924-25/);
+});
+
+test('la scala sale: il livello 1 e il 15 non sono piu\' i piu\' poveri, e le domande nuove stanno nel loro livello', () => {
+    assert.ok(questions.filter((q) => q.level === 1).length >= 26);
+    assert.ok(questions.filter((q) => q.level === 15).length >= 26);
+    // il portiere unico Pallone d'Oro era gia' al livello 10 (Lev Jasin 1963): niente doppione al 15
+    assert.equal(questions.filter((q) => /unico ad aver vinto il Pallone|unico portiere/.test(q.question)).length, 1);
+    // etichette riviste in questions-data
+    const d = (id) => QUIZ_DB.find((q) => q.id === id).difficolta;
+    assert.equal(d('ucl-005'), 'facile'); // la Notte di Istanbul la sanno tutti
+    assert.equal(d('rec-021'), 'medio');
+    const milla = QUIZ_DB.find((q) => q.id === 'mon-016');
+    assert.doesNotMatch(milla.domanda, /42 anni/, 'la domanda svelava la risposta');
+    // ogni domanda ha quattro scelte della stessa specie (niente opzioni-riempitivo)
+    ['I Bianconeri d\'Oro', 'La Liga Final', 'El Grande', 'Derby de Buenos Aires'].forEach((o) =>
+        assert.ok(!QUIZ_DB.some((q) => q.opzioni.includes(o)), `opzione riempitivo: ${o}`));
 });
 
 test('CVEM.html e MilionarioNormale.html: pagina compatta sui telefoni bassi', () => {

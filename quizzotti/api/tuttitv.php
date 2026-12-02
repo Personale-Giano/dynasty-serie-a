@@ -76,6 +76,10 @@ function cleanup() {
     foreach (glob(TV_DIR . '/tv-*.json') ?: [] as $f) {
         if ($now - (int)@filemtime($f) > TV_TTL) @unlink($f);
     }
+    // i contatori delle stanze create per indirizzo valgono un'ora: poi si buttano
+    foreach (glob(TV_DIR . '/_tvip-*.json') ?: [] as $f) {
+        if ($now - (int)@filemtime($f) > 3600) @unlink($f);
+    }
 }
 
 function rate_ok() {

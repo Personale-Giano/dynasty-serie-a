@@ -13,6 +13,10 @@
    (controllo in tests/cadutalibera.test.js). Prima stesura: 16 nov 2026;
    seconda passata lo stesso giorno: SPAL (esclusa nel 2025) e opzioni ambigue
    corrette, +185 domande (coppe 2023-25, Palloni d'Oro, CT, mercato).
+   Revisione del 2 dicembre 2026: +48 domande in fondo (23 facili, 6 medie,
+   19 difficili: Mondiale 2026, stagione 2025-26, capocannonieri anni '80-'90),
+   4 etichette di difficolta' corrette. Le domande nuove vanno solo in fondo:
+   i link «Sfida un amico» puntano alle posizioni nel mazzo.
    ========================================================================== */
 
 const cadutaDomande = [
@@ -243,7 +247,7 @@ const cadutaDomande = [
     { q: "Chi era il CT dell'Inghilterra campione del mondo nel 1966?", ok: "Alf Ramsey", ko: ["Bobby Robson", "Walter Winterbottom"], cat: "Mondiali ed Europei", diff: 3 },
     { q: "Quale nazionale batté l'Argentina nella gara inaugurale di Italia '90?", ok: "Camerun", ko: ["Romania", "Unione Sovietica"], cat: "Mondiali ed Europei", diff: 2 },
     { q: "Quale nazionale batté 2-1 l'Argentina all'esordio del Mondiale 2022?", ok: "Arabia Saudita", ko: ["Messico", "Polonia"], cat: "Mondiali ed Europei", diff: 1 },
-    { q: "Chi eliminò la Germania campione nel girone del Mondiale 2018?", ok: "Corea del Sud", ko: ["Messico", "Svezia"], cat: "Mondiali ed Europei", diff: 2 },
+    { q: "Chi batté 2-0 la Germania campione, eliminandola nel girone del Mondiale 2018?", ok: "Corea del Sud", ko: ["Messico", "Svezia"], cat: "Mondiali ed Europei", diff: 2 },
     { q: "Come si chiamava la mascotte di Francia '98?", ok: "Footix", ko: ["Striker", "Goleo"], cat: "Mondiali ed Europei", diff: 2 },
     { q: "Contro chi la Grecia vinse la finale di Euro 2004?", ok: "Portogallo", ko: ["Repubblica Ceca", "Francia"], cat: "Mondiali ed Europei", diff: 2 },
     { q: "Chi segnò il gol della Grecia nella finale di Euro 2004?", ok: "Angelos Charisteas", ko: ["Theodoros Zagorakis", "Giorgos Karagounis"], cat: "Mondiali ed Europei", diff: 3 },
@@ -539,9 +543,9 @@ const cadutaDomande = [
     { q: "Il Mestalla è lo stadio del...", ok: "Valencia", ko: ["Villarreal", "Levante"], cat: "Stadi", diff: 2 },
     { q: "San Mamés è lo stadio dell'...", ok: "Athletic Bilbao", ko: ["Real Sociedad", "Osasuna"], cat: "Stadi", diff: 2 },
     { q: "L'Estádio do Dragão è lo stadio del...", ok: "Porto", ko: ["Benfica", "Sporting"], cat: "Stadi", diff: 2 },
-    { q: "In quale stadio si giocò la finale di Champions 2003?", ok: "Old Trafford", ko: ["Wembley", "Hampden Park"], cat: "Stadi", diff: 3 },
-    { q: "In quale città si giocò la finale di Champions 2023?", ok: "Istanbul", ko: ["Monaco di Baviera", "Londra"], cat: "Stadi", diff: 3 },
-    { q: "In quale città si giocò la finale di Champions 2025 PSG-Inter?", ok: "Monaco di Baviera", ko: ["Budapest", "Londra"], cat: "Stadi", diff: 3 },
+    { q: "In quale stadio si giocò la finale di Champions 2003?", ok: "Old Trafford", ko: ["Wembley", "Hampden Park"], cat: "Stadi", diff: 2 },
+    { q: "In quale città si giocò la finale di Champions 2023?", ok: "Istanbul", ko: ["Monaco di Baviera", "Londra"], cat: "Stadi", diff: 2 },
+    { q: "In quale città si giocò la finale di Champions 2025 PSG-Inter?", ok: "Monaco di Baviera", ko: ["Budapest", "Londra"], cat: "Stadi", diff: 2 },
     { q: "In quale città la Juventus perse la finale di Champions 2017?", ok: "Cardiff", ko: ["Berlino", "Milano"], cat: "Stadi", diff: 2 },
 
     /* soprannomi */
@@ -593,7 +597,7 @@ const cadutaDomande = [
     { q: "Contro chi la Juventus perse la finale di Champions 1997?", ok: "Borussia Dortmund", ko: ["Ajax", "Real Madrid"], cat: "Champions", diff: 3 },
     { q: "Contro chi l'Inter perse la finale di Champions 2023?", ok: "Manchester City", ko: ["Real Madrid", "Bayern Monaco"], cat: "Champions", diff: 1 },
     { q: "Chi segnò l'unico gol della finale di Champions 2023?", ok: "Rodri", ko: ["Erling Haaland", "Kevin De Bruyne"], cat: "Champions", diff: 2 },
-    { q: "Con quale punteggio il PSG batté l'Inter nella finale di Champions 2025?", ok: "5-0", ko: ["3-0", "4-1"], cat: "Champions", diff: 2 },
+    { q: "Con quale punteggio il PSG batté l'Inter nella finale di Champions 2025?", ok: "5-0", ko: ["3-0", "4-1"], cat: "Champions", diff: 1 },
     { q: "Contro chi il Real Madrid vinse la finale di Champions 2024?", ok: "Borussia Dortmund", ko: ["Bayern Monaco", "PSG"], cat: "Champions", diff: 2 },
     { q: "Chi segnò il gol della finale di Champions 2022 Real-Liverpool?", ok: "Vinícius Júnior", ko: ["Karim Benzema", "Federico Valverde"], cat: "Champions", diff: 2 },
     { q: "Contro chi l'Atalanta vinse la finale di Europa League 2024?", ok: "Bayer Leverkusen", ko: ["Roma", "Marsiglia"], cat: "Champions", diff: 1 },
@@ -721,6 +725,55 @@ const cadutaDomande = [
     { q: "Il «derby della Mole» è tra la Juventus e...", ok: "il Torino", ko: ["il Novara", "l'Alessandria"], cat: "Calcio italiano", diff: 1 },
     { q: "Il «derby della Lanterna» è tra il Genoa e...", ok: "la Sampdoria", ko: ["lo Spezia", "l'Entella"], cat: "Calcio italiano", diff: 1 },
     { q: "Il «derby d'Italia» è tra l'Inter e...", ok: "la Juventus", ko: ["il Milan", "il Napoli"], cat: "Calcio italiano", diff: 1 },
+    /* ===================== AGGIUNTE DEL 2 DICEMBRE 2026 ===================== */
+    { q: "In quale città si giocò la finale del Mondiale 2006?", ok: "Berlino", ko: ["Monaco di Baviera", "Dortmund"], cat: "Mondiali ed Europei", diff: 1 },
+    { q: "Chi segnò il rigore decisivo dell'Italia nella finale mondiale 2006?", ok: "Fabio Grosso", ko: ["Alessandro Del Piero", "Andrea Pirlo"], cat: "Nazionale", diff: 1 },
+    { q: "Quale nazionale vinse il Mondiale 2026?", ok: "Spagna", ko: ["Argentina", "Francia"], cat: "Mondiali ed Europei", diff: 1 },
+    { q: "Chi vinse il Pallone d'Oro 2026?", ok: "Harry Kane", ko: ["Kylian Mbappé", "Lamine Yamal"], cat: "Storia", diff: 1 },
+    { q: "Quale squadra vinse la Champions League 2026?", ok: "PSG", ko: ["Arsenal", "Bayern Monaco"], cat: "Champions", diff: 1 },
+    { q: "Quale squadra vinse la Premier 2025-26, 22 anni dopo l'ultima volta?", ok: "Arsenal", ko: ["Liverpool", "Tottenham"], cat: "Calcio estero", diff: 1 },
+    { q: "Con quale numero sulle spalle Totti ha giocato quasi tutta la carriera?", ok: "10", ko: ["9", "7"], cat: "Storia", diff: 1 },
+    { q: "Con quale squadra italiana Maradona vinse due scudetti?", ok: "Napoli", ko: ["Juventus", "Inter"], cat: "Storia", diff: 1 },
+    { q: "Chi è il fratello di Simone Inzaghi, anche lui ex attaccante?", ok: "Filippo Inzaghi", ko: ["Christian Vieri", "Marco Delvecchio"], cat: "Calcio italiano", diff: 1 },
+    { q: "Quante squadre giocano in Serie A?", ok: "20", ko: ["18", "22"], cat: "Regole e curiosità", diff: 1 },
+    { q: "Quanti giocatori per squadra scendono in campo all'inizio di una partita?", ok: "11", ko: ["10", "12"], cat: "Regole e curiosità", diff: 1 },
+    { q: "Quanto dura ciascuno dei due tempi regolamentari?", ok: "45 minuti", ko: ["40 minuti", "50 minuti"], cat: "Regole e curiosità", diff: 1 },
+    { q: "Quale portiere italiano passò dal PSG al Manchester City nel 2025?", ok: "Gianluigi Donnarumma", ko: ["Alex Meret", "Guglielmo Vicario"], cat: "Calciomercato", diff: 1 },
+    { q: "Il «derby della Madonnina» è tra l'Inter e...", ok: "il Milan", ko: ["la Juventus", "l'Atalanta"], cat: "Calcio italiano", diff: 1 },
+    { q: "Chi ha segnato più gol nella storia della Roma?", ok: "Francesco Totti", ko: ["Roberto Pruzzo", "Edin Džeko"], cat: "Storia", diff: 1 },
+    { q: "Chi ha segnato più gol nella storia della Lazio?", ok: "Ciro Immobile", ko: ["Silvio Piola", "Giorgio Chinaglia"], cat: "Storia", diff: 1 },
+    { q: "In quale squadra americana passò Lionel Messi nel 2023?", ok: "Inter Miami", ko: ["LA Galaxy", "New York City"], cat: "Calciomercato", diff: 1 },
+    { q: "Quale squadra ha vinto più Coppe dei Campioni e Champions League?", ok: "Real Madrid", ko: ["Milan", "Bayern Monaco"], cat: "Champions", diff: 1 },
+    { q: "Quale squadra ha vinto più scudetti nella storia?", ok: "Juventus", ko: ["Inter", "Milan"], cat: "Calcio italiano", diff: 1 },
+    { q: "Di che colore è la prima maglia della Fiorentina?", ok: "Viola", ko: ["Granata", "Rosa"], cat: "Regole e curiosità", diff: 1 },
+    { q: "Quale club italiano è detto «la Vecchia Signora»?", ok: "Juventus", ko: ["Torino", "Genoa"], cat: "Soprannomi", diff: 1 },
+    { q: "Quale squadra è chiamata «il Diavolo»?", ok: "Milan", ko: ["Inter", "Bologna"], cat: "Soprannomi", diff: 1 },
+    { q: "Chi è «CR7»?", ok: "Cristiano Ronaldo", ko: ["Cristian Romero", "Cristiano Biraghi"], cat: "Soprannomi", diff: 1 },
+    { q: "Quale squadra vinse la Coppa Italia 2026 battendo la Lazio in finale?", ok: "Inter", ko: ["Napoli", "Milan"], cat: "Calcio italiano", diff: 2 },
+    { q: "Chi segnò il gol della Spagna nella finale mondiale 2026?", ok: "Ferran Torres", ko: ["Lamine Yamal", "Mikel Oyarzabal"], cat: "Mondiali ed Europei", diff: 2 },
+    { q: "Chi guidava dalla panchina la Spagna campione del mondo 2026?", ok: "Luis de la Fuente", ko: ["Luis Enrique", "Julen Lopetegui"], cat: "Allenatori", diff: 2 },
+    { q: "Chi segnò su rigore il gol della Juventus nella finale di Coppa dei Campioni 1985?", ok: "Michel Platini", ko: ["Paolo Rossi", "Zbigniew Boniek"], cat: "Champions", diff: 2 },
+    { q: "Chi è il miglior marcatore di sempre del Milan?", ok: "Gunnar Nordahl", ko: ["Andriy Shevchenko", "Marco van Basten"], cat: "Storia", diff: 2 },
+    { q: "Chi è il miglior marcatore di sempre dell'Inter?", ok: "Giuseppe Meazza", ko: ["Alessandro Altobelli", "Lautaro Martínez"], cat: "Storia", diff: 2 },
+    { q: "Chi allenava il Napoli che vinse la Coppa UEFA 1989?", ok: "Ottavio Bianchi", ko: ["Albertino Bigon", "Rino Marchesi"], cat: "Allenatori", diff: 3 },
+    { q: "Contro chi il Real Madrid vinse la prima Coppa dei Campioni, nel 1956?", ok: "Reims", ko: ["Fiorentina", "Milan"], cat: "Champions", diff: 3 },
+    { q: "Chi fu il capocannoniere della Serie A 1989-90?", ok: "Marco van Basten", ko: ["Roberto Baggio", "Diego Maradona"], cat: "Storia", diff: 3 },
+    { q: "Chi fu il capocannoniere della Serie A 1987-88?", ok: "Diego Maradona", ko: ["Careca", "Marco van Basten"], cat: "Storia", diff: 3 },
+    { q: "Chi fu il capocannoniere della Serie A 1990-91?", ok: "Gianluca Vialli", ko: ["Roberto Baggio", "Jürgen Klinsmann"], cat: "Storia", diff: 3 },
+    { q: "Chi fu il capocannoniere della Serie A 1983-84?", ok: "Michel Platini", ko: ["Zico", "Karl-Heinz Rummenigge"], cat: "Storia", diff: 3 },
+    { q: "Quale squadra vinse lo scudetto 1963-64 allo spareggio con l'Inter?", ok: "Bologna", ko: ["Milan", "Juventus"], cat: "Storia", diff: 3 },
+    { q: "In quale città si giocò lo spareggio scudetto Bologna-Inter del 1964?", ok: "Roma", ko: ["Firenze", "Milano"], cat: "Stadi", diff: 3 },
+    { q: "Quale nazionale arrivò quarta al Mondiale 1990?", ok: "Inghilterra", ko: ["Jugoslavia", "Camerun"], cat: "Mondiali ed Europei", diff: 3 },
+    { q: "Quale nazionale arrivò terza al Mondiale 2018?", ok: "Belgio", ko: ["Inghilterra", "Croazia"], cat: "Mondiali ed Europei", diff: 3 },
+    { q: "Quale nazionale arrivò terza al Mondiale 1986?", ok: "Francia", ko: ["Belgio", "Germania Ovest"], cat: "Mondiali ed Europei", diff: 3 },
+    { q: "Chi vinse il Guanto d'Oro del Mondiale 2026?", ok: "Unai Simón", ko: ["Emiliano Martínez", "Jordan Pickford"], cat: "Mondiali ed Europei", diff: 3 },
+    { q: "Chi fu premiato miglior giovane del Mondiale 2026?", ok: "Pau Cubarsí", ko: ["Lamine Yamal", "Désiré Doué"], cat: "Mondiali ed Europei", diff: 3 },
+    { q: "Con che punteggio l'Inghilterra batté la Francia nella finale per il terzo posto 2026?", ok: "6-4", ko: ["3-2", "4-1"], cat: "Mondiali ed Europei", diff: 3 },
+    { q: "Chi segnò il gol del Crystal Palace nella finale di Conference 2026?", ok: "Jean-Philippe Mateta", ko: ["Eberechi Eze", "Ismaïla Sarr"], cat: "Champions", diff: 3 },
+    { q: "In quale città si giocò la finale di Champions 2026 PSG-Arsenal?", ok: "Budapest", ko: ["Monaco di Baviera", "Londra"], cat: "Stadi", diff: 3 },
+    { q: "Chi segnò quattro gol al Göteborg in Champions League nel 1992?", ok: "Marco van Basten", ko: ["Jean-Pierre Papin", "Daniele Massaro"], cat: "Champions", diff: 3 },
+    { q: "In che anno la Sampdoria vinse la Coppa delle Coppe?", ok: "1990", ko: ["1989", "1992"], cat: "Champions", diff: 3 },
+    { q: "Quale squadra vinse l'ultima Coppa delle Coppe, nel 1999?", ok: "Lazio", ko: ["Maiorca", "Chelsea"], cat: "Champions", diff: 3 },
 ];
 
 if (typeof module !== "undefined" && module.exports) { module.exports = { cadutaDomande }; }

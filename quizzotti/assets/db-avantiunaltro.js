@@ -1,5 +1,5 @@
 /* ==========================================================================
-   QUIZZOTTI — Database: Avanti un Altro (quiz A/B, 424 domande)
+   QUIZZOTTI — Database: Avanti un Altro (quiz A/B, 448 domande)
    Estratto da AvantiUnAltro.html per separare i dati dalla logica di gioco.
    Revisione contenuti: 16 novembre 2026 (da 180 a 233 domande: stagione 2025-26,
    Mondiale 2026, Palloni d'Oro 2025-26, grandi notti e Serie A; risposte giuste
@@ -9,6 +9,8 @@
    e calcio estero, confronti "chi ha di più", città natali, stadi, calcio
    femminile, mercato 2024-25, panchine 2026), nessun doppione con
    questions-data.js, db-cvem.js, db-cadutalibera.js e db-jeopardy.js.
+   Revisione del 2 dicembre 2026: +24 domande (Mondiale 2026, stagione 2025-26,
+   confronti "chi ha di più"), Berlusconi "proprietario" e non "presidente" del Milan.
    ========================================================================== */
 
 const fullDatabase = [
@@ -174,7 +176,7 @@ const fullDatabase = [
       { q: "In quale città si trova l'Estádio da Luz?", a: "Lisbona", b: "Porto", correct: "A" },
       { q: "In quale città si trova lo stadio Luigi Ferraris?", a: "Torino", b: "Genova", correct: "B" },
       { q: "In quale città si trova lo stadio Renato Dall'Ara?", a: "Bologna", b: "Firenze", correct: "A" },
-      { q: "Di quale squadra fu presidente Silvio Berlusconi dal 1986 al 2017?", a: "Monza", b: "Milan", correct: "B" },
+      { q: "Di quale squadra fu proprietario Silvio Berlusconi dal 1986 al 2017?", a: "Monza", b: "Milan", correct: "B" },
       { q: "Quale famiglia è da decenni proprietaria della Juventus?", a: "Agnelli", b: "Moratti", correct: "A" },
       { q: "Quale presidente guidò l'Inter al Triplete del 2010?", a: "Steven Zhang", b: "Massimo Moratti", correct: "B" },
       { q: "Quale squadra vinse la prima Supercoppa italiana, nel 1988?", a: "Milan", b: "Sampdoria", correct: "A" },
@@ -449,6 +451,30 @@ const fullDatabase = [
       { q: "Quale nazionale africana vinse l'oro olimpico di calcio ad Atlanta 1996?", a: "Camerun", b: "Nigeria", correct: "B" },
       { q: "Quale nazionale vinse l'oro olimpico di calcio a Tokyo 2020, giocato nel 2021?", a: "Brasile", b: "Spagna", correct: "A" },
       { q: "Quale difensore italiano fu morso da Luis Suárez al Mondiale 2014?", a: "Andrea Barzagli", b: "Giorgio Chiellini", correct: "B" },
+      { q: "Chi ha vinto il Guanto d'Oro come miglior portiere del Mondiale 2026?", a: "Unai Simón", b: "Emiliano Martínez", correct: "A" },
+      { q: "Chi ha vinto il premio di miglior giovane del Mondiale 2026?", a: "Lamine Yamal", b: "Pau Cubarsí", correct: "B" },
+      { q: "Chi ha segnato il gol del Crystal Palace nella finale di Conference League 2026?", a: "Jean-Philippe Mateta", b: "Eberechi Eze", correct: "A" },
+      { q: "Quale allenatore ha guidato l'Inter allo scudetto 2025-26?", a: "Simone Inzaghi", b: "Cristian Chivu", correct: "B" },
+      { q: "Quale allenatore ha guidato l'Arsenal alla Premier League 2025-26?", a: "Mikel Arteta", b: "Unai Emery", correct: "A" },
+      { q: "Quale allenatore ha guidato il Barcellona alla Liga 2025-26?", a: "Xavi", b: "Hansi Flick", correct: "B" },
+      { q: "Chi ha segnato il gol dell'Arsenal nella finale di Champions League 2026?", a: "Kai Havertz", b: "Bukayo Saka", correct: "A" },
+      { q: "Chi ha segnato su rigore il pareggio del PSG nella finale di Champions League 2026?", a: "Vitinha", b: "Ousmane Dembélé", correct: "B" },
+      { q: "Quale squadra ha affidato la panchina a Massimiliano Allegri nell'estate 2026?", a: "Napoli", b: "Juventus", correct: "A" },
+      { q: "Chi ha segnato il gol dell'Italia nella finale playoff persa con la Bosnia nel marzo 2026?", a: "Mateo Retegui", b: "Moise Kean", correct: "B" },
+      { q: "In quale città si è giocata la finale playoff Bosnia-Italia del marzo 2026?", a: "Zenica", b: "Sarajevo", correct: "A" },
+      { q: "Chi ha vinto più Palloni d'Oro: Cristiano Ronaldo o Michel Platini?", a: "Michel Platini", b: "Cristiano Ronaldo", correct: "B" },
+      { q: "Chi ha vinto più Champions League da calciatore: Paolo Maldini o Alessandro Del Piero?", a: "Paolo Maldini", b: "Alessandro Del Piero", correct: "A" },
+      { q: "Chi ha vinto più Mondiali: la Germania o l'Uruguay?", a: "Uruguay", b: "Germania", correct: "B" },
+      { q: "Chi ha vinto più Europei: la Spagna o la Germania?", a: "Spagna", b: "Germania", correct: "A" },
+      { q: "Quale club è stato fondato prima: il Genoa o la Juventus?", a: "Juventus", b: "Genoa", correct: "B" },
+      { q: "Quale club è stato fondato prima: la Lazio o la Roma?", a: "Lazio", b: "Roma", correct: "A" },
+      { q: "Quale club è stato fondato prima: il Liverpool o l'Everton?", a: "Liverpool", b: "Everton", correct: "B" },
+      { q: "In quale città è nato Fabio Cannavaro?", a: "Napoli", b: "Salerno", correct: "A" },
+      { q: "In quale città è nato Alessandro Nesta?", a: "Latina", b: "Roma", correct: "B" },
+      { q: "Chi ha segnato più gol in Serie A, fino al 2026: Lautaro Martínez o Gabriel Batistuta?", a: "Gabriel Batistuta", b: "Lautaro Martínez", correct: "A" },
+      { q: "Chi ha giocato più partite con il Milan: Paolo Maldini o Franco Baresi?", a: "Franco Baresi", b: "Paolo Maldini", correct: "B" },
+      { q: "Chi ha vinto il Pallone d'Oro femminile 2026?", a: "Alexia Putellas", b: "Aitana Bonmatí", correct: "A" },
+      { q: "Chi ha segnato i due gol del Napoli nella finale di Supercoppa italiana del dicembre 2025?", a: "Scott McTominay", b: "David Neres", correct: "B" },
 ];
 
 if (typeof module !== "undefined" && module.exports) { module.exports = { fullDatabase }; }

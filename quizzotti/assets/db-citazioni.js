@@ -2,7 +2,7 @@
    QUIZZOTTI — Database: Chi l'ha detto (citazioni)
    Solo frasi celebri con attribuzione certa (le frasi straniere sono
    tradotte in italiano). Nessuna citazione ripetuta.
-   185 citazioni (revisione del 16 nov 2026), ognuna con la sua tribuna:
+   187 citazioni (revisione del 16 nov 2026, +2 il 2 dic 2026), ognuna con la sua tribuna:
    cat "panchina" (allenatori), "campo" (calciatori), "tribuna"
    (presidenti, telecronisti, scrittori).
    ========================================================================== */
@@ -164,6 +164,7 @@ const quotes = [
             { cat: "campo", quote: "Nessun giocatore è bravo quanto tutti insieme.", correct: "Alfredo Di Stéfano", options: ["Alfredo Di Stéfano", "Ferenc Puskás", "Francisco Gento", "Raymond Kopa"] },
             { cat: "campo", quote: "Avrei preferito prendere un pugno in faccia piuttosto che sentire quelle parole.", correct: "Zinedine Zidane", options: ["Zinedine Zidane", "Thierry Henry", "Patrick Vieira", "Franck Ribéry"] },
             { cat: "campo", quote: "Ho fatto piangere il Brasile.", correct: "Paolo Rossi", options: ["Paolo Rossi", "Marco Tardelli", "Bruno Conti", "Alessandro Altobelli"] },
+            { cat: "campo", quote: "Buonasera, napoletani!", correct: "Diego Maradona", options: ["Diego Maradona", "Careca", "Gianfranco Zola", "Marek Hamšík"] },
             { cat: "campo", quote: "Mi hanno tagliato le gambe.", correct: "Diego Maradona", options: ["Diego Maradona", "Claudio Caniggia", "Gabriel Batistuta", "Oscar Ruggeri"] },
             { cat: "campo", quote: "La gioia di vedere Gagarin volare nello spazio è superata solo dalla gioia di un rigore parato.", correct: "Lev Yashin", options: ["Lev Yashin", "Dino Zoff", "Gordon Banks", "Sepp Maier"] },
             { cat: "campo", quote: "Se fossi nato brutto, non avreste mai sentito parlare di Pelé.", correct: "George Best", options: ["George Best", "Eric Cantona", "Paul Gascoigne", "Diego Maradona"] },
@@ -186,6 +187,7 @@ const quotes = [
             { cat: "tribuna", quote: "Il cielo è azzurro sopra Berlino!", correct: "Marco Civoli", options: ["Marco Civoli", "Fabio Caressa", "Bruno Pizzul", "Sandro Piccinini"] },
             { cat: "tribuna", quote: "Andiamo a Berlino!", correct: "Fabio Caressa", options: ["Fabio Caressa", "Bruno Pizzul", "Marco Civoli", "Sandro Piccinini"] },
             { cat: "tribuna", quote: "Abbracciamoci forte e vogliamoci tanto bene!", correct: "Fabio Caressa", options: ["Fabio Caressa", "Bruno Pizzul", "Riccardo Trevisani", "Sandro Piccinini"] },
+            { cat: "tribuna", quote: "Quasi gol!", correct: "Nicolò Carosio", options: ["Nicolò Carosio", "Nando Martellini", "Bruno Pizzul", "Sandro Ciotti"] },
             { cat: "tribuna", quote: "Tutto molto bello.", correct: "Bruno Pizzul", options: ["Bruno Pizzul", "Nando Martellini", "Fabio Caressa", "Sandro Piccinini"] },
             { cat: "tribuna", quote: "Sciabolata morbida!", correct: "Sandro Piccinini", options: ["Sandro Piccinini", "Fabio Caressa", "Bruno Pizzul", "Riccardo Trevisani"] },
             { cat: "tribuna", quote: "Incredibile, amici!", correct: "José Altafini", options: ["José Altafini", "Bruno Pizzul", "Sandro Piccinini", "Fabio Caressa"] },

@@ -1,5 +1,5 @@
 /* Milionario normale (assets/db-milionario.js + il motore condiviso
-   assets/games/cvem.js): 9 categorie x 30 domande, 18 per livello, opzioni
+   assets/games/cvem.js): 12 categorie, almeno 36 domande per livello, opzioni
    pulite, nessun doppione con gli altri database, il motore pesca solo da qui. */
 'use strict';
 
@@ -102,4 +102,23 @@ test('cvem.js con data-game="milionario": niente frasi di calcio', () => {
         assert.ok(at > 0, w);
         assert.match(src.slice(Math.max(0, at - 120), at), /NORMAL \?/, `${w} esce anche nel Milionario normale`);
     }
+});
+
+test('db-milionario.js: nessun fatto chiesto due volte (stessa risposta giusta e stesso anno)', () => {
+    // es. «Vola colomba» 1952 era sia al livello 13 sia al 15, Olly 2025 al 5 e al 7
+    const ok = new Set(['geolier|2024']); // serata delle cover e stadio Maradona: due fatti diversi
+    const seen = new Map();
+    for (const q of Q) {
+        for (const y of q.question.match(/\b(?:1[89]|20)\d\d\b/g) || []) {
+            const k = norm(q.options[q.correctAnswer]) + '|' + y;
+            if (ok.has(k)) continue;
+            assert.ok(!seen.has(k), `stesso fatto due volte: «${seen.get(k)}» e «${q.question}»`);
+            seen.set(k, q.question);
+        }
+    }
+});
+
+test('db-milionario.js: i record superati non sono più al presente', () => {
+    // dal 2026 Arianna Fontana (14) ha superato le 13 medaglie di Mangiarotti
+    for (const q of Q) assert.doesNotMatch(q.question, /detiene il record di medaglie olimpiche/, q.question);
 });

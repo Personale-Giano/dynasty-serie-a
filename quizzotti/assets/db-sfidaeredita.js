@@ -1040,7 +1040,7 @@ const database = [
     { word: "CECOSLOVACCHIA", def: "Campione d'Europa nel 1976, col rigore a pallonetto decisivo in finale." },
     { word: "UNIONE SOVIETICA", def: "Vinse il primo Europeo, nel 1960, con Yashin in porta." },
     { word: "JUGOSLAVIA", def: "Finalista agli Europei del 1960 e del 1968, quest'ultimo perso contro l'Italia." },
-    { word: "EGITTO", def: "I Faraoni di Salah, la nazionale con più Coppe d'Africa vinte: sette." },
+    { word: "EGITTO", def: "I Faraoni di Salah, la nazionale con più Coppe d'Africa vinte, tre di fila tra il 2006 e il 2010." },
     { word: "COSTA RICA", def: "Vinse il girone con Uruguay, Italia e Inghilterra al Mondiale 2014." },
     { word: "QATAR", def: "Il Paese del Mondiale 2022, il primo giocato tra novembre e dicembre." },
     { word: "SUDAFRICA", def: "Il Paese del Mondiale 2010, quello delle vuvuzelas." },

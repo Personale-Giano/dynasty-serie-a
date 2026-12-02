@@ -1,6 +1,6 @@
 /* ==========================================================================
    QUIZZOTTI — Database: Bomba (categorie a tempo)
-   24 categorie, 624 argomenti totali (revisione del 26 nov 2026).
+   24 categorie, 652 argomenti totali (revisione del 2 dic 2026).
    Ogni argomento deve avere MOLTE risposte possibili (i giocatori nominano
    un elemento a turno): niente elenchi chiusi con meno di una decina di voci.
    Ogni voce ha un campo "categoria" esplicito per la selezione per tema e un
@@ -15,6 +15,9 @@
    Le impostazioni partono da facili + medi. Tolti il 26 nov: montenegrini,
    macedoni, squadra arbitrale (elenchi troppo corti), Under 21 titolari in un
    grande club e loghi ispirati alla citta' (ambigui), Lazio e Roma (pochissimi).
+   Il 2 dic sostituiti sul posto quattro temi soggettivi o corti (nomi buffi da
+   fantasquadra, flop dell'asta, capelli lunghi, ritirati prima dei 30 anni) e
+   aggiunti in fondo 28 temi, soprattutto facili.
    ========================================================================== */
 
 const topics = [
@@ -308,7 +311,7 @@ const topics = [
   { categoria: "Premi e Riconoscimenti", topic: "Calciatori che hanno vinto la Coppa UEFA o l'Europa League", diff: 2 },
   { categoria: "Premi e Riconoscimenti", topic: "Calciatori che hanno vinto la Coppa d'Africa", diff: 3 },
   { categoria: "Premi e Riconoscimenti", topic: "Calciatori che hanno vinto lo scudetto con il Napoli", diff: 2 },
-  { categoria: "Premi e Riconoscimenti", topic: "Calciatori che hanno vinto il FIFA World Player o il The Best", diff: 2 },
+  { categoria: "Premi e Riconoscimenti", topic: "Calciatori che hanno vinto il FIFA World Player o il The Best", diff: 3 },
   { categoria: "Premi e Riconoscimenti", topic: "Capocannonieri dei Mondiali", diff: 3 },
   { categoria: "Premi e Riconoscimenti", topic: "Capocannonieri della Champions League", diff: 3 },
   { categoria: "Premi e Riconoscimenti", topic: "Calciatori che hanno vinto la Premier League", diff: 1 },
@@ -464,19 +467,19 @@ const topics = [
   { categoria: "Curiosità Personali", topic: "Calciatori figli d'arte", diff: 2 },
   { categoria: "Curiosità Personali", topic: "Calciatori che sono diventati allenatori", diff: 1 },
   { categoria: "Curiosità Personali", topic: "Calciatori che sono diventati dirigenti", diff: 2 },
-  { categoria: "Curiosità Personali", topic: "Calciatori che sono diventati commentatori TV", diff: 2 },
+  { categoria: "Curiosità Personali", topic: "Calciatori che sono diventati commentatori TV", diff: 1 },
   { categoria: "Curiosità Personali", topic: "Calciatori a cui è stata dedicata una statua", diff: 3 },
-  { categoria: "Curiosità Personali", topic: "Calciatori che hanno giocato in MLS", diff: 2 },
+  { categoria: "Curiosità Personali", topic: "Calciatori che hanno giocato in MLS", diff: 1 },
   { categoria: "Curiosità Personali", topic: "Calciatori che hanno giocato in Arabia Saudita", diff: 1 },
   { categoria: "Curiosità Personali", topic: "Calciatori che hanno giocato in Cina", diff: 3 },
   { categoria: "Curiosità Personali", topic: "Oriundi e naturalizzati della Nazionale italiana", diff: 2 },
-  { categoria: "Curiosità Personali", topic: "Calciatori con i capelli lunghi", diff: 2 },
+  { categoria: "Curiosità Personali", topic: "Calciatori nati a Roma", diff: 2 },
   { categoria: "Curiosità Personali", topic: "Calciatori calvi o rasati", diff: 2 },
   { categoria: "Curiosità Personali", topic: "Calciatori che hanno scritto un'autobiografia", diff: 3 },
   { categoria: "Curiosità Personali", topic: "Calciatori con tatuaggi famosi", diff: 2 },
   { categoria: "Curiosità Personali", topic: "Calciatori italiani che hanno giocato all'estero", diff: 2 },
   { categoria: "Curiosità Personali", topic: "Bandiere: calciatori di una squadra sola", diff: 2 },
-  { categoria: "Curiosità Personali", topic: "Calciatori che si sono ritirati prima dei 30 anni", diff: 3 },
+  { categoria: "Curiosità Personali", topic: "Calciatori che hanno giocato in Turchia", diff: 3 },
   { categoria: "Curiosità Personali", topic: "Calciatori fidanzati o sposati con donne dello spettacolo", diff: 2 },
   { categoria: "Curiosità Personali", topic: "Calciatori che hanno cambiato Nazionale", diff: 3 },
   { categoria: "Curiosità Personali", topic: "Calciatori con acconciature famose (codino, cresta, treccine...)", diff: 2 },
@@ -687,8 +690,37 @@ const topics = [
   { categoria: "Fantacalcio", topic: "Difensori della Serie A che portano bonus", diff: 2 },
   { categoria: "Fantacalcio", topic: "Esterni e terzini della Serie A di oggi", diff: 2 },
   { categoria: "Fantacalcio", topic: "Centrocampisti della Serie A di oggi", diff: 1 },
-  { categoria: "Fantacalcio", topic: "Nomi buffi da fantasquadra", diff: 2 },
-  { categoria: "Fantacalcio", topic: "Flop dell'asta di fantacalcio", diff: 2 },
+  { categoria: "Fantacalcio", topic: "Allenatori della Serie A di oggi", diff: 1 },
+  { categoria: "Fantacalcio", topic: "Calciatori della Serie A di oggi con più di 30 anni", diff: 2 },
+  // ========== AGGIUNTE DEL 2 DICEMBRE 2026 ==========
+  { categoria: "Premi e Riconoscimenti", topic: "Calciatori che hanno vinto lo scudetto con l'Inter", diff: 1 },
+  { categoria: "Premi e Riconoscimenti", topic: "Calciatori che hanno vinto lo scudetto con la Juventus", diff: 1 },
+  { categoria: "Premi e Riconoscimenti", topic: "Calciatori che hanno vinto lo scudetto con il Milan", diff: 1 },
+  { categoria: "Premi e Riconoscimenti", topic: "Calciatori che hanno vinto la Champions League con il Real Madrid", diff: 1 },
+  { categoria: "Premi e Riconoscimenti", topic: "Calciatori italiani che hanno vinto la Champions League", diff: 1 },
+  { categoria: "Premi e Riconoscimenti", topic: "Calciatori campioni del mondo con l'Italia", diff: 2 },
+  { categoria: "Nazionalità", topic: "Calciatori brasiliani che hanno giocato in Serie A", diff: 1 },
+  { categoria: "Nazionalità", topic: "Calciatori argentini che hanno giocato in Serie A", diff: 1 },
+  { categoria: "Nazionalità", topic: "Calciatori africani che hanno giocato in Serie A", diff: 1 },
+  { categoria: "Nazionalità", topic: "Calciatori francesi che hanno giocato in Serie A", diff: 2 },
+  { categoria: "Nazionalità", topic: "Calciatori olandesi che hanno giocato in Serie A", diff: 2 },
+  { categoria: "Club nel Mondo", topic: "Squadre che hanno giocato in Premier League", diff: 1 },
+  { categoria: "Club nel Mondo", topic: "Squadre italiane che hanno giocato una coppa europea", diff: 1 },
+  { categoria: "Club nel Mondo", topic: "Città italiane con una squadra in Serie A o in Serie B", diff: 1 },
+  { categoria: "Club nel Mondo", topic: "Calciatori della Premier League di oggi", diff: 1 },
+  { categoria: "Club nel Mondo", topic: "Squadre della Serie B di oggi", diff: 2 },
+  { categoria: "Fantacalcio", topic: "Calciatori stranieri della Serie A di oggi", diff: 1 },
+  { categoria: "Fantacalcio", topic: "Capitani delle squadre di Serie A di oggi", diff: 2 },
+  { categoria: "Coppe Internazionali per Nazionali", topic: "Calciatori che hanno giocato il Mondiale 2026", diff: 1 },
+  { categoria: "Coppe Internazionali per Nazionali", topic: "Calciatori che hanno giocato il Mondiale 2006", diff: 2 },
+  { categoria: "Coppe Internazionali per Nazionali", topic: "Nazionali che hanno vinto il Mondiale o l'Europeo", diff: 2 },
+  { categoria: "Stadi", topic: "Città italiane che hanno ospitato partite di Italia '90", diff: 3 },
+  { categoria: "Momenti Storici", topic: "Finali di Champions League giocate da squadre italiane", diff: 2 },
+  { categoria: "Lettere e Nomi", topic: "Calciatori di nome Simone", diff: 2 },
+  { categoria: "Lettere e Nomi", topic: "Calciatori di nome Stefano", diff: 2 },
+  { categoria: "Lettere e Nomi", topic: "Calciatori di nome Christian o Cristian", diff: 2 },
+  { categoria: "Lettere e Nomi", topic: "Calciatori il cui cognome inizia per O", diff: 2 },
+  { categoria: "Derby e Rivalità", topic: "Calciatori che hanno giocato sia nell'Inter sia nel Napoli", diff: 3 },
 ];
 
 if (typeof module !== "undefined" && module.exports) { module.exports = { topics }; }

@@ -213,6 +213,14 @@
         }) };
     }
     function save() { if (S.players) QZ.store.set(SAVE_KEY, snapshot()); }
+    /** Il tempo di chi sta giocando, preso dal cronometro: senza, la partita ripresa ridarebbe i secondi del turno. */
+    function syncTime() {
+        if (S.players && (S.phase === 'play' || S.phase === 'wait') && !cur().done) cur().time = Math.max(0, timer.remaining);
+    }
+    // si chiude la scheda o si spegne lo schermo a meta' turno: si salva anche il tempo
+    function saveNow() { if (S.phase === 'play' || S.phase === 'wait') { syncTime(); save(); } }
+    window.addEventListener('pagehide', saveNow);
+    document.addEventListener('visibilitychange', function () { if (document.hidden) saveNow(); });
     function loadSave() { var d = QZ.store.get(SAVE_KEY, null); return core.validSave(d, LETTERS) ? d : null; }
     function paintResume() {
         var d = loadSave();
@@ -252,15 +260,18 @@
         judge(core.check(cell(), g) ? 'ok' : 'ko');
     });
     $('#end-btn').addEventListener('click', function () {
-        if (S.phase !== 'play' && S.phase !== 'wait') return;
-        var was = timer.running;
+        if ((S.phase !== 'play' && S.phase !== 'wait') || cur().done) return;
+        var was = timer.running, p = cur();
         timer.pause();
         QZ.confirm('Si chiude qui e si guarda la classifica con le lettere fatte finora.', { title: 'Chiudere la partita?', okLabel: 'Classifica', cancelLabel: 'Si gioca ancora' }).then(function (ok) {
-            if (ok) { cur().time = timer.remaining; finish(); } else if (was && S.phase === 'play') timer.start();
+            if (S.phase === 'done') return;
+            // il tempo e' di chi giocava quando si e' aperta la domanda (nel frattempo il turno puo' essere passato)
+            if (ok) { if (!p.done) p.time = Math.max(0, timer.remaining); finish(); } else if (was && S.phase === 'play' && cur() === p) timer.start();
         });
     });
     document.addEventListener('keydown', function (e) {
         if (S.phase !== 'play' || S.o.mode !== 'voce' || e.ctrlKey || e.metaKey || e.altKey) return;
+        if (document.querySelector('.qz-modal')) return;   // con «Chiudere la partita?» aperta le frecce non giudicano
         if (e.target && /^(input|textarea|select)$/i.test(e.target.tagName)) return;
         var k = e.key.toLowerCase();
         if (k === 'arrowright' || k === 'g') { e.preventDefault(); judge('ok'); }
@@ -373,7 +384,7 @@
     }
 
     function judge(kind) {
-        if (S.phase !== 'play') return;
+        if (S.phase !== 'play' || cur().done) return;
         var p = cur(), c = cell(), i = p.at;
         c.st = kind;
         paintBall(i, kind);
@@ -393,12 +404,14 @@
         paintCounts();
         var nxt = core.next(p.wheel, i);
         if (nxt >= 0) p.at = nxt;
+        syncTime();
         save();
 
         if (kind === 'ok') {
             if (nxt < 0) { endPlayer('Ruota tutta fatta!'); return; }
             S.phase = 'wait';
-            setTimeout(function () { if (S.phase === 'wait' && cur() === p) { S.phase = 'play'; showLetter(); } }, QZ.reducedMotion() ? 150 : 650);
+            // se intanto e' scaduto il tempo (timeUp -> endPlayer) la lettera dopo non si mostra piu'
+            setTimeout(function () { if (S.phase === 'wait' && cur() === p && !p.done) { S.phase = 'play'; showLetter(); } }, QZ.reducedMotion() ? 150 : 650);
             return;
         }
         // sbagliata o passo: si vede la risposta (se sbagliata), poi tocca a un altro o si continua
@@ -446,6 +459,7 @@
         save();
         var other = core.nextPlayer(S.players, S.active);
         setTimeout(function () {
+            if (S.phase === 'done') return;   // chiusa a mano nel frattempo
             if (other < 0) { finish(); return; }
             S.active = other;
             save();

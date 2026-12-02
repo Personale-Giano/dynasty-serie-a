@@ -307,3 +307,13 @@ test('api/leghe.php: una lega vera su un PHP locale, con le date simulate', asyn
     assert.equal(st.owner, 'm2', 'presidente passato a Gio');
     assert.equal(st.members.length, 29);
 });
+
+test('leghe.js e api/leghe.php: i risultati rimasti senza rete partono appena si può', () => {
+    const js = read('assets/games/leghe.js');
+    assert.match(js, /addEventListener\('online', flushPending\)/);
+    assert.match(js, /if \(LG\.pending\(\)\.length\) flushPending\(\);/, 'all\'apertura della pagina');
+    // lega momentaneamente non apribile: nessuna risposta per quella lega, cosi' il telefono riprova
+    const php = read('api/leghe.php');
+    assert.match(php, /'Lega non disponibile, riprova', 'retry' => 1/);
+    assert.match(php, /if \(!empty\(\$res\['retry'\]\)\) continue;/);
+});
