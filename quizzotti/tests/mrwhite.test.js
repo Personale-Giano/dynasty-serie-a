@@ -278,3 +278,33 @@ test('salvataggio a meta\' round: schermi, discussione ed esito si riprendono', 
     old.players.forEach((p) => delete p.infTimes);
     assert.ok(G.validSave(old, now));
 });
+
+/* ---------- Dicembre 2026: la carta coperta in 3D (assets/mrwhite3d.css) ---------- */
+test('3D: mrwhite3d.css dopo lo </style>, niente z negativi, gli agganci del JS hanno il loro stile', () => {
+    const fs = require('node:fs');
+    const root = path.join(__dirname, '..');
+    const html = fs.readFileSync(path.join(root, 'MrWhite.html'), 'utf8');
+    assert.match(html, /<\/style>\s*<link rel="stylesheet" href="assets\/mrwhite3d\.css(\?v=[a-f0-9]+)?">\s*<\/head>/, 'mrwhite3d.css subito dopo lo </style> della head');
+    const css = fs.readFileSync(path.join(root, 'assets', 'mrwhite3d.css'), 'utf8');
+    assert.match(css, /perspective/);
+    assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
+    assert.doesNotMatch(css, /translateZ\(\s*-/, 'mai translateZ negativo');
+    assert.doesNotMatch(css, /translate3d\([^)]*,[^,)]*,\s*-/, 'mai z negativo in translate3d');
+    assert.doesNotMatch(css, /translate:\s*\S+\s+\S+\s+-/, 'mai z negativo in translate');
+    // la carta non diventa mai trasparente mentre e' girata: il calciatore non si legge da dietro
+    assert.doesNotMatch(css, /\.mw-face[^{]*\{[^}]*opacity/, 'niente opacita\' sulle facce della carta');
+    assert.doesNotMatch(css, /backface-visibility:\s*visible/);
+    for (const cls of ['is-press', 'is-away', 'is-pass', 'is-dim', 'is-caught', 'is-inf', 'is-innocent', 'is-picked']) {
+        assert.ok(css.includes('.' + cls), `manca lo stile di .${cls}`);
+    }
+    const js = fs.readFileSync(path.join(root, 'assets', 'games', 'mrwhite.js'), 'utf8');
+    assert.match(js, /classList\.add\('is-away'\)/, 'spenta, la carta scivola via');
+    assert.match(js, /replay\(\$\('#rv-card'\), 'is-pass'\)/, 'arriva la carta del prossimo');
+    assert.match(js, /addEventListener\('pointerdown', press\(true\)\)/, 'tenuta premuta si solleva');
+    assert.match(js, /vd\.classList\.add\('is-dim'\)/, 'al verdetto le luci si abbassano');
+    assert.match(js, /'is-caught' : role === 'inf' \? 'is-inf' : 'is-innocent'/, 'festa o sconfitta a carta girata');
+    // il retro si riempie solo quando la carta si gira, e si svuota quando si richiude
+    const flip = js.slice(js.indexOf('function flipCard('), js.indexOf('function hideCard('));
+    assert.ok(flip.indexOf('back.innerHTML = secretHTML(i)') >= 0 && flip.indexOf('back.innerHTML = secretHTML(i)') < flip.indexOf("classList.add('is-flipped')"));
+    assert.match(js, /\$\('#rv-back'\)\.innerHTML = '';\s*\$\('#rv-back'\)\.className/);
+});

@@ -1,0 +1,163 @@
+/* ==========================================================================
+   QUIZZOTTI — Mr. White in 3D
+   Il maxischermo è una carta coperta appoggiata sul tavolo, un po'
+   inclinata, con lo spessore sotto e un riflesso che ci passa sopra.
+   Tenendola premuta si solleva dal bordo basso, come quando si sbircia una
+   carta (is-press, da mrwhite.js): il retro è ancora vuoto, il calciatore
+   ci viene scritto solo quando la carta si gira. Toccata, si gira alzandosi
+   dal tavolo; spenta, si richiude, scivola via verso il prossimo (is-away)
+   e la carta nuova cade sul tavolo (is-pass).
+   Al voto i giocatori sono gettoni in piedi su un tabellone in prospettiva:
+   quello scelto fa una giravolta, chi è fuori è un gettone caduto.
+   Il verdetto: le luci si abbassano (is-dim), un faro dall'alto sulla
+   carta, che si gira lenta; poi festa (is-caught, is-inf) o sconfitta
+   (is-innocent). Solo CSS 3D, nelle animazioni solo transform e opacity:
+   leggero sulle TV. Con "riduci movimento" restano il rilievo e le ombre.
+   Mai trasparenze sulla carta: il retro non si legge prima del tempo.
+   ========================================================================== */
+
+/* ---------- Il tavolo e la carta ---------- */
+#s-reveal .mw-wrap { perspective: 1300px; perspective-origin: 50% 0%; }
+.mw-card { --tilt: 4deg; transform: rotateX(var(--tilt)); transform-origin: 50% 100%; }
+@media (min-width: 760px) { .mw-card { --tilt: 8deg; } }
+
+/* lo spessore della carta e l'ombra sul tavolo (il retro ha la sua, uguale) */
+.mw-flip .mw-face {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .07),
+    0 3px 0 #15181c,
+    0 5px 0 #040506,
+    0 26px 34px -14px rgba(0, 0, 0, .9);
+}
+/* la carta gira sul suo asse e si solleva dal bordo alto (il giro su Y non cambia) */
+.mw-card .flip__inner { transform-origin: 50% 0; }
+
+/* il dorso: una cornice a rombi ambra, il riflesso che passa ogni tanto */
+#rv-front .mw-screen__body {
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 50%, rgba(255, 250, 225, .07), transparent 70%),
+    repeating-linear-gradient(45deg, rgba(255, 182, 39, .04) 0 2px, transparent 2px 13px),
+    repeating-linear-gradient(-45deg, rgba(255, 182, 39, .04) 0 2px, transparent 2px 13px);
+  box-shadow: inset 0 0 0 10px #000, inset 0 0 0 11px rgba(255, 182, 39, .2);
+}
+#rv-front .mw-av--xl { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22), 0 4px 0 rgba(0, 0, 0, .55), 0 0 22px rgba(255, 182, 39, .18); }
+#rv-front::after {
+  content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 45%; pointer-events: none;
+  background: linear-gradient(100deg, transparent 0%, rgba(255, 250, 225, .07) 50%, transparent 100%);
+  transform: translateX(-110%) skewX(-12deg);
+  animation: mw3-sheen 4.2s ease-in-out 1s infinite;
+}
+@keyframes mw3-sheen { 0%, 55% { transform: translateX(-110%) skewX(-12deg); } 100% { transform: translateX(260%) skewX(-12deg); } }
+
+/* tenuta premuta: si solleva il bordo basso, come una carta sbirciata (il retro è ancora vuoto) */
+.mw-card.is-press:not(.is-flipped) .flip__inner { transform: rotateX(13deg); transition-duration: .16s; }
+.mw-card.is-press:not(.is-flipped) .mw-face--front {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07), 0 3px 0 #15181c, 0 5px 0 #040506, 0 40px 44px -14px rgba(0, 0, 0, .95);
+}
+
+/* girata: a metà giro la carta si alza dal tavolo, poi ci torna */
+.mw-flip.is-flipped .flip__inner { animation: mw3-lift .6s var(--ease-out); }
+@keyframes mw3-lift { 0%, 100% { translate: 0 0 0; } 45% { translate: 0 -8px 40px; } }
+
+/* spenta: si richiude (la transizione di .flip), poi scivola via verso il prossimo */
+.mw-card.is-away { animation: mw3-away .26s ease-in .36s both; }
+@keyframes mw3-away {
+  from { opacity: 1; transform: rotateX(var(--tilt)); }
+  to { opacity: 0; transform: translateX(-75%) rotateY(28deg) rotateZ(-7deg) rotateX(var(--tilt)); }
+}
+/* la carta del prossimo cade sul tavolo */
+.mw-card.is-pass { animation: mw3-pass .5s var(--ease-out) both; }
+@keyframes mw3-pass {
+  0% { opacity: 0; transform: translateY(-26px) rotateX(48deg); }
+  60% { opacity: 1; transform: translateY(2px) rotateX(calc(var(--tilt) - 2deg)); }
+  100% { opacity: 1; transform: rotateX(var(--tilt)); }
+}
+
+/* ---------- Si parla: i gettoni in fila ---------- */
+.mw-order .mw-av, .mw-ballot .mw-av {
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .25), inset 0 -3px 0 rgba(0, 0, 0, .25), 0 3px 0 rgba(0, 0, 0, .6), 0 6px 8px rgba(0, 0, 0, .45);
+}
+
+/* ---------- La votazione: gettoni in piedi sul tabellone ---------- */
+#s-vote .mw-wrap { perspective: 1200px; perspective-origin: 50% 0%; }
+@media (min-width: 760px) { .mw-ballot { transform: rotateX(7deg); transform-origin: 50% 0; } }
+.mw-ballot {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05), 0 5px 0 #0c0d0f, 0 7px 0 #000, 0 28px 40px -18px rgba(0, 0, 0, .9);
+}
+.mw-ballot__row { perspective: 320px; }
+.mw-ballot .mw-av { transform-origin: 50% 100%; transition: transform .25s var(--ease-out); }
+.mw-ballot__row:hover:not(:disabled) .mw-av, .mw-ballot__row:focus-visible .mw-av { transform: translateY(-3px) rotateY(-24deg); }
+/* il prescelto: il gettone fa una giravolta e si alza */
+.mw-ballot__row.is-picked .mw-av { animation: mw3-coin .7s var(--ease-out) both; }
+@keyframes mw3-coin {
+  0% { transform: rotateY(0); }
+  55% { transform: translateY(-9px) rotateY(300deg) scale(1.12); }
+  100% { transform: translateY(-2px) rotateY(360deg); }
+}
+/* chi è fuori: il gettone è caduto all'indietro */
+.mw-ballot__row:disabled .mw-av { transform: rotateX(62deg); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .15), 0 1px 0 rgba(0, 0, 0, .6); }
+
+/* ---------- Il verdetto: luci basse, il faro, la carta che gira lenta ---------- */
+#s-verdict .mw-wrap { perspective: 1300px; }
+.mw-verdict {
+  position: relative; z-index: 3; border-radius: var(--r-lg);
+  box-shadow: 0 0 0 200vmax rgba(2, 3, 4, 0);
+  transition: box-shadow .9s ease;
+}
+/* le luci si abbassano su tutto il resto della pagina */
+.mw-verdict.is-dim { box-shadow: 0 0 0 200vmax rgba(2, 3, 4, .8); }
+.mw-verdict .flip__inner { transform-origin: 50% 100%; transition: transform 1.5s cubic-bezier(.5, .05, .25, 1); }
+.mw-verdict.is-flipped .flip__inner { animation: mw3-lift 1.5s cubic-bezier(.5, .05, .25, 1); }
+
+/* il faro dall'alto: un cono di luce che oscilla piano sulla carta */
+.mw-verdict::before {
+  content: ""; position: absolute; left: 10%; right: 10%; top: -80px; bottom: 25%; z-index: 2; pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 246, 214, .26) 0%, rgba(255, 246, 214, .07) 70%, rgba(255, 246, 214, 0) 100%);
+  clip-path: polygon(40% 0, 60% 0, 100% 100%, 0 100%);
+  transform-origin: 50% 0;
+  opacity: 0; transition: opacity .6s ease;
+}
+.mw-verdict.is-dim::before { opacity: 1; animation: mw3-beam 2.6s ease-in-out infinite alternate; }
+@keyframes mw3-beam { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+/* la pozza di luce sul tavolo, sotto la carta */
+.mw-verdict::after {
+  content: ""; position: absolute; left: 6%; right: 6%; bottom: -26px; height: 44px; z-index: -1; pointer-events: none;
+  background: radial-gradient(50% 50% at 50% 50%, rgba(255, 246, 214, .22), transparent 70%);
+  opacity: 0; transition: opacity .6s ease;
+}
+.mw-verdict.is-dim::after { opacity: 1; }
+
+/* festa: Mr. White smascherato (verde) o l'infiltrato preso (ambra), la carta fa un saltello */
+.mw-verdict.is-caught .mw-face--spy { box-shadow: 0 3px 0 #15181c, 0 5px 0 #040506, 0 0 0 2px var(--led-green), 0 0 46px rgba(61, 220, 132, .45); }
+.mw-verdict.is-inf .mw-face--out { box-shadow: 0 3px 0 #15181c, 0 5px 0 #040506, 0 0 0 2px var(--led), 0 0 46px rgba(255, 182, 39, .4); }
+.mw-verdict.is-caught::after, .mw-verdict.is-inf::after {
+  opacity: 1; bottom: -30px; height: 54px;
+  background: radial-gradient(50% 50% at 50% 50%, rgba(61, 220, 132, .35), transparent 70%);
+}
+.mw-verdict.is-inf::after { background: radial-gradient(50% 50% at 50% 50%, rgba(255, 182, 39, .3), transparent 70%); }
+.mw-verdict.is-caught .flip__inner, .mw-verdict.is-inf .flip__inner { animation: mw3-lift 1.5s cubic-bezier(.5, .05, .25, 1), mw3-hop .8s var(--ease-out) .35s; }
+@keyframes mw3-hop {
+  0%, 100% { scale: 1; rotate: 0deg; }
+  30% { scale: 1.05; rotate: -2deg; }
+  60% { scale: .99; rotate: 1.5deg; }
+}
+/* sconfitta: un innocente fuori, la carta si accascia all'indietro e resta giù */
+.mw-verdict.is-innocent .mw-face--out { box-shadow: 0 3px 0 #15181c, 0 5px 0 #040506, 0 0 0 2px var(--led-red), 0 0 40px rgba(255, 75, 58, .35); }
+.mw-verdict.is-innocent .flip__inner { animation: mw3-lift 1.5s cubic-bezier(.5, .05, .25, 1), mw3-slump .9s cubic-bezier(.3, .6, .3, 1) .3s both; }
+@keyframes mw3-slump {
+  0% { rotate: x 0deg; }
+  45% { rotate: x 16deg; }
+  70% { rotate: x 8deg; }
+  100% { rotate: x 10deg; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #rv-front::after { display: none; }
+  .mw-flip.is-flipped .flip__inner, .mw-card.is-away, .mw-card.is-pass, .mw-ballot__row.is-picked .mw-av,
+  .mw-verdict.is-dim::before, .mw-verdict.is-caught .flip__inner, .mw-verdict.is-inf .flip__inner,
+  .mw-verdict.is-innocent .flip__inner { animation: none; }
+  .mw-card.is-away { opacity: 0; }
+  .mw-ballot .mw-av, .mw-verdict, .mw-verdict::before, .mw-verdict::after { transition: none; }
+  .mw-verdict .flip__inner { transition-duration: .01s; }
+  .mw-verdict.is-innocent .flip__inner { rotate: x 10deg; }
+}

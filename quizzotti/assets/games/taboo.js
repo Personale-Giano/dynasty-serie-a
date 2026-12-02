@@ -447,6 +447,7 @@
         $('#word').textContent = 'Pronti?';
         $('#taboo').innerHTML = '';
         $('#word-cat').textContent = '';
+        pile3d();
         paintButtons();
         timer.reset(turnTime());
         timer.warnAt = 0.34;
@@ -489,6 +490,35 @@
         skip: { cls: 'is-go-skip', kind: 'ink', words: ['Passo'] }
     };
 
+    /* ---------- Il tavolo in 3D (assets/taboo3d.css) ----------
+       La carta esce dal mazzo girandosi, indovinata vola sul mucchio, passata torna sotto il mazzo:
+       aim3d dice alla carta dove stanno mazzo e mucchio (--tb-deck-x/y, --tb-pile-x/y, dal suo centro),
+       pile3d rifà il mucchio con le indovinate del turno (al massimo 12 carte, poi cresce solo il numero). */
+    function aim3d(card) {
+        var d = $('#deck'), p = $('#pile');
+        if (!card || !d || !p || !card.getBoundingClientRect || !card.style || !card.style.setProperty) return;
+        var c = card.getBoundingClientRect();
+        if (!c || !c.width) return;
+        [['deck', d], ['pile', p]].forEach(function (x) {
+            var r = x[1].getBoundingClientRect();
+            card.style.setProperty('--tb-' + x[0] + '-x', Math.round(r.left + r.width / 2 - c.left - c.width / 2) + 'px');
+            card.style.setProperty('--tb-' + x[0] + '-y', Math.round(r.top + r.height / 2 - c.top - c.height / 2) + 'px');
+        });
+    }
+    var PILE_MAX = 12;
+    function pile3d() {
+        var st = $('#pile-stack'), n = $('#pile-n');
+        if (!st || !n) return;
+        var ok = (S.log || []).filter(function (l) { return l.res === 'ok'; }).length;
+        var have = st.children ? st.children.length : 0, want = Math.min(ok, PILE_MAX);
+        if (String(ok) !== n.textContent && ok > 0) QZ.fx.pop(n);
+        n.textContent = ok;
+        if (want === have) return;
+        var html = '';
+        for (var i = 0; i < want; i++) html += '<i style="--n:' + i + '"' + (i === want - 1 && want > have ? ' class="is-new"' : '') + '></i>';
+        st.innerHTML = html;
+    }
+
     var SAID = { ok: 'Indovinata, più uno.', bad: 'Vietata!', skip: 'Passo.' };
 
     function showCard() {
@@ -504,6 +534,8 @@
         $('#word').classList.toggle('is-xlong', fit === 'xlong');
         $('#taboo').innerHTML = w.taboo.map(function (x) { return '<li>' + QZ.esc(x) + '</li>'; }).join('');
         $('#word-cat').textContent = w.categoria;
+        pile3d();
+        aim3d(card);
         QZ.fx.replay(card);
         if (S.phase === 'anim') S.phase = 'play';
         return w;
@@ -527,6 +559,7 @@
         if (QZ.reducedMotion()) { setTimeout(function () { if (S.phase === 'anim') show(); }, 260); return; }
         setTimeout(function () {
             if (S.phase !== 'anim') return;
+            aim3d(card);
             card.classList.remove('is-in');
             card.classList.add(v.cls);
             setTimeout(function () { if (S.phase === 'anim') show(); }, 190);

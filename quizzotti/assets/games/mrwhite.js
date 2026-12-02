@@ -563,12 +563,13 @@
         $('#rv-round').textContent = G.cfg.rounds ? pad(G.round) + '/' + pad(G.cfg.rounds) : pad(G.round);
         $('#rv-dots').innerHTML = R.order.map(function () { return '<i></i>'; }).join('');
         R.flipped = false;
-        $('#rv-card').classList.remove('is-flipped');
+        $('#rv-card').classList.remove('is-flipped', 'is-away', 'is-press');
         $('#rv-back').innerHTML = '';
         $('#rv-front').removeAttribute('aria-hidden');
         $('#rv-front').setAttribute('tabindex', '0');
         renderFront();
         QZ.show('s-reveal');
+        QZ.fx.replay($('#rv-card'), 'is-pass');
     }
 
     /* ---------- Il maxischermo: carta 3D ---------- */
@@ -634,6 +635,7 @@
         // lo schermo acceso esce dall'ordine del Tab: si spegne dal bottone sotto
         $('#rv-front').setAttribute('aria-hidden', 'true');
         $('#rv-front').setAttribute('tabindex', '-1');
+        $('#rv-card').classList.remove('is-press');
         $('#rv-card').classList.add('is-flipped');
         R.flipped = true;
         // stesso suono e vibrazione per tutti i ruoli: chi ascolta non capisce nulla
@@ -650,7 +652,9 @@
     function hideCard() {
         if (busy || !R.flipped) return;
         busy = true;
+        // 3D: la carta si richiude e scivola via verso il prossimo (mrwhite3d.css)
         $('#rv-card').classList.remove('is-flipped');
+        $('#rv-card').classList.add('is-away');
         $('#rv-front').removeAttribute('aria-hidden');
         $('#rv-front').setAttribute('tabindex', '0');
         $('#rv-back').setAttribute('aria-hidden', 'true');
@@ -662,7 +666,9 @@
             R.flipped = false;
             R.pos++;
             busy = false;
-            if (R.pos < R.order.length) { saveRound('reveal'); renderFront(); QZ.say('Schermo spento. Passa il telefono a ' + G.players[R.order[R.pos]].name + '.'); }
+            $('#rv-card').classList.remove('is-away');
+            // e quella del prossimo cade sul tavolo
+            if (R.pos < R.order.length) { saveRound('reveal'); renderFront(); QZ.fx.replay($('#rv-card'), 'is-pass'); QZ.say('Schermo spento. Passa il telefono a ' + G.players[R.order[R.pos]].name + '.'); }
             else startTalk();
         }, QZ.reducedMotion() ? 30 : 650);
     }
@@ -685,6 +691,12 @@
         if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (tapOk()) flipCard(); }
     });
     $('#rv-back').addEventListener('click', function () { if (tapOk()) hideCard(); });
+    // 3D: tenuta premuta, la carta coperta si solleva dal bordo (il retro e' ancora vuoto)
+    function press(on) {
+        return function () { if (!on || (R && !R.flipped && !busy)) $('#rv-card').classList.toggle('is-press', on); };
+    }
+    $('#rv-front').addEventListener('pointerdown', press(true));
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (t) { $('#rv-front').addEventListener(t, press(false)); });
 
     /* ---------- Si parla ---------- */
     $('#tk-quit').innerHTML = QZ.icon('x');
@@ -835,7 +847,11 @@
         var role = R.role[i];
         R.alive[i] = false;
         busy = true;
-        $('#vd-card').classList.remove('is-flipped');
+        // 3D: luci basse e faro sulla carta, che poi si gira lenta (mrwhite3d.css)
+        var vd = $('#vd-card');
+        vd.classList.remove('is-flipped', 'is-caught', 'is-inf', 'is-innocent');
+        vd.classList.add('is-dim');
+        var turn = QZ.reducedMotion() ? 0 : 700;
         $('#vd-front').innerHTML = offHTML('Sul maxischermo', p, '<span>era…</span>', 'mw-screen--verdict');
         var back = $('#vd-back');
         back.className = 'flip__face flip__face--back mw-face ' + (role === 'mw' ? 'mw-face--spy' : 'mw-face--out');
@@ -867,24 +883,30 @@
             back.setAttribute('aria-hidden', 'false');
             $('#vd-front').setAttribute('aria-hidden', 'true');
             var body = back.querySelector('.mw-screen__body');
+            // a carta girata si riaccendono le luci: festa (verde, ambra) o sconfitta (rosso)
+            setTimeout(function () {
+                vd.classList.remove('is-dim');
+                vd.classList.add(role === 'mw' ? 'is-caught' : role === 'inf' ? 'is-inf' : 'is-innocent');
+                if (role === 'mw' && turn) QZ.fx.confetti({ count: 50 });
+            }, 450 + turn);
             if (role === 'mw') {
                 G.stats.caught++;
                 QZ.sound.reveal();
                 QZ.vibrate([60, 40, 160]);
-                setTimeout(function () { QZ.fx.stamp(body, 'Smascherato', 'ok', { size: 34, y: 46, say: false }); }, 550);
-                setTimeout(function () { busy = false; guessPanel(i); }, 900);
+                setTimeout(function () { QZ.fx.stamp(body, 'Smascherato', 'ok', { size: 34, y: 46, say: false }); }, 550 + turn);
+                setTimeout(function () { busy = false; guessPanel(i); }, 900 + turn);
             } else if (role === 'inf') {
                 G.stats.infOut++;
                 QZ.sound.reveal();
                 QZ.vibrate([60, 40, 160]);
-                setTimeout(function () { QZ.fx.stamp(body, 'Infiltrato', 'ink', { size: 34, y: 46, say: false }); }, 550);
-                setTimeout(function () { busy = false; afterOut(p.name + ' era l\'infiltrato: preso. '); }, 900);
+                setTimeout(function () { QZ.fx.stamp(body, 'Infiltrato', 'ink', { size: 34, y: 46, say: false }); }, 550 + turn);
+                setTimeout(function () { busy = false; afterOut(p.name + ' era l\'infiltrato: preso. '); }, 900 + turn);
             } else {
                 G.stats.civOut++;
                 QZ.sound.wrong();
                 QZ.vibrate([60, 40, 60]);
-                setTimeout(function () { QZ.fx.stamp(body, 'Innocente', 'bad', { size: 34, y: 46, say: false }); }, 550);
-                setTimeout(function () { busy = false; afterOut(p.name + ' era innocente. '); }, 900);
+                setTimeout(function () { QZ.fx.stamp(body, 'Innocente', 'bad', { size: 34, y: 46, say: false }); }, 550 + turn);
+                setTimeout(function () { busy = false; afterOut(p.name + ' era innocente. '); }, 900 + turn);
             }
         }, beats ? 1350 : 200);
     }

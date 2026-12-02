@@ -229,3 +229,44 @@ test('partita salvata: spareggio e impostazioni nuove sopravvivono, i salvataggi
     const old = { v: 1, at: now, round: 2, turn: 2, rounds: 3, time: 60, pen: 1, skips: -1, groups: ['coppe'], teams };
     assert.ok(G.validSave(old, now));
 });
+
+/* ---------- Il tavolo in 3D (assets/taboo3d.css) ---------- */
+const fs = require('node:fs');
+const ROOT = path.join(__dirname, '..');
+
+test('3D: taboo3d.css subito dopo lo </style>, mazzo e mucchio nella pagina', () => {
+    const html = fs.readFileSync(path.join(ROOT, 'Taboo.html'), 'utf8');
+    assert.match(html, /<\/style>\s*<link rel="stylesheet" href="assets\/taboo3d\.css(\?v=[a-f0-9]+)?">\s*<\/head>/);
+    assert.match(html, /<div class="tb-tray" aria-hidden="true">/, 'il tavolo e\' solo decorazione: niente lettori di schermo');
+    for (const id of ['deck', 'pile', 'pile-stack', 'pile-n']) assert.match(html, new RegExp(`id="${id}"`), `manca #${id}`);
+    // il tavolo sta prima della carta: la carta esce dal mazzo che le sta sopra
+    assert.ok(html.indexOf('class="tb-tray"') < html.indexOf('id="card"'));
+});
+
+test('3D: niente z negativi, riduci movimento rispettato, ogni classe del JS ha la sua animazione', () => {
+    const css = fs.readFileSync(path.join(ROOT, 'assets', 'taboo3d.css'), 'utf8');
+    assert.doesNotMatch(css, /translateZ\(\s*-/, 'translateZ negativo: finisce dietro lo sfondo');
+    assert.doesNotMatch(css, /translate3d\([^)]*,[^,)]*,\s*-/, 'mai z negativo in translate3d');
+    assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
+    for (const c of ['.tb-card.is-in', '.tb-card.is-in::before', '.tb-card.is-foul', '.tb-card.is-go-ok', '.tb-card.is-go-skip', '.tb-card.is-go-bad', '.tb-pile__stack i.is-new', '.timer-ring.is-danger']) {
+        assert.ok(css.includes(c), `manca ${c}`);
+    }
+    // la crepa non deve coprire la scritta TIME-OUT, che usa lo stesso ::after
+    assert.match(css, /\.tb-card\.is-foul:not\(\.is-covered\)::after/);
+    // le uscite vanno verso mazzo e mucchio misurati dal JS
+    for (const v of ['--tb-deck-x', '--tb-deck-y', '--tb-pile-x', '--tb-pile-y']) assert.ok(css.includes(`var(${v}`), `${v} non usata`);
+    // le uscite durano quanto l'attesa in deal() (190 ms): la carta dopo non arriva a meta' volo
+    for (const k of ['is-go-ok', 'is-go-skip', 'is-go-bad']) assert.match(css, new RegExp(`\\.tb-card\\.${k} \\{[^}]*animation: tb3-[a-z-]+ \\.2s`), `${k} deve durare 0,2 s`);
+});
+
+test('3D: il JS mira mazzo e mucchio e rifà la pila, protetto dai browser senza misure', () => {
+    const js = fs.readFileSync(path.join(ROOT, 'assets', 'games', 'taboo.js'), 'utf8');
+    assert.match(js, /function aim3d\(card\)/);
+    assert.match(js, /function pile3d\(\)/);
+    assert.match(js, /if \(!card \|\| !d \|\| !p \|\| !card\.getBoundingClientRect \|\| !card\.style \|\| !card\.style\.setProperty\) return;/);
+    assert.match(js, /if \(!st \|\| !n\) return;/);
+    // la carta nuova parte dal mazzo e la pila si aggiorna a ogni carta; a inizio turno il mucchio si svuota
+    assert.match(js, /pile3d\(\);\s*aim3d\(card\);\s*QZ\.fx\.replay\(card\);/);
+    assert.match(js, /aim3d\(card\);\s*card\.classList\.remove\('is-in'\);\s*card\.classList\.add\(v\.cls\);/);
+    assert.match(js, /\$\('#word-cat'\)\.textContent = '';\s*pile3d\(\);/);
+});

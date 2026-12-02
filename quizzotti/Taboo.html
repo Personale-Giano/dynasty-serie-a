@@ -246,6 +246,7 @@
   .report__res.is-on { animation: qz-led-on .35s linear both; }
   .report__empty { padding: 20px 16px; color: var(--text-2); }
 </style>
+<link rel="stylesheet" href="assets/taboo3d.css?v=c26cfacd">
 </head>
 <body data-game="taboo">
 <main id="app" class="qz-main" tabindex="-1">
@@ -316,6 +317,11 @@
         <div class="board__cell play-hud__pause"><button class="btn btn--sm btn--icon" type="button" id="pause-btn" aria-label="Time-out"></button></div>
       </div>
       <p class="tb-hold" id="hold-note"></p>
+      <!-- il tavolo in 3D (assets/taboo3d.css): il mazzo da cui escono le carte e il mucchio delle indovinate -->
+      <div class="tb-tray" aria-hidden="true">
+        <div class="tb-deck" id="deck"><i></i><i></i><i></i><i></i><span class="tb-tray__lbl">Mazzo</span></div>
+        <div class="tb-pile" id="pile"><span class="tb-pile__stack" id="pile-stack"></span><span class="tb-tray__lbl">Indovinate <b id="pile-n">0</b></span></div>
+      </div>
       <div class="tb-card" id="card">
         <div class="tb-card__cat" id="word-cat"></div>
         <div class="bigword" id="word"></div>
@@ -389,6 +395,6 @@
 
 <script src="assets/qz.js?v=c72a6c27" defer></script>
 <script src="assets/db-taboo.js?v=cf8cc4e5" defer></script>
-<script src="assets/games/taboo.js?v=9e1b5fc3" defer></script>
+<script src="assets/games/taboo.js?v=2f155d5f" defer></script>
 </body>
 </html>

@@ -13,6 +13,8 @@
    squadre su questo telefono (chiave qz.sfidaeredita.albo).
    Grafica: il tabellone dello stadio vero (CASA - OSPITI, risultato e
    cronometri a LED) e la parola su celle a LED che si accendono una a una.
+   Dicembre 2026: lo studio dell'Eredita' in 3D (assets/sfidaeredita3d.css):
+   leggii delle squadre, tessere che si girano, luci verdi e rosse.
    ========================================================================== */
 (function () {
     'use strict';
@@ -227,6 +229,36 @@
     var letterIv = 0;
     var goalTo = 0;
 
+    /* ---------- Lo studio dell'Eredità dietro la partita (assets/sfidaeredita3d.css) ---------- */
+    var studioEl = null, moodTo = 0;
+    if (document.createElement && document.body && document.body.appendChild) {
+        studioEl = document.createElement('div');
+        studioEl.className = 'de-studio';
+        studioEl.setAttribute('aria-hidden', 'true');
+        studioEl.innerHTML = '<div class="de-studio__floor"></div><i class="de-studio__beam de-studio__beam--l"></i><i class="de-studio__beam de-studio__beam--r"></i>';
+        document.body.appendChild(studioEl);
+    }
+    /** In onda (studio acceso) o no. */
+    function onAir(on) { if (studioEl && document.body.classList) document.body.classList.toggle('de-on-air', on); }
+    /** Le luci dello studio: '' calme, 'is-ok' gol (verde), 'is-bad' palo (rosso), 'is-over' tempo finito,
+        'is-paused' partita ferma. ms: dopo quanto tornano calme. */
+    function studio(mood, ms) {
+        if (!studioEl) return;
+        clearTimeout(moodTo);
+        studioEl.className = 'de-studio' + (mood ? ' ' + mood : '');
+        if (ms) moodTo = setTimeout(function () { studio(''); }, ms);
+    }
+    /** Ultimi dieci secondi della squadra di turno: luci basse e fari che stringono. */
+    function tense(on) { if (studioEl && studioEl.classList) studioEl.classList.toggle('is-tense', !!on); }
+    /** Il leggio della squadra i: 'is-goal' salta e si accende, 'is-cut' perde secondi, 'is-out' si spegne. */
+    function lectern(i, cls) {
+        var el = $('#t' + i);
+        if (!el || !el.classList) return;
+        QZ.fx.replay(el, cls);
+        // gol e passo sono un lampo: poi il leggio torna com'era (resta spento solo a tempo finito)
+        if (cls !== 'is-out') setTimeout(function () { el.classList.remove(cls); }, cls === 'is-goal' ? 1800 : 700);
+    }
+
     /* ---------- Markup statico ---------- */
     $('#start-btn').innerHTML = 'Fischio d\'inizio' + QZ.icon('arrow');
     $('#medal').innerHTML = QZ.icon('ball');
@@ -333,7 +365,7 @@
         timers = G.teams.map(function (t, i) {
             var el = $('#t' + i);
             el.style.setProperty('--c', t.color);
-            el.classList.remove('is-danger');
+            el.classList.remove('is-danger', 'is-goal', 'is-cut', 'is-out');
             el.querySelector('[data-name]').textContent = t.name;
             el.querySelector('[data-bar]').style.setProperty('--tick', (1000 / CFG.clock).toFixed(3) + '%');
             $('#g' + i).textContent = '0';
@@ -344,6 +376,7 @@
                     paintClock(i);
                     el.classList.toggle('is-danger', s <= 10 && s > 0);
                     if (s <= 10 && s > 0 && G.turn === i) QZ.sound.tick();
+                    if (G.turn === i) tense(s <= 10 && s > 0 && G.state === 'play');
                 },
                 onExpire: function () { timeOut(i); }
             });
@@ -354,6 +387,7 @@
         micWanted = false;
         paintMic();
         QZ.wake.on();
+        onAir(true);
         QZ.show('s-game');
         kickoff(true);
     }
@@ -369,6 +403,7 @@
         $('#game').classList.remove('db-paused');
         $('#play').hidden = true;
         $('#kick').hidden = false;
+        studio('');
         paintTurn();
         var t = team();
         $('#k-eyebrow').innerHTML = QZ.icon('ball') + (first ? 'Sorteggio' : 'Parola ' + (G.words + 1));
@@ -505,6 +540,7 @@
             : near ? 'Fuori di poco: «' + said.toUpperCase() + '» c\'è, ma ' + (person ? 'da solo non basta: dite nome e cognome.' : 'serve la risposta intera.')
                 : 'Palo. «' + said.toUpperCase() + '» non è la parola giusta.', 'bad', 'x');
         QZ.sound.wrong();
+        studio('is-bad', 750);
         QZ.vibrate([50, 30, 50]);
         QZ.fx.stamp($('#word'), 'Palo', 'ink', { size: 40, ms: 1400, say: false });   // lo annuncia la cronaca
         QZ.fx.shake($('#word'));
@@ -521,6 +557,8 @@
         G.words++;
         logWord('gol');
         revealAll('is-solved');
+        studio('is-ok');
+        lectern(G.turn, 'is-goal');
         QZ.fx.stamp($('#word'), 'Gol!', 'ok', { size: 54, say: false });
         var g = $('#g' + G.turn);
         g.textContent = t.goals;
@@ -563,6 +601,7 @@
         tm.render();
         paintClock(G.turn);
         QZ.fx.floatText($('#t' + G.turn), '−' + PASS_COST + ' s', true);
+        lectern(G.turn, 'is-cut');
         QZ.sound.whoosh();
         if (tm.remaining <= 0) { tm.pause(); timeOut(G.turn); return; }
         feed('Passo. Parola nuova, ' + PASS_COST + ' secondi in meno.', null, 'skip');
@@ -578,6 +617,8 @@
         timers.forEach(function (t) { t.pause(); });
         if (G.turn === i) logWord('fine');
         paintTurn();
+        studio('is-over');
+        lectern(i, 'is-out');
         if (G.word && !$('#play').hidden) {
             revealAll('is-fail');
             QZ.fx.stamp($('#word'), 'Fischio finale', 'bad', { size: 28, y: 0, say: false });
@@ -597,6 +638,7 @@
         if (G.paused) { timers[G.turn].pause(); micStop(); }
         else { timers[G.turn].start(); micStart(); }
         $('#game').classList.toggle('db-paused', G.paused);
+        studio(G.paused ? 'is-paused' : '');
         paintPause();
         QZ.say(G.paused ? 'Partita ferma, cronometro fermo.' : 'Si riprende, il cronometro corre.');
         // sulla striscia senza annunciarlo una seconda volta (lo ha gia' detto QZ.say)
@@ -709,6 +751,8 @@
         micStop();
         timers.forEach(function (t) { t.pause(); });
         QZ.wake.off();
+        studio('');
+        onAir(false);
         var A = G.teams[0], B = G.teams[1];
         var total = A.goals + B.goals;
         var score = A.name + ' ' + A.goals + '-' + B.goals + ' ' + B.name;

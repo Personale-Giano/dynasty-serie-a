@@ -1,0 +1,245 @@
+/* ==========================================================================
+   QUIZZOTTI — Taboo in 3D
+   La carta è una vera carta da gioco spessa, con il bordo a strati e il
+   retro a righe: esce dal mazzo (in alto a sinistra) girandosi da retro a
+   fronte. Le parole vietate stanno su una fascia rossa in rilievo.
+   Indovinata: la carta vola sul mucchio delle indovinate (in alto a destra),
+   che cresce come una pila. Passo: torna a scivolare sotto il mazzo.
+   Vietata: la carta trema, si strappa nel mezzo e cade, con il lampo rosso.
+   Il cronometro è un quadrante in rilievo che pulsa negli ultimi secondi.
+   assets/games/taboo.js mette solo le classi (is-in, is-foul, is-go-*) e
+   con aim3d() dice alla carta dove stanno mazzo e mucchio (--tb-deck-x/y,
+   --tb-pile-x/y); pile3d() rifà il mucchio.
+   Solo CSS 3D, solo transform e opacity nelle animazioni: leggero sulle TV.
+   Con "riduci movimento" restano il rilievo e le ombre, senza animazioni.
+   ========================================================================== */
+
+.tb-play { perspective: 1300px; perspective-origin: 50% 20%; }
+
+/* ---------- Il tavolo: il mazzo e il mucchio delle indovinate ---------- */
+/* il tavolo sta sulla stessa riga della nota "chi tiene il telefono": mazzo a sinistra,
+   mucchio a destra, la nota in mezzo (così sul telefono i tasti non scendono sotto il bordo) */
+.tb-hold, .tb-tray { grid-row: 2; grid-column: 1; }
+.tb-hold { align-self: center; padding: 0 120px; }
+.tb-tray {
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 12px;
+  height: 46px; padding: 0 8px; margin-bottom: -4px; perspective: 420px; pointer-events: none;
+}
+@media (max-width: 599px) {
+  .tb-hold { padding: 0 68px; font-size: 13px; line-height: 1.25; }
+  .tb-tray { height: 40px; }
+  .tb-deck { padding-left: 40px; }
+  .tb-deck .tb-tray__lbl { display: none; }
+  .tb-pile .tb-tray__lbl { font-size: 0; letter-spacing: 0; }
+  .tb-pile .tb-tray__lbl b { font-size: 22px; }
+}
+.tb-deck, .tb-pile { position: relative; display: flex; align-items: flex-end; gap: 10px; height: 100%; }
+.tb-deck { padding-left: 46px; }
+.tb-pile { flex-direction: row-reverse; }
+.tb-pile__stack { position: relative; flex: none; width: 34px; height: 100%; }
+/* il posto vuoto del mucchio, prima della prima indovinata */
+.tb-pile__stack::before {
+  content: ""; position: absolute; left: 0; bottom: 2px; width: 34px; height: 46px; border: 1px dashed rgba(var(--accent-rgb), .35); border-radius: 5px;
+  box-sizing: border-box; transform-origin: 50% 100%; transform: rotateX(58deg);
+}
+.tb-tray__lbl {
+  padding-bottom: 2px; font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--text-2); white-space: nowrap;
+}
+.tb-tray__lbl b { display: inline-block; margin-left: 4px; font-family: var(--font-led); font-size: 20px; letter-spacing: 0; color: var(--led); text-shadow: var(--led-glow); }
+
+/* le carte piccole stanno sdraiate sul tavolo; la pila sale di 3px a carta */
+.tb-deck i, .tb-pile__stack i {
+  position: absolute; left: 0; bottom: 2px; width: 34px; height: 46px; border-radius: 5px;
+  transform-origin: 50% 100%;
+  transform: translateY(calc(var(--n, 0) * -3px)) rotateX(58deg) rotateZ(var(--r, 0deg));
+  box-shadow: 0 1px 0 #05070a, 0 2px 0 #222a31, 0 3px 4px rgba(0, 0, 0, .7);
+}
+.tb-deck i {
+  border: 1px solid rgba(var(--accent-rgb), .55);
+  background:
+    radial-gradient(circle at 50% 50%, rgba(var(--accent-rgb), .8) 0 3px, transparent 3.5px),
+    repeating-linear-gradient(45deg, #2a2110 0 4px, #15100a 4px 8px);
+}
+.tb-deck i:nth-child(1) { --n: 0; --r: -3deg; }
+.tb-deck i:nth-child(2) { --n: 1; --r: 2deg; }
+.tb-deck i:nth-child(3) { --n: 2; --r: -1deg; }
+.tb-deck i:nth-child(4) { --n: 3; --r: 1deg; }
+.tb-pile__stack i {
+  border: 1px solid #3a444d;
+  background: linear-gradient(180deg, #1c232a 0 46%, #c22c22 46% 82%, #1c232a 82%);
+}
+.tb-pile__stack i:nth-child(odd) { --r: -4deg; }
+.tb-pile__stack i:nth-child(3n) { --r: 5deg; }
+/* la carta appena arrivata cade sul mucchio */
+.tb-pile__stack i.is-new { animation: tb3-land .32s cubic-bezier(.3, .7, .4, 1.25) both; }
+@keyframes tb3-land {
+  from { opacity: 0; transform: translateY(calc(var(--n, 0) * -3px - 26px)) rotateX(20deg) rotateZ(calc(var(--r, 0deg) * 4)); }
+}
+
+/* ---------- La carta: spessa, con la cornice e il bordo a strati ---------- */
+.tb-card {
+  --tb-tilt: 0deg;
+  transform: rotateX(var(--tb-tilt)); transform-origin: 50% 60%;
+  border: 1px solid #2c353d; border-top-color: #3d4852; border-radius: 18px;
+  background:
+    radial-gradient(120% 60% at 50% 0%, rgba(var(--accent-rgb), .09), transparent 62%),
+    linear-gradient(180deg, #171d22 0%, #0d1114 100%);
+  box-shadow:
+    inset 0 0 0 6px #0a0d10,
+    inset 0 0 0 7px rgba(var(--accent-rgb), .38),
+    0 1px 0 #2b333a, 0 2px 0 #1b2026, 0 3px 0 #2b333a, 0 4px 0 #161a1f, 0 5px 0 #262d33, 0 6px 0 #0d1013,
+    0 28px 40px -18px rgba(0, 0, 0, .9),
+    0 0 40px rgba(var(--accent-rgb), .06);
+}
+/* sulla TV e sul computer la carta è un po' inclinata, come appoggiata sul tavolo */
+@media (min-width: 760px) { .tb-card { --tb-tilt: 6deg; } }
+
+/* il retro: si vede solo nella prima metà del giro */
+.tb-card::before {
+  content: ""; position: absolute; inset: 0; z-index: 4; border-radius: inherit; pointer-events: none; opacity: 0;
+  background:
+    radial-gradient(circle at 50% 50%, transparent 0 46px, rgba(var(--accent-rgb), .85) 47px 51px, transparent 52px),
+    radial-gradient(circle at 50% 50%, rgba(var(--accent-rgb), .25) 0 30px, transparent 31px),
+    repeating-linear-gradient(45deg, #261e0e 0 12px, #130f08 12px 24px);
+  box-shadow: inset 0 0 0 6px #0a0d10, inset 0 0 0 8px rgba(var(--accent-rgb), .6);
+}
+
+/* ---------- La fascia rossa delle vietate, in rilievo ---------- */
+.tb-forbid {
+  position: relative;
+  background: linear-gradient(180deg, #d63a2e 0%, #ab231b 52%, #82170f 100%);
+  border: 1px solid #e65a4f; border-bottom-color: #4d0b07; border-radius: 12px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .28),
+    inset 0 -3px 6px rgba(0, 0, 0, .3),
+    0 4px 0 #4a0a06,
+    0 10px 16px -4px rgba(0, 0, 0, .75),
+    0 0 26px rgba(255, 75, 58, .16);
+  transform: translateY(-2px);
+}
+.tb-forbid__head { color: #ffe0db; border-bottom-color: rgba(0, 0, 0, .28); box-shadow: 0 1px 0 rgba(255, 255, 255, .1); text-shadow: 0 1px 0 rgba(60, 0, 0, .7); }
+.tb-forbid__head .ico { color: #fff; filter: drop-shadow(0 1px 0 rgba(60, 0, 0, .7)); }
+.tb-taboo li {
+  color: #fff7f4; border-top-color: rgba(0, 0, 0, .22); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07);
+  text-shadow: 0 1px 0 #6a0f09, 0 2px 0 #4a0905, 0 3px 4px rgba(0, 0, 0, .45);
+}
+
+/* ---------- Carta nuova: esce dal mazzo e si gira ---------- */
+/* il giro è diviso a metà (90°) anche nel tempo, così il retro sparisce proprio di taglio */
+.tb-card.is-in { animation: tb3-deal .5s linear both; }
+.tb-card.is-in::before { animation: tb3-back .5s linear both; }
+@keyframes tb3-deal {
+  0% {
+    transform: translate(var(--tb-deck-x, -120px), var(--tb-deck-y, -220px)) scale(.12) rotateY(-180deg) rotateX(var(--tb-tilt));
+    animation-timing-function: cubic-bezier(.45, 0, .8, .55);
+  }
+  50% {
+    transform: translate(calc(var(--tb-deck-x, -120px) * .3), calc(var(--tb-deck-y, -220px) * .3)) scale(.75) rotateY(-90deg) rotateX(var(--tb-tilt));
+    animation-timing-function: cubic-bezier(.2, .6, .35, 1.15);
+  }
+  100% { transform: translate(0, 0) scale(1) rotateY(0deg) rotateX(var(--tb-tilt)); }
+}
+@keyframes tb3-back { 0%, 50% { opacity: 1; } 50.1%, 100% { opacity: 0; } }
+
+/* ---------- Vietata: la carta trema e si strappa nel mezzo ---------- */
+.tb-card.is-foul {
+  animation: tb3-tremble .26s linear both;
+  box-shadow:
+    inset 0 0 0 6px #0a0d10, inset 0 0 0 7px rgba(255, 75, 58, .7),
+    0 1px 0 #2b333a, 0 2px 0 #1b2026, 0 3px 0 #2b333a, 0 4px 0 #161a1f, 0 5px 0 #262d33, 0 6px 0 #0d1013,
+    0 28px 40px -18px rgba(0, 0, 0, .9),
+    0 0 46px rgba(255, 75, 58, .35);
+}
+@keyframes tb3-tremble {
+  0%, 100% { transform: translateX(0) rotateZ(0deg) rotateX(var(--tb-tilt)); }
+  15% { transform: translateX(-7px) rotateZ(-1.4deg) rotateX(var(--tb-tilt)); }
+  30% { transform: translateX(6px) rotateZ(1.2deg) rotateX(var(--tb-tilt)); }
+  45% { transform: translateX(-5px) rotateZ(-1deg) rotateX(var(--tb-tilt)); }
+  60% { transform: translateX(4px) rotateZ(.8deg) rotateX(var(--tb-tilt)); }
+  80% { transform: translateX(-2px) rotateZ(-.4deg) rotateX(var(--tb-tilt)); }
+}
+/* lo strappo: una crepa a zig-zag che scende dall'alto (non durante il time-out, che usa ::after) */
+.tb-card.is-foul:not(.is-covered)::after {
+  content: ""; position: absolute; top: -1px; bottom: -1px; left: calc(50% - 22px); width: 44px; z-index: 5; pointer-events: none;
+  background: linear-gradient(90deg, #ff5a48 0%, #1a0302 30%, #000 50%, #1a0302 70%, #ff5a48 100%);
+  clip-path: polygon(35% 0, 15% 12%, 55% 25%, 10% 38%, 50% 52%, 12% 66%, 52% 80%, 20% 92%, 40% 100%, 70% 100%, 50% 92%, 82% 80%, 42% 66%, 85% 52%, 40% 38%, 88% 25%, 45% 12%, 65% 0);
+  transform-origin: 50% 0;
+  animation: tb3-tear .24s ease-out both;
+}
+@keyframes tb3-tear { from { transform: scaleY(0); } }
+
+/* ---------- Le uscite (0,2 s: poi arriva la carta dopo) ---------- */
+/* indovinata: vola sul mucchio */
+.tb-card.is-go-ok { animation: tb3-to-pile .2s cubic-bezier(.5, 0, .75, .45) both; }
+@keyframes tb3-to-pile {
+  to { opacity: .35; transform: translate(var(--tb-pile-x, 120px), var(--tb-pile-y, -220px)) scale(.1) rotateY(0deg) rotateX(58deg) rotateZ(12deg); }
+}
+/* passo: torna sotto il mazzo */
+.tb-card.is-go-skip { animation: tb3-to-deck .2s cubic-bezier(.5, 0, .75, .45) both; }
+@keyframes tb3-to-deck {
+  to { opacity: 0; transform: translate(var(--tb-deck-x, -120px), var(--tb-deck-y, -220px)) scale(.1) rotateY(-180deg) rotateX(58deg) rotateZ(-8deg); }
+}
+/* vietata: la carta strappata cade in avanti */
+.tb-card.is-go-bad { transform-origin: 50% 100%; animation: tb3-fall .2s ease-in both; }
+@keyframes tb3-fall {
+  to { opacity: 0; transform: translateY(45%) rotateX(-72deg) rotateZ(9deg); }
+}
+
+/* ---------- Il cronometro: un quadrante in rilievo che pulsa alla fine ---------- */
+.play-hud .timer-ring {
+  background: radial-gradient(circle at 50% 35%, #141a1f 0%, #000 70%);
+  box-shadow:
+    0 0 0 3px #1b2229,
+    0 0 0 4px #05070a,
+    inset 0 2px 6px rgba(0, 0, 0, .9),
+    0 6px 12px rgba(0, 0, 0, .6);
+}
+.play-hud .timer-ring__label {
+  text-shadow: 0 1px 0 #9a6a12, 0 2px 0 #6a480b, 0 3px 0 #3c2905, 0 0 12px rgba(255, 182, 39, .55);
+  transform: translateY(-1px);
+}
+.play-hud .timer-ring.is-danger { animation: tb3-pulse 1s ease-in-out infinite; }
+.play-hud .timer-ring.is-danger .timer-ring__label {
+  text-shadow: 0 1px 0 #a32a20, 0 2px 0 #6e1a13, 0 3px 0 #3d0d09, 0 0 14px rgba(255, 75, 58, .75);
+}
+@keyframes tb3-pulse {
+  0%, 100% { transform: scale(1) rotateY(0deg); }
+  18% { transform: scale(1.1) rotateY(14deg); }
+  40% { transform: scale(1) rotateY(0deg); }
+}
+
+/* ---------- I tasti: in rilievo, si schiacciano ---------- */
+.tb-actions .btn:not(:disabled) {
+  transform: translateY(-3px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .14),
+    inset 0 -3px 6px rgba(0, 0, 0, .35),
+    0 5px 0 rgba(0, 0, 0, .6),
+    0 12px 18px rgba(0, 0, 0, .45);
+  transition: transform .07s ease-out, box-shadow .07s ease-out, filter .15s, background .15s;
+}
+.tb-actions .btn:not(:disabled):active {
+  transform: translateY(2px);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, .45), 0 0 0 rgba(0, 0, 0, .6), 0 4px 8px rgba(0, 0, 0, .45);
+}
+
+/* ---------- Il cambio: il cartellone della squadra si ribalta giù ---------- */
+#s-turn .handoff { perspective: 1200px; }
+#s-turn .handoff__screen {
+  transform-origin: 50% 0;
+  box-shadow: 0 26px 46px -18px rgba(0, 0, 0, .85), 0 0 40px rgba(var(--accent-rgb), .07);
+  animation: tb3-board .6s cubic-bezier(.25, .8, .3, 1.1) both;
+}
+@keyframes tb3-board {
+  0% { opacity: 0; transform: rotateX(-80deg); }
+  45% { opacity: 1; }
+  100% { opacity: 1; transform: rotateX(0deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tb-card.is-in, .tb-card.is-in::before, .tb-card.is-foul, .tb-card.is-foul:not(.is-covered)::after,
+  .tb-card.is-go-ok, .tb-card.is-go-skip, .tb-card.is-go-bad, .tb-pile__stack i.is-new,
+  .play-hud .timer-ring.is-danger, #s-turn .handoff__screen { animation: none; }
+  .tb-actions .btn { transition: none; }
+}

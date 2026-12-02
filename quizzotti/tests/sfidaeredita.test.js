@@ -252,3 +252,49 @@ test('pagina: voce giudicata anche sui provvisori, arbitro in mano all\'altra sq
     assert.match(html, /id="ref-who"/);
     assert.match(js, /G\.teams\[1 - G\.turn\]/);
 });
+
+/* ---------- Lo studio dell'Eredità in 3D (assets/sfidaeredita3d.css) ---------- */
+const read3d = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+
+test('3D: la pagina carica sfidaeredita3d.css subito dopo lo </style> della head', () => {
+    const html = read3d('sfidaEredita.html');
+    assert.match(html, /<\/style>\r?\n<link rel="stylesheet" href="assets\/sfidaeredita3d\.css(\?v=[a-f0-9]+)?">\r?\n<\/head>/);
+    // i leggii sono i due pannelli delle squadre: #t0 e #t1 restano gli agganci
+    assert.match(html, /<div class="db-team" id="t0">/);
+    assert.match(html, /<div class="db-team" id="t1">/);
+});
+
+test('3D: il gioco aggancia studio e leggii (in onda, luci verdi e rosse, gol, passo, tempo finito)', () => {
+    const js = read3d('assets/games/sfidaeredita.js');
+    assert.match(js, /studioEl\.className = 'de-studio'/);
+    assert.match(js, /classList\.toggle\('de-on-air', on\)/);
+    assert.match(js, /onAir\(true\);\r?\n\s*QZ\.show\('s-game'\)/, 'lo studio si accende quando inizia il derby');
+    assert.match(js, /onAir\(false\)/, 'e si spegne a fine derby');
+    assert.match(js, /studio\('is-ok'\);\r?\n\s*lectern\(G\.turn, 'is-goal'\)/, 'gol: luci verdi e il leggio salta');
+    assert.match(js, /studio\('is-bad', \d+\)/, 'palo: lampo rosso che poi si spegne');
+    assert.match(js, /studio\('is-over'\);\r?\n\s*lectern\(i, 'is-out'\)/, 'tempo finito: luci rosse e leggio spento');
+    assert.match(js, /lectern\(G\.turn, 'is-cut'\)/, 'passo: il leggio perde i secondi');
+    assert.match(js, /studio\(G\.paused \? 'is-paused' : ''\)/);
+    assert.match(js, /tense\(s <= 10 && s > 0 && G\.state === 'play'\)/, 'ultimi dieci secondi: luci basse');
+    assert.match(js, /classList\.remove\('is-danger', 'is-goal', 'is-cut', 'is-out'\)/, 'a ogni derby i leggii ripartono puliti');
+    // nei test il gioco puo' girare con un document finto: ogni aggancio e' protetto
+    assert.match(js, /if \(document\.createElement && document\.body && document\.body\.appendChild\)/);
+    assert.match(js, /if \(!el \|\| !el\.classList\) return;/);
+    assert.match(js, /if \(studioEl && studioEl\.classList\)/);
+});
+
+test('sfidaeredita3d.css: tessere che si girano, preserve-3d, niente z negativi e niente animazioni con «riduci movimento»', () => {
+    const css = read3d('assets/sfidaeredita3d.css');
+    assert.match(css, /preserve-3d/);
+    assert.match(css, /perspective/);
+    assert.doesNotMatch(css, /translateZ\(\s*-/, 'mai translateZ negativo');
+    assert.doesNotMatch(css, /translate3d\([^;]*,[^,;]*,\s*-[^;]*\)/, 'mai z negativo in translate3d');
+    for (const sel of ['.db-t.is-on', '.db-t.is-solved', '.db-t.is-fail', '.db-t:empty:not(.db-p)', '.db-team.is-active', '.db-team.is-goal', '.db-team.is-cut', '.db-team.is-out',
+        '.de-studio.is-ok', '.de-studio.is-bad', '.de-studio.is-over', '.de-studio.is-tense', '.de-studio.is-paused', 'body.de-on-air']) {
+        assert.ok(css.includes(sel), `manca ${sel}`);
+    }
+    const reduced = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'));
+    assert.ok(reduced.length > 40, 'manca il blocco per il movimento ridotto');
+    assert.match(reduced, /animation: none/);
+    for (const k of ['is-on', 'is-solved', 'is-fail', 'is-goal', 'is-cut', 'is-pop', 'de-studio__beam']) assert.ok(reduced.includes(k), `${k} deve fermarsi con il movimento ridotto`);
+});
