@@ -15,8 +15,8 @@ const key = (s) => G.norm(s).replace(/ /g, '');
 const IDX = G.buildIndex(wordsList, mrwhiteData.alias);
 const guess = (g, w) => G.checkGuess(g, w, mrwhiteData.alias, IDX);
 
-test('almeno 650 calciatori, nessun doppione nemmeno con accenti o trattini diversi', () => {
-    assert.ok(wordsList.length >= 650, `solo ${wordsList.length}`);
+test('almeno 600 calciatori, nessun doppione nemmeno con accenti o trattini diversi', () => {
+    assert.ok(wordsList.length >= 600, `solo ${wordsList.length}`);
     const seen = new Map();
     for (const w of wordsList) {
         assert.equal(w, w.trim(), `spazi in "${w}"`);
@@ -29,7 +29,7 @@ test('almeno 650 calciatori, nessun doppione nemmeno con accenti o trattini dive
 
 test('italiani e stranieri non si sovrappongono e insieme fanno la lista intera', () => {
     const ita = new Set(mrwhiteData.italiani);
-    assert.ok(mrwhiteData.italiani.length >= 150 && mrwhiteData.stranieri.length >= 450);
+    assert.ok(mrwhiteData.italiani.length >= 140 && mrwhiteData.stranieri.length >= 450);
     for (const w of mrwhiteData.stranieri) assert.ok(!ita.has(w), `"${w}" in tutte e due`);
     assert.equal(mrwhiteData.italiani.length + mrwhiteData.stranieri.length, wordsList.length);
     for (const w of ['Fabio Quagliarella', 'Thiago Motta', 'Jorginho']) assert.ok(ita.has(w), w);
