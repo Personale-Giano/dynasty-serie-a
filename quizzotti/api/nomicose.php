@@ -188,7 +188,7 @@ if ($a === 'join') {
     out(['pid' => $res['pid'], 'state' => nc_public($r, $res['pid'], false, $now)]);
 }
 
-$BOSS = ['opts', 'cats', 'removecat', 'start', 'finish', 'revcat', 'confirm', 'override', 'end', 'rematch', 'kick'];
+$BOSS = ['opts', 'cats', 'removecat', 'start', 'finish', 'revcat', 'confirm', 'override', 'points', 'end', 'rematch', 'kick'];
 [$r, $res] = with_room($code, function (&$r) use ($a, $in, $tok, $now, $BOSS) {
     nc_tick($r, $now);
     [$me, $isHost, $boss] = who($r, $tok);
@@ -212,6 +212,10 @@ $BOSS = ['opts', 'cats', 'removecat', 'start', 'finish', 'revcat', 'confirm', 'o
             $val = $in['value'] ?? null;
             // la TV decide su tutte; il capitano su tutte tranne le sue
             return nc_override($r, (string)($in['pid'] ?? ''), (string)($in['cat'] ?? ''), $val === null ? null : (bool)$val, $isHost ? '' : $me);
+        case 'points':
+            $val = $in['value'] ?? null;
+            if ($val !== null && !is_numeric($val)) return ['err' => 'Punti non validi'];
+            return nc_points($r, (string)($in['pid'] ?? ''), (string)($in['cat'] ?? ''), $val === null ? null : (int)$val, $isHost ? '' : $me);
         case 'finish': return nc_finish($r, $now);
         case 'revcat': return nc_review_cat($r, (int)($in['idx'] ?? 0));
         case 'confirm': return nc_confirm($r);

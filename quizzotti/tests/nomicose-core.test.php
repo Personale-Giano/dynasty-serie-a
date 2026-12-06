@@ -107,10 +107,30 @@ check(isset(nc_vote($r, $a, $a, 'gita')['err']), 'non si vota se stessi');
 nc_override($r, $b, 'alle', true);
 check(nc_evaluate($r)['alle'][$b]['ok'], 'la TV può rimettere valida');
 nc_override($r, $b, 'alle', null);
+// punti a mano: Mancini e Maldini "uguali" per il tavolo -> 5 a tutti, poi 5 a uno solo
+check(nc_points($r, $c, 'gita', 5)['ok'] ?? false, 'la TV scrive 5 punti');
+check(nc_evaluate($r)['gita'][$c]['pts'] === 5 && !empty(nc_evaluate($r)['gita'][$c]['fix']), '5 a mano su Mancini');
+check(nc_evaluate($r)['gita'][$a]['pts'] === 5, 'gli altri restano automatici');
+check(isset(nc_points($r, $a, 'gita', 5, $a)['err']), 'il capitano non scrive i punti suoi');
+check(isset(nc_points($r, $c, 'gita', 99)['err']) && isset(nc_points($r, $c, 'gita', -1)['err']), 'punti fuori scala rifiutati');
+check(isset(nc_points($r, $c, 'alle', 5)['err']), 'risposta vuota: niente punti a mano');
+nc_points($r, $b, 'alle', 3);
+check(nc_evaluate($r)['alle'][$b]['ok'] && nc_evaluate($r)['alle'][$b]['pts'] === 3, 'i punti a mano rendono valida una risposta');
+nc_points($r, $b, 'alle', 0);
+check(!nc_evaluate($r)['alle'][$b]['ok'] && nc_evaluate($r)['alle'][$b]['pts'] === 0, 'con 0 punti non vale');
+nc_override($r, $b, 'alle', null);
+check(!isset($r['points'][$b . '|alle']) && nc_evaluate($r)['alle'][$b]['why'] === 'lettera', 'tornare al voto toglie i punti a mano');
+check(isset(nc_public($r, $a, false, 2030)['points']), 'i punti a mano arrivano alla TV');
+nc_points($r, $c, 'gita', 10);
+nc_points($r, $c, 'gita', null);
+check(nc_evaluate($r)['gita'][$c]['pts'] === 10 && empty(nc_evaluate($r)['gita'][$c]['fix']), 'null: di nuovo automatici');
+nc_override($r, $c, 'gita', null);
+nc_points($r, $c, 'sqit', 7);
 nc_confirm($r);
 check($r['phase'] === 'results', 'risultati');
 check($r['scores'][$a] === 5 + 5 + 20 + 20, 'totale Fede: ' . $r['scores'][$a]);
-check($r['scores'][$c] === 10 + 5, 'totale Ale: ' . $r['scores'][$c]);
+check($r['scores'][$c] === 10 + 7, 'totale Ale con 7 a mano: ' . $r['scores'][$c]);
+check($r['history'][0]['points'][$c] === 17, 'i punti a mano finiscono nello storico');
 check(count($r['history']) === 1, 'storico del round');
 
 // fine partita e rivincita

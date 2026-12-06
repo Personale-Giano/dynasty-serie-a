@@ -211,6 +211,12 @@
   .nc-card.is-bad .nc-card__p { color: var(--led-red, #e5484d); }
   .nc-card.is-empty .nc-card__t { color: var(--faint, #5b646c); font-weight: 600; }
   .nc-card.is-forced { border-color: rgba(var(--accent-rgb), .7); }
+  .nc-edit__t { margin: 0 0 4px; font-family: var(--font-display); font-weight: 900; font-size: 26px; line-height: 1.1; overflow-wrap: anywhere; }
+  .nc-edit__lbl { display: block; margin-top: 16px; }
+  .nc-edit__pts { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 8px; }
+  .nc-edit__pts .btn { font-size: 20px; font-weight: 900; padding-inline: 0; }
+  .nc-edit__row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .nc-edit__row .input { width: 90px; }
 
   /* ---------- Resoconto finale ---------- */
   .nc-awards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 10px; margin-top: 18px; }

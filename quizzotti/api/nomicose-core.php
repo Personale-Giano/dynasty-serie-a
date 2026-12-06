@@ -10,6 +10,8 @@
    letter ... -> end.
    Punti per categoria: 20 se sei l'unico con una risposta valida, 10 se la
    tua risposta valida e' solo tua, 5 se qualcun altro ha scritto la stessa.
+   La TV (o il capitano) puo' scrivere a mano i punti di una risposta
+   (es. 5 a due risposte quasi uguali, o 5 a una sola): vedi nc_points.
    ========================================================================== */
 
 const NC_MAX_PLAYERS = 12;
@@ -19,6 +21,7 @@ const NC_STOP_SECONDS = 10;
 const NC_GRACE_SECONDS = 2;   // ultimi salvataggi dei telefoni dopo il gong
 const NC_LETTERS = 'ABCDEFGHILMNOPRSTUVZ';
 const NC_FOREIGN = 'JKWY';
+const NC_MAX_POINTS = 50;   // punti a mano: da 0 a 50 per risposta
 const NC_COLORS = ['#d9342b', '#2f6fe0', '#1f9d55', '#b8800a', '#8a55e0', '#d9611c', '#1a8fbf', '#b02a5c', '#2a8f86', '#6f7a83', '#c2410c', '#4d7c0f'];
 
 /** Testo libero pulito: niente caratteri di controllo, spazi compattati, lunghezza massima. */
@@ -75,7 +78,7 @@ function nc_new_room($code, $hostTok, $now, $opts = []) {
         'players' => [],
         'round' => 0, 'letter' => '', 'used' => [],
         'startAt' => 0, 'deadline' => 0, 'stopBy' => '',
-        'answers' => [], 'rejects' => [], 'override' => [],
+        'answers' => [], 'rejects' => [], 'override' => [], 'points' => [],
         'history' => [], 'scores' => [], 'seq' => 0,
         'banned' => [],   // gettoni dei telefoni tolti dalla TV: non rientrano
     ];
@@ -185,6 +188,7 @@ function nc_start_round(&$r, $now, $rand = null) {
     $r['answers'] = [];
     $r['rejects'] = [];
     $r['override'] = [];
+    $r['points'] = [];
     $r['roundCats'] = $r['cats'];
     $r['revIdx'] = 0;
     return ['ok' => 1];
@@ -268,6 +272,30 @@ function nc_override(&$r, $target, $cat, $value, $by = '') {
     if (!nc_revealed($r, $cat)) return ['err' => 'Questa categoria non è ancora uscita'];
     $k = $target . '|' . $cat;
     if ($value === null) unset($r['override'][$k]); else $r['override'][$k] = (bool)$value;
+    // valida, non valida o voto del tavolo: i punti tornano automatici
+    unset($r['points'][$k]);
+    return ['ok' => 1];
+}
+
+/**
+ * Punti scritti a mano dalla TV o dal capitano su una risposta (0-50; null = di nuovo
+ * automatici). Una risposta con i punti a mano conta come valida: con 0 non vale.
+ * Serve quando due risposte sono "la stessa" ma il gioco non se ne accorge (5 a tutte e
+ * due) o quando il tavolo vuole dare 5 a una sola.
+ */
+function nc_points(&$r, $target, $cat, $value, $by = '') {
+    if ($r['phase'] !== 'review') return ['err' => 'Si corregge solo durante il controllo'];
+    if ($by !== '' && $by === $target) return ['err' => 'Le tue risposte le decidono la TV e il tavolo'];
+    if (nc_player_index($r, $target) < 0) return ['err' => 'Giocatore non trovato'];
+    if (!nc_revealed($r, $cat)) return ['err' => 'Questa categoria non è ancora uscita'];
+    if (($r['answers'][$target][$cat] ?? '') === '') return ['err' => 'Risposta vuota'];
+    $k = $target . '|' . $cat;
+    if (!isset($r['points'])) $r['points'] = [];
+    if ($value === null) { unset($r['points'][$k]); return ['ok' => 1]; }
+    $v = (int)$value;
+    if ($v < 0 || $v > NC_MAX_POINTS) return ['err' => 'Punti da 0 a ' . NC_MAX_POINTS];
+    $r['points'][$k] = $v;
+    $r['override'][$k] = $v > 0;
     return ['ok' => 1];
 }
 
@@ -315,6 +343,13 @@ function nc_evaluate($r) {
             foreach ($valid as $q) if ($q !== $pid && nc_close($keys[$pid], $keys[$q])) $same++;
             $rows[$pid]['dup'] = $same;
             $rows[$pid]['pts'] = count($valid) === 1 ? 20 : ($same ? 5 : 10);
+        }
+        // punti scritti a mano dalla TV: vincono su quelli automatici
+        foreach ($rows as $pid => $x) {
+            $fix = $r['points'][$pid . '|' . $cid] ?? null;
+            if ($fix === null || $x['t'] === '') continue;
+            $rows[$pid]['pts'] = $x['ok'] ? (int)$fix : 0;
+            $rows[$pid]['fix'] = 1;
         }
         $out[$cid] = $rows;
     }
@@ -394,6 +429,8 @@ function nc_public($r, $me, $isHost, $now) {
             if (in_array($me, $voters, true)) $out['myVotes'][] = $target . '|' . $cid;
         }
         $out['override'] = $r['override'];
+        $out['points'] = $r['points'] ?? new stdClass();
+        if (!$out['points']) $out['points'] = new stdClass();
     }
     if (in_array($r['phase'], ['results', 'end'], true)) $out['history'] = $r['history'];
     return $out;

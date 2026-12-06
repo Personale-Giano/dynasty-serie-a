@@ -308,13 +308,8 @@
         $('#t-rev-grid').addEventListener('click', function (e) {
             var b = e.target.closest('[data-ov]');
             if (!b || !S || S.phase !== 'review') return;
-            var key = b.dataset.ov;
-            var cur = S.override ? S.override[key] : undefined;
-            // giro: voto del tavolo -> forzata valida -> forzata non valida -> voto del tavolo
-            var next = cur === undefined ? true : cur === true ? false : null;
-            var parts = key.split('|');
             QZ.sound.click();
-            api({ a: 'override', pid: parts[0], cat: parts[1], value: next });
+            editAnswer(b.dataset.ov);
         });
         $('#f-again').addEventListener('click', function () { api({ a: 'rematch' }); });
         $('#f-new').addEventListener('click', function () { location.href = 'NomiCose.html'; });
@@ -455,10 +450,59 @@
         var x = ev[cid] && ev[cid][pid];
         if (!x || !x.t) return '<span class="nc-ans is-empty">—</span>';
         var why = { lettera: 'lettera sbagliata', bocciata: 'bocciata (' + x.rej + ')', tv: 'tolta dalla TV', vuota: '' }[x.why] || '';
-        var forced = S.override && S.override[pid + '|' + cid] !== undefined;
+        var forced = S.override && S.override[pid + '|' + cid] !== undefined || !!x.fix;
         var cls = 'nc-ans' + (x.ok ? (x.dup ? ' is-dup' : '') : ' is-bad') + (forced ? ' is-forced' : '');
         var inner = '<span class="nc-ans__t">' + QZ.esc(x.t) + (why ? '<small>' + why + '</small>' : x.ok && x.rej ? '<small>' + plural(x.rej, 'contestazione', 'contestazioni') + '</small>' : '') + '</span><span class="nc-ans__p">' + (x.ok ? '+' + x.pts : '0') + '</span>';
         return clickable ? '<button type="button" class="' + cls + '" data-ov="' + pid + '|' + cid + '" title="Tocca per correggere">' + inner + '</button>' : '<span class="' + cls + '">' + inner + '</span>';
+    }
+
+    /**
+     * La TV corregge una risposta: valida, non valida, di nuovo al voto del tavolo
+     * oppure punti scritti a mano (es. 5 a tutte e due le risposte "uguali", o 5 a una sola).
+     */
+    var PTS_CHOICES = [0, 5, 10, 15, 20];
+    function editAnswer(key) {
+        var parts = key.split('|');
+        var pid = parts[0], cid = parts[1];
+        var x = S.eval && S.eval[cid] && S.eval[cid][pid];
+        var p = byId(S.players, pid);
+        if (!x || !x.t || !p) return;
+        var fixed = S.points && S.points[key] !== undefined ? S.points[key] : null;
+        var ov = S.override ? S.override[key] : undefined;
+        var now = fixed !== null ? fixed + ' punti scritti a mano' : ov === true ? 'valida per la TV, ' + x.pts + ' punti' : ov === false ? 'tolta dalla TV' : x.ok ? 'decide il tavolo, ' + x.pts + ' punti' : 'decide il tavolo, non vale';
+        QZ.modal({
+            title: 'Risposta di ' + p.name,
+            html: '<p class="nc-edit__t">' + QZ.esc(x.t) + '</p><p class="small muted" style="margin:0">Adesso: ' + QZ.esc(now) + '</p>' +
+                '<span class="label nc-edit__lbl">Quanti punti?</span>' +
+                '<div class="nc-edit__pts">' + PTS_CHOICES.map(function (v) {
+                    return '<button type="button" class="btn' + (fixed === v ? ' btn--primary' : '') + '" data-pts="' + v + '">' + v + '</button>';
+                }).join('') + '</div>' +
+                '<div class="nc-edit__row"><label class="small muted" for="nc-pts-in">Altro numero (0-50)</label>' +
+                '<input id="nc-pts-in" class="input" type="number" min="0" max="50" step="1" inputmode="numeric" value="' + (fixed !== null && PTS_CHOICES.indexOf(fixed) < 0 ? fixed : '') + '">' +
+                '<button type="button" class="btn" data-pts-custom>Metti</button></div>',
+            actions: [
+                { label: 'Valida, punti automatici', icon: 'check', value: 'ok' },
+                { label: 'Non vale', icon: 'x', danger: true, value: 'no' },
+                { label: 'Decide il tavolo', ghost: true, value: 'reset' }
+            ],
+            onOpen: function (m, close) {
+                QZ.$$('[data-pts]', m).forEach(function (b) {
+                    b.addEventListener('click', function () { close(+b.dataset.pts); });
+                });
+                var inp = m.querySelector('#nc-pts-in');
+                var custom = function () {
+                    var v = parseInt(inp.value, 10);
+                    if (isNaN(v) || v < 0 || v > 50) { QZ.toast('Scrivi un numero da 0 a 50', { icon: 'x', type: 'bad' }); return; }
+                    close(v);
+                };
+                m.querySelector('[data-pts-custom]').addEventListener('click', custom);
+                inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') custom(); });
+            }
+        }).then(function (v) {
+            if (v === null || v === undefined || !S || S.phase !== 'review') return;
+            if (typeof v === 'number') api({ a: 'points', pid: pid, cat: cid, value: v });
+            else api({ a: 'override', pid: pid, cat: cid, value: v === 'ok' ? true : v === 'no' ? false : null });
+        });
     }
 
     function headHTML() {
@@ -491,10 +535,10 @@
     function cardHTML(x, p, cid, i) {
         if (!x || !x.t) return '<div class="nc-card is-empty" style="--c:' + p.color + ';--i:' + i + '"><span class="nc-card__who"><span class="team__dot" aria-hidden="true"></span>' + QZ.esc(p.name) + '</span><span class="nc-card__t">nessuna risposta</span></div>';
         var why = { lettera: 'Lettera sbagliata', bocciata: 'Bocciata dal tavolo (' + x.rej + ')', tv: 'Tolta dalla TV' }[x.why] || '';
-        var forced = S.override && S.override[p.id + '|' + cid] !== undefined;
-        var status = !x.ok ? why : x.pts === 20 ? 'L\'unico con una risposta!' : x.dup ? 'Uguale a qualcun altro' : 'Solo sua';
+        var forced = S.override && S.override[p.id + '|' + cid] !== undefined || !!x.fix;
+        var status = x.fix ? (x.ok ? 'Punti scritti dalla TV' : 'Tolta dalla TV (0 punti)') : !x.ok ? why : x.pts === 20 ? 'L\'unico con una risposta!' : x.dup ? 'Uguale a qualcun altro' : 'Solo sua';
         if (x.ok && x.rej) status += ' · ' + plural(x.rej, 'contestazione', 'contestazioni') + (!S.need && !forced ? ', decide la TV' : '');
-        if (forced) status += ' · decisa dalla TV';
+        if (forced && !x.fix) status += ' · decisa dalla TV';
         return '<button type="button" class="nc-card' + (x.ok ? (x.dup ? ' is-dup' : '') : ' is-bad') + (forced ? ' is-forced' : '') + '" style="--c:' + p.color + ';--i:' + i + '" data-ov="' + p.id + '|' + cid + '" title="Tocca per correggere">' +
             '<span class="nc-card__who"><span class="team__dot" aria-hidden="true"></span>' + QZ.esc(p.name) + '</span>' +
             '<span class="nc-card__t">' + QZ.esc(x.t) + '</span>' +
@@ -516,7 +560,7 @@
         // l'animazione d'ingresso solo quando arriva una categoria nuova, non a ogni voto
         if (key === shownRev) QZ.$$('.nc-card', grid).forEach(function (el) { el.style.animation = 'none'; });
         else { shownRev = key; QZ.sound.reveal(); }
-        $('#t-legend').innerHTML = '<span>Verde: solo sua, 10 punti (20 se è l\'unica)</span><span>Gialla: uguale a un\'altra, 5</span><span>Barrata: non vale</span><span>' + QZ.esc(voteRule()) + '</span><span>Tocca una risposta per correggerla a mano</span>';
+        $('#t-legend').innerHTML = '<span>Verde: solo sua, 10 punti (20 se è l\'unica)</span><span>Gialla: uguale a un\'altra, 5</span><span>Barrata: non vale</span><span>' + QZ.esc(voteRule()) + '</span><span>Tocca una risposta per correggerla o per scrivere i punti a mano (es. 5 a tutte e due)</span>';
         $('#t-rev-prev').innerHTML = prevLabel();
         $('#t-rev-prev').disabled = idx === 0;
         $('#t-rev-next').innerHTML = nextLabel();
